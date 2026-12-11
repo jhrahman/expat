@@ -1,125 +1,158 @@
 # Expat user guide
 
-Expat adds Windows behaviours to macOS. It lives in the menu bar and has one settings window with a tab for each utility.
+Expat brings a few handy Windows habits to your Mac. This guide shows you how to use them.
 
-- [Install](#install)
-- [The menu bar and settings window](#the-menu-bar-and-settings-window)
-- [General](#general)
+[Back to the main page](README.md)
+
+**In this guide**
+
+- [Getting started](#getting-started)
 - [Hover Focus](#hover-focus)
 - [Window Snap](#window-snap)
 - [Dock Click](#dock-click)
+- [General settings](#general-settings)
+- [Common questions](#common-questions)
 - [Upgrading from HoverFocus](#upgrading-from-hoverfocus)
-- [Troubleshooting](#troubleshooting)
-- [Uninstall](#uninstall)
+- [Removing Expat](#removing-expat)
 
-## Install
+## Getting started
 
-1. Download `Expat.dmg` from the [Releases page](https://github.com/jhrahman/expat/releases/latest).
-2. Open it and drag Expat into the Applications folder.
-3. Open Expat. If macOS blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
-4. In **System Settings > Privacy & Security > Accessibility**, switch Expat on. If it is not listed, click **+** and add it from Applications.
+You need a Mac running macOS 13 or newer.
 
-Without Accessibility access, none of the utilities can do anything.
+1. [Download Expat](https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg) and open the file.
+2. Drag Expat into your Applications folder.
+3. Open Expat.
+4. Open **System Settings**, go to **Privacy & Security**, then **Accessibility**, and switch **Expat** on. If you don't see it, click **+** and pick it from Applications.
 
-## The menu bar and settings window
+**Why does it need Accessibility?** That's how macOS lets one app work with another app's windows. Expat can't do anything without it.
 
-The menu bar icon opens a menu with an on/off item for each utility, **Settings** and **Quit Expat**. The icon is dimmed when Accessibility access is missing or every utility is off.
+**macOS won't open it?** Expat isn't checked by Apple, so your Mac may block it the first time. Go to **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
 
-Changes apply immediately. Nothing needs a restart.
+Once it's running, you'll see the Expat icon in the menu bar at the top of your screen. Click it to turn features on or off, or to open **Settings**.
 
-## General
-
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Launch at Login | Starts Expat when you log in | Off |
-| Start hidden at login | Does not open the settings window at login | On |
-| Show Dock icon | Shows Expat in the Dock | On |
-| Show menu bar icon | Shows Expat in the menu bar | On |
-
-If you hide both icons, open Expat from Applications to get the settings window back.
+You can use any feature on its own or all of them together.
 
 ## Hover Focus
 
-Move the pointer onto a window, pause, and that window gets focus. Your next click goes to the window instead of only activating it. The window does not move in front of others.
+**On when you first install.**
 
-Hover Focus ignores the Dock, the menu bar, the desktop, open menus, popups, system security prompts, and anything you are dragging.
+Point at a window and pause for a moment. That window is now active, so your first click does what you meant it to do.
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Hover delay | Instant, 100, 250, 500 or 1000 ms | 250 ms |
-| Wait until the pointer stops | Off: the delay starts when the pointer enters a window. On: it starts over while the pointer is still moving, so passing across a window does not focus it. Not used with Instant | Off |
-| Bring hovered window to front | Also raises the window above the others | Off |
+For example, a video is playing on your second screen while you work on the first. Point at the video, click pause, and it pauses. No extra click needed.
 
-**Java apps** such as IntelliJ IDEA are activated but not made the typing target, because they would jump to the front. Click inside before you type.
+**What to expect**
+
+- Windows stay where they are. A window behind another one doesn't jump to the front.
+- Typing goes to the window you last pointed at.
+- Nothing changes while you're dragging something or have a menu open.
+- Apps like IntelliJ IDEA are a little different. Click inside them before you start typing.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Hover delay | How long you pause before the window becomes active. It starts at 250 ms, which is a quarter of a second |
+| Wait until the pointer stops | Turn this on if windows become active while you're only passing over them. It's off to begin with |
+| Bring hovered window to front | Turn this on if you want the window you point at to come to the front. It's off to begin with |
 
 ## Window Snap
 
-Turn it on in the Window Snap tab. Then:
+**Off until you turn it on.**
 
-1. Drag a window by its title bar to the top edge of any display.
-2. When the outline appears, release. The window fills that display, leaving the menu bar and Dock visible. This is not macOS full screen.
-3. To undo, drag the window away from the top. It returns to its previous size.
+Make a window fill the screen by dragging it to the top.
 
-Dragging back down before you release cancels. Resizing a window, selecting text and dragging inside a window never snap. Dialogs, full screen windows and windows with a fixed size are left alone.
+1. Grab a window by its title bar, the strip along the top.
+2. Drag it to the very top of the screen.
+3. When you see an outline, let go.
 
-If one display sits above another, the pointer passes through the shared edge, so the snap area there is a little taller.
+To get the old size back, drag the window down again.
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Delay before preview | How long to hold at the top: Instant, 100, 250 or 500 ms | 100 ms |
-| Show preview overlay | Outlines where the window will go | On |
-| Restore size when dragged away | Gives the old size back | On |
+**What to expect**
 
-macOS has its own option, **Drag windows to menu bar to fill screen**, in Desktop & Dock settings. If it is on, the Window Snap tab says so. Turn it off so only one of the two acts.
+- The window fills the screen, but you can still see the menu bar and the Dock. It isn't full screen mode.
+- Changed your mind? Move the mouse back down before letting go.
+- It works on every screen you have connected.
+- Some small windows and pop-up boxes have a fixed size, so they stay as they are.
+- Expat forgets the old sizes when you quit it.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Delay before preview | How long you hold the window at the top before the outline appears |
+| Show preview overlay | Shows the outline of where the window will go |
+| Restore size when dragged away | Gives a window its old size back when you drag it down |
+
+Your Mac has a similar built-in option called **Drag windows to menu bar to fill screen**. If it's on, Expat tells you in this tab. Turn the Mac one off so the two don't get in each other's way.
 
 ## Dock Click
 
-Turn it on in the Dock Click tab. Then:
+**Off until you turn it on.**
 
-- Click the Dock icon of the app you are using. Its windows are minimized.
-- Click the icon again. The same windows come back in the same order.
-- Click the icon of any other app and the Dock behaves as usual.
+Click the Dock icon of the app you're using to tuck its windows away. Click it again to bring them back.
 
-Modified clicks (Command, Option, Control, Shift), right clicks, long presses and icon drags work as they normally do. So do folders, the Trash, minimized window thumbnails and full screen apps.
+**What to expect**
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| What to minimize | **All windows** of the app, or the **Front window** only. With Front window, each click minimizes the next one, and once none are left a click restores them | All windows |
-| Excluded apps | The Dock treats these as usual | None |
+- Clicking a different app's icon just switches to that app, like always.
+- Right-click, long press, and clicks while holding Command, Option, Control or Shift work like they normally do.
+- Folders and the Trash work like they normally do.
+- Apps in full screen mode are left alone.
 
-**With a focus-follows-mouse tool, including Hover Focus:** a window you cross on the way to the Dock can take focus. Dock Click still minimizes the app you came from, as long as you did not click elsewhere or press a key, and its window is not covered. If it is covered, the click brings it forward instead.
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| What to minimize | **All windows** puts away every window of the app. **Front window** puts away one window per click, then brings them back once they're all gone |
+| Excluded apps | Click **Add app** to choose apps that Dock Click should ignore |
+
+## General settings
+
+| Setting | What it means |
+| --- | --- |
+| Launch at Login | Starts Expat when you turn on your Mac and log in |
+| Start hidden at login | Starts quietly, without opening the settings window |
+| Show Dock icon | Shows Expat in the Dock |
+| Show menu bar icon | Shows Expat in the menu bar |
+
+Hid both icons? Just open Expat from Applications again and the settings window comes back.
+
+## Common questions
+
+**Nothing is happening. Why?**
+Check two things: the feature is switched on, and Expat is allowed under Accessibility. The **General** tab tells you if access is missing.
+
+**It stopped working after an update.**
+Your Mac sometimes forgets the permission when an app is updated. In the Accessibility list, select Expat, click **-** to remove it, then add it again.
+
+**Will it slow down my Mac?**
+No. Expat is small and only does something when you move or click the mouse.
+
+**Does it collect anything about me?**
+No. Expat never connects to the internet.
+
+**A window came to the front when I didn't want it to.**
+Check that **Bring hovered window to front** is off. Some apps, like IntelliJ IDEA, may still move forward on their own.
+
+**I clicked a Dock icon and the app came forward instead of minimizing.**
+That happens when another window was covering it. Click the icon once more and it minimizes.
 
 ## Upgrading from HoverFocus
 
-HoverFocus 0.1.0 and Expat share the same identity, so your settings carry over.
+Expat is the new name for HoverFocus. Your settings come with you.
 
 1. Quit HoverFocus.
-2. Install Expat as described above.
-3. Move `HoverFocus.app` from Applications to the Trash.
-4. In the Accessibility list, remove **HoverFocus** with **-**, then add **Expat**.
-5. If you used Launch at Login, check that it is still on in the General tab.
+2. Follow the steps in [Getting started](#getting-started).
+3. Move the old HoverFocus app to the Trash.
+4. In the Accessibility list, remove HoverFocus.
+5. If you had **Launch at Login** on, check that it still is.
 
-## Troubleshooting
+## Removing Expat
 
-**Nothing happens.** Check Accessibility access in the General tab, and that the utility is switched on.
+1. In **Settings**, turn off **Launch at Login**.
+2. Click the menu bar icon and choose **Quit Expat**.
+3. Move Expat from Applications to the Trash.
+4. In the Accessibility list, remove Expat.
 
-**It stopped working after an update.** macOS can drop the permission when the app is replaced. Remove Expat from the Accessibility list with **-** and add it again.
+## Still stuck?
 
-**One app misbehaves.** Turn on the log, repeat the problem, and read the log:
-
-```sh
-defaults write com.hoverfocus.app debug -bool true
-# quit and reopen Expat, then repeat the problem
-cat ~/Library/Logs/Expat.log
-```
-
-Turn it off again with `defaults write com.hoverfocus.app debug -bool false`.
-
-**Still stuck?** [Open an issue](https://github.com/jhrahman/expat/issues) and attach the log.
-
-## Uninstall
-
-1. In the General tab, turn off Launch at Login.
-2. Quit Expat from the menu bar.
-3. Move `Expat.app` from Applications to the Trash.
-4. Remove Expat from the Accessibility list.
+[Tell us what happened](https://github.com/jhrahman/expat/issues). Say which app you were using and what you expected to see.

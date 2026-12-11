@@ -8,6 +8,8 @@
 
 [![Download](https://img.shields.io/badge/Download-Expat.dmg-1D87A9?style=for-the-badge&logo=apple&logoColor=white&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg)
 
+### [📖 Read the user guide](user-guide.md)
+
 [![Release](https://img.shields.io/github/v/release/jhrahman/expat?style=flat-square&color=1D87A9&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jhrahman/expat/total?style=flat-square&color=1D87A9&labelColor=17191C)](https://github.com/jhrahman/expat/releases)
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-8e949e?style=flat-square&logo=apple&logoColor=white&labelColor=17191C)](#install)
@@ -28,7 +30,9 @@ Expat 0.1.0 was called HoverFocus.
 | **Window Snap** | Drag a window to the top of a display to fill it. Drag it away to get its old size back. | Off |
 | **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. | Off |
 
-All three work across multiple displays. The [user guide](user-guide.md) covers every setting.
+All three work across multiple displays.
+
+**New to Expat?** The [user guide](user-guide.md) shows how to use each one and what to expect.
 
 ## Install
 
