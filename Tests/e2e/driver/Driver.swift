@@ -112,6 +112,104 @@ func click(_ p: CGPoint) {
     wait(0.3)
 }
 
+// MARK: - Scrolling
+
+enum ScrollSource {
+    /// A notched mouse wheel: counted in lines.
+    case wheel
+    /// A wheel whose driver sends points, with no gesture phase.
+    case fineWheel
+    /// A trackpad gesture.
+    case trackpad
+}
+
+/// Scrolls over a probe window, and never over anything else.
+func scroll(_ p: CGPoint, dy: Int32 = 0, dx: Int32 = 0, from source: ScrollSource = .wheel, flags: CGEventFlags = []) {
+    move(p)
+    guard let top = topWindow(at: p), probes.contains(where: { $0.pid == top.pid }) else {
+        abort("refusing to scroll at \(p): not a probe window")
+    }
+    let event = CGEvent(scrollWheelEvent2Source: nil, units: source == .wheel ? .line : .pixel, wheelCount: 2,
+                        wheel1: dy, wheel2: dx, wheel3: 0)!
+    if source == .trackpad { event.setIntegerValueField(.scrollWheelEventScrollPhase, value: 2) }
+    event.flags = flags
+    event.post(tap: .cghidEventTap)
+}
+
+struct Scrolled { let y: Double, x: Double, precise: Bool, time: Double }
+
+/// What a probe has received since the last `forget()`, once it has gone quiet.
+func scrolled(_ p: Probe) -> [Scrolled] {
+    var count = -1
+    let deadline = Date().addingTimeInterval(4)
+    repeat {
+        count = p.news.count
+        wait(0.45)
+    } while p.news.count != count && Date() < deadline
+    return p.news.compactMap { line in
+        let f = line.split(separator: " ")
+        guard f.first == "scroll", f.count == 6 else { return nil }
+        return Scrolled(y: Double(f[2])!, x: Double(f[3])!, precise: f[4] == "1", time: Double(f[5])!)
+    }
+}
+
+/// Event taps the dev app holds right now.
+func devTapCount() -> Int {
+    var count: UInt32 = 0
+    CGGetEventTapList(0, nil, &count)
+    var taps = [CGEventTapInformation](repeating: CGEventTapInformation(), count: Int(count))
+    CGGetEventTapList(count, &taps, &count)
+    return taps.prefix(Int(count)).filter { $0.tappingProcess == devPID && $0.options == .defaultTap && $0.enabled }.count
+}
+
+func killDev() {
+    kill(devPID, SIGKILL)
+    quitDev()
+}
+
+// MARK: - Settings window controls
+
+/// Finds a control in the dev app's settings window by role and the start of its VoiceOver name.
+func control(_ role: String, _ name: String) -> AXUIElement? {
+    func value(_ e: AXUIElement, _ a: String) -> CFTypeRef? {
+        var v: CFTypeRef?
+        return AXUIElementCopyAttributeValue(e, a as CFString, &v) == .success ? v : nil
+    }
+    func find(_ e: AXUIElement) -> AXUIElement? {
+        if value(e, kAXRoleAttribute) as? String == role, (value(e, kAXDescriptionAttribute) as? String)?.hasPrefix(name) == true { return e }
+        return (value(e, kAXChildrenAttribute) as? [AXUIElement] ?? []).lazy.compactMap(find).first
+    }
+    let windows = value(AXUIElementCreateApplication(devPID), kAXWindowsAttribute) as? [AXUIElement] ?? []
+    return windows.lazy.compactMap(find).first
+}
+
+@discardableResult
+func pressControl(_ element: AXUIElement?) -> Bool {
+    guard let element, AXUIElementPerformAction(element, kAXPressAction as CFString) == .success else { return false }
+    wait(0.4)
+    return true
+}
+
+/// Picks a segment of a segmented control.
+func choose(_ segment: String, in group: String) -> Bool {
+    guard let radio = control("AXRadioGroup", group) else { return false }
+    var children: CFTypeRef?
+    AXUIElementCopyAttributeValue(radio, kAXChildrenAttribute as CFString, &children)
+    return pressControl((children as? [AXUIElement])?.first { child in
+        var name: CFTypeRef?
+        AXUIElementCopyAttributeValue(child, kAXDescriptionAttribute as CFString, &name)
+        return name as? String == segment
+    })
+}
+
+/// Moves a slider up by pressing its increment action.
+func raiseSlider(_ name: String, times: Int) -> Bool {
+    guard let slider = control("AXSlider", name) else { return false }
+    for _ in 0..<times where AXUIElementPerformAction(slider, kAXIncrementAction as CFString) != .success { return false }
+    wait(0.4)
+    return true
+}
+
 // MARK: - Dock
 
 private func axValue(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
@@ -276,19 +374,20 @@ func closeProbes() {
 private var devApp: Process?
 
 /// Starts the dev app with exactly these settings, and confirms it is really monitoring.
-func launchDev(_ settings: [String: String] = [:]) {
+func launchDev(_ settings: [String: String] = [:], window: String? = nil) {
     quitDev()
     run("/usr/bin/defaults", ["delete", devID])
     var all = ["enabled": "-bool true", "delayMs": "-int 100", "raiseOnFocus": "-bool false", "debug": "-bool true",
-               "snap.enabled": "-bool false", "dock.enabled": "-bool false", "showDockIcon": "-bool false", "promptedAccessibility": "-bool true"]
+               "snap.enabled": "-bool false", "dock.enabled": "-bool false", "scroll.enabled": "-bool false", "showDockIcon": "-bool false", "promptedAccessibility": "-bool true"]
     all.merge(settings) { $1 }
     for (key, value) in all {
         run("/usr/bin/defaults", ["write", devID, key] + value.split(separator: " ").map(String.init))
     }
     try? Data().write(to: devLog)
-    devApp = spawn(root.appendingPathComponent("build/dev/Expat Dev.app/Contents/MacOS/ExpatDev").path, ["--hidden"])
+    devApp = spawn(root.appendingPathComponent("build/dev/Expat Dev.app/Contents/MacOS/ExpatDev").path, window.map { ["--tab", $0] } ?? ["--hidden"])
     for (key, started) in [("enabled", "monitor starting, trusted=true"), ("snap.enabled", "snap starting, trusted=true"),
-                          ("dock.enabled", "dock starting, trusted=true")]
+                          ("dock.enabled", "dock starting, trusted=true"),
+                          ("scroll.enabled", "scroll starting, trusted=true tap=true")]
     where all[key] == "-bool true" {
         guard eventually(5, { (try? String(contentsOf: devLog, encoding: .utf8))?.contains(started) == true }) else {
             abort("the dev app is not monitoring (is Accessibility available to this terminal?)")

@@ -2,6 +2,26 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Scrolling (off by default): smooth mouse wheel scrolling, with separate direction settings for the mouse wheel, horizontal wheel and trackpad. Step, Speed and Duration are adjustable, held keys scroll faster, sideways or without smoothing, and apps can be excluded.
+- A warning in the Scrolling tab when Mos or a similar tool is also running.
+
+### Fixed
+
+- Clicking a Dock icon again while windows were still minimizing or coming back could restore only some of them, or do nothing.
+- The settings window forgot where you had put it.
+- Close, Minimize, Quit and Settings keyboard shortcuts did nothing.
+
+### Changed
+
+- The settings window is taller and can be resized.
+- When Accessibility access is missing, the menu offers to fix it and the window explains what to do after an update.
+- Utilities stop completely if Accessibility access is taken away.
+- Dock Click and Scrolling share one excluded apps list design.
+
 ## [0.2.1] - 2026-12-11
 
 ### Fixed
@@ -58,6 +78,7 @@ First public release.
 - Hovering between windows of the same app, such as two Chrome windows on different displays, lets the first click through
 - Apps that move themselves to the front when focused (Java apps such as IntelliJ IDEA) no longer bury other windows. They are only activated
 
+[0.3.0]: https://github.com/jhrahman/expat/releases/tag/v0.3.0
 [0.2.1]: https://github.com/jhrahman/expat/releases/tag/v0.2.1
 [0.2.0]: https://github.com/jhrahman/expat/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jhrahman/expat/releases/tag/v0.1.0

@@ -4,5 +4,6 @@ enum Registry {
         HoverFocusUtility(),
         WindowSnapUtility(),
         DockClickUtility(),
+        ScrollingUtility(),
     ]
 }

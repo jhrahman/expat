@@ -14,6 +14,8 @@ public class Probe {
             panel.addMouseListener(new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) { log.println("mouseDown J1"); }
             });
+            panel.addMouseWheelListener(e ->
+                log.println("scroll J1 " + e.getPreciseWheelRotation() + " 0 1 " + e.getWhen() / 1000.0));
             frame.add(panel);
             frame.setVisible(true);
             log.println("window J1 0");

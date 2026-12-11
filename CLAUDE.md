@@ -4,11 +4,11 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display) and Dock Click (click the active app's Dock icon to minimize). Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
+Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize) and Scrolling (smooth wheel scrolling and reverse direction). Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.2.1 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.3.0 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -43,10 +43,11 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 | Folder | Contents |
 | --- | --- |
 | `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications` |
-| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `AppSettings`, `AccessibilityPermission`, `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
+| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
 | `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), brand icons |
 | `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
 | `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
+| `Utilities/Scrolling/` | `ScrollRules` (pure decisions and the glide, unit tested), `Scroller` (event tap handling and `CVDisplayLink` animation), settings and view |
 | `Utilities/HoverFocus/` | `HoverFocusUtility`, its settings and view, `HoverMonitor` (30 ms throttle plus trailing evaluation, delay timer), `WindowFocuser` (stale-request cancellation, key-window tracking, AX fallback), `SelfRaisingApps` |
 
 **Every utility is independent, including future ones.** Each works the same whether the others are on or off, and turning one on must never break another. Utilities never use each other's code, settings or state; anything two of them need goes in `Core/`. If one utility's effect on the system (such as moving focus) confuses another, fix it inside the confused utility, by reading what macOS reports, not by asking about the other utility or requiring one of its settings. `./test.sh` fails if a utility does not compile without the others.
@@ -80,8 +81,14 @@ These came out of experiments, not documentation. Check them again before buildi
 - Global mouse monitors see clicks on the Dock, and `AXUIElementCopyElementAtPosition` on the Dock process gives the `AXApplicationDockItem` and its `AXURL`, also with magnification on.
 - Setting `AXMinimized` on mouse up was not undone by the Dock's handling of the same click, tested with an AppKit app at 0, 50 and 150 ms after. `DockClicker` waits 20 ms, then checks once after 400 ms that nothing brought a window back.
 - A downloaded app that was never moved runs from an `AppTranslocation` path while its Dock item keeps the original one, so match by folder name there (`DockRules.isSameApp`).
+- While an app is animating a minimize or restore it does not answer Accessibility queries (the window list comes back empty), and a request made then can be dropped. `DockClicker` remembers what was asked and checks again afterwards.
+- Never re-enable an event tap after Accessibility access is revoked: it can freeze input.
 - macOS plays minimize animations one at a time (about 250 ms each, with `AXMinimized` turning true only at the end), so minimize the front window first.
 - A minimized window no longer reports the `AXStandardWindow` subrole, so `AXWindow.standardWindows` keeps minimized ones by `AXMinimized`.
+- A notched wheel sends `scrollWheelEventIsContinuous` 0 with no phase; trackpads and Magic Mouse always carry a scroll or momentum phase. Brand makes no difference.
+- Posted pixel-unit scroll events are honoured by AppKit, Chrome and Java (the JetBrains Runtime accumulates them).
+- A glide needs at least one point per frame, or its tail emits events several frames apart and the stop stutters.
+- Mos and similar tools rewrite the same events. Never copy code from Mos: it is CC BY-NC.
 
 The private calls are looked up at runtime. If a symbol is missing, `SkyLight.isAvailable` is false and the app falls back to the public AX path. Keep that fallback working.
 
@@ -89,7 +96,7 @@ The private calls are looked up at runtime. If a symbol is missing, `SkyLight.is
 
 Test on the real machine, which has an external 1920x1080 main display and a MacBook display to its left.
 
-`./e2e.sh` runs the end-to-end suite (`Tests/e2e/`) against the dev build, using its own probe apps. It takes over the mouse and closes the installed Expat until it finishes, so ask before starting a test session. Once approved, fix and rerun failed cases (and the final regression run) without asking again. It aborts if the user moves the mouse. A SKIP line means untested, so report it as such. Failure screenshots and logs are in `build/e2e/`. Add a case for every new behaviour. `./e2e.sh matrix` (Dock side, auto-hide, magnification, native tiling, stacked displays) only runs when asked for; it saves settings first, and `./e2e.sh restore` recovers them after a crash.
+`./e2e.sh` runs the end-to-end suite (`Tests/e2e/`) against the dev build, using its own probe apps. It takes over the mouse, and closes the installed Expat (and Mos, agreed with the user) until it finishes, so ask before starting a test session. Once approved, fix and rerun failed cases (and the final regression run) without asking again. It aborts if the user moves the mouse. A SKIP line means untested, so report it as such. Failure screenshots and logs are in `build/e2e/`. Add a case for every new behaviour. `./e2e.sh matrix` (Dock side, auto-hide, magnification, native tiling, stacked displays) only runs when asked for; it saves settings first, and `./e2e.sh restore` recovers them after a crash.
 
 Never run a copy of an installed app in a test. Self-updating apps register the copy with their updater (a copied Chrome and VS Code did exactly that). Start the installed executable with a temporary profile, and do not click its Dock icon.
 

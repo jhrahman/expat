@@ -24,8 +24,11 @@ final class DockClicker {
     /// The windows we minimized, front to back, per app. Memory only.
     private var minimized: [pid_t: [CGWindowID]] = [:]
 
-    /// Counts clicks, so a late check never fights a newer one.
+    /// Counts every click, so a late check never fights something the user did since.
     private var clicks = 0
+    /// What was last asked of each app, while its animations run. An app does not answer Accessibility
+    /// questions during them, so a quick next click has to go by this instead.
+    private var animating: [pid_t: (windows: [AXWindow], away: Bool, until: TimeInterval)] = [:]
 
     /// The Dock handles the same click. A short pause lets it go first; `perform` checks it did not win.
     private var delay: TimeInterval {
@@ -60,6 +63,7 @@ final class DockClicker {
                 guard DockRules.mayBeInDock(point, displays: ScreenGeometry.displays()) else {
                     self.queue.async {
                         self.press = nil
+                        self.clicks += 1
                         self.lastClick = (point, ProcessInfo.processInfo.systemUptime)
                     }
                     return
@@ -142,13 +146,18 @@ final class DockClicker {
         let pid = app.processIdentifier
         guard pid != ProcessInfo.processInfo.processIdentifier else { return }
 
+        guard !(app.bundleIdentifier.map(settings.excluded.contains) ?? false) else { return }
+        if let busy = animating[pid], busy.until > ProcessInfo.processInfo.systemUptime, settings.mode == .all {
+            // Changed their mind: send the same windows back the other way.
+            press = Press(point: point, time: time, app: app, action: busy.away ? .restore : .minimize, windows: busy.windows)
+            return
+        }
+
         let windows = AXWindow.standardWindows(pid: pid)
         let visible = windows.filter { !$0.isMinimized }
         let ours = (minimized[pid] ?? []).compactMap { id in windows.first { $0.id == id && $0.isMinimized } }
-        let action = DockRules.action(isFrontmost: true,
-                                      isExcluded: app.bundleIdentifier.map(settings.excluded.contains) ?? false,
-                                      visibleWindows: visible.count, hasFullScreen: visible.contains { $0.isFullScreen },
-                                      minimizedByUs: ours.count)
+        let action = DockRules.action(isFrontmost: true, isExcluded: false, visibleWindows: visible.count,
+                                      hasFullScreen: visible.contains { $0.isFullScreen }, minimizedByUs: ours.count)
         guard action != .nothing else { return }
         let targets = action == .restore ? ours : settings.mode == .front ? Array(visible.prefix(1)) : visible
         press = Press(point: point, time: time, app: app, action: action, windows: targets)
@@ -163,31 +172,44 @@ final class DockClicker {
 
     private func perform(_ press: Press) {
         let pid = press.app.processIdentifier
-        let started = ProcessInfo.processInfo.systemUptime
-        defer {
-            Log.debug("dock \(press.action) \(press.windows.map(\.id)) of pid \(pid) took \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
-        }
+        Log.debug("dock \(press.action) \(press.windows.map(\.id)) of pid \(pid)")
+        let away: Bool
         switch press.action {
         case .minimize:
+            away = true
             // Front first. macOS animates one window at a time, so the one being looked at has to go first.
             press.windows.forEach { $0.setMinimized(true) }
             // In front window mode earlier ones stay remembered, newest first.
             let earlier = (minimized[pid] ?? []).filter { id in !press.windows.contains { $0.id == id } }
             minimized[pid] = press.windows.map(\.id) + (settings.mode == .front ? earlier : [])
-            // A slow app may handle the Dock's click after ours and bring a window back. Look once more.
-            let click = clicks
-            queue.asyncAfter(deadline: .now() + 0.4) {
-                guard click == self.clicks else { return }
-                press.windows.filter { !$0.isMinimized }.forEach { $0.setMinimized(true) }
-            }
         case .restore:
+            away = false
             // Back first, so the stacking order comes out as it was.
             press.windows.reversed().forEach { $0.setMinimized(false) }
             press.windows.first?.raise()
             minimized[pid] = nil
         case .nothing:
-            break
+            return
         }
+        // Long enough for every queued animation to finish.
+        let animations = 0.2 + 0.3 * Double(press.windows.count)
+        animating[pid] = (press.windows, away, ProcessInfo.processInfo.systemUptime + animations)
+        check(press, away: away, after: animations, click: clicks, attempts: 3)
         minimized = minimized.filter { NSRunningApplication(processIdentifier: $0.key) != nil }
+    }
+
+    /// A request made mid-animation can be dropped, and a slow app may handle the Dock's click after ours.
+    /// So once things have settled, put right whatever is not as asked.
+    private func check(_ press: Press, away: Bool, after: TimeInterval, click: Int, attempts: Int) {
+        queue.asyncAfter(deadline: .now() + after) {
+            guard click == self.clicks else { return }
+            let wrong = press.windows.filter { $0.isMinimized != away }
+            guard !wrong.isEmpty else { return }
+            wrong.forEach { $0.setMinimized(away) }
+            if !away { press.windows.first?.raise() }
+            if attempts > 1 {
+                self.check(press, away: away, after: 0.2 + 0.3 * Double(wrong.count), click: click, attempts: attempts - 1)
+            }
+        }
     }
 }

@@ -47,7 +47,13 @@ if pgrep -xq Expat; then
   reopen=1
   pkill -x Expat
 fi
-trap 'restore_settings; [[ -n $reopen ]] && open /Applications/Expat.app' EXIT
+# Mos rewrites the same scroll events, so it is closed for the run too.
+reopen_mos=
+if pgrep -xq Mos; then
+  reopen_mos=1
+  pkill -x Mos
+fi
+trap 'restore_settings; [[ -n $reopen ]] && open /Applications/Expat.app; [[ -n $reopen_mos ]] && open -b com.caldis.Mos' EXIT
 
 # Save what the matrix is going to change, before it changes anything.
 if [[ $1 == matrix* ]]; then

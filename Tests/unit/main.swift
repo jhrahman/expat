@@ -117,5 +117,73 @@ check(!plain(.command) && !plain(.option) && !plain(.control) && !plain(.shift),
 check(!plain(held: 0.6), "long presses are ignored")
 check(!plain(to: CGPoint(x: 140, y: 100)), "icon drags are ignored")
 
+// Scrolling preferences
+defaults.removePersistentDomain(forName: domain)
+let scroll = ScrollSettings(defaults: defaults)
+check(!scroll.power.isOn && scroll.config == ScrollConfig(), "Scrolling is off by default, with the stated defaults")
+var seen: ScrollConfig?
+scroll.onChange = { seen = $0 }
+scroll.config.speed = 5
+scroll.config.reverseVertical = true
+scroll.config.fastKey = .control
+check(seen == scroll.config && ScrollSettings(defaults: defaults).config == scroll.config, "changes apply at once and are saved")
+scroll.resetFeel()
+check(scroll.config.speed == 2.4 && scroll.config.reverseVertical && scroll.config.fastKey == .control,
+      "reset restores Step, Speed and Duration only")
+defaults.set(999.0, forKey: "scroll.speed")
+check(ScrollSettings(defaults: defaults).config.speed == 10, "out of range values are clamped")
+
+// Which device sent it
+check(ScrollRules.device(isContinuous: false, scrollPhase: 0, momentumPhase: 0) == .wheel, "a notched wheel")
+check(ScrollRules.device(isContinuous: true, scrollPhase: 0, momentumPhase: 0) == .smoothWheel, "a wheel driver that already smooths")
+check(ScrollRules.device(isContinuous: true, scrollPhase: 2, momentumPhase: 0) == .trackpad
+      && ScrollRules.device(isContinuous: true, scrollPhase: 0, momentumPhase: 2) == .trackpad, "trackpad gesture and momentum")
+
+// Direction and keys
+let down = CGVector(dx: 0, dy: -10)
+check(ScrollRules.reversed(down, horizontal: false, vertical: true) == CGVector(dx: 0, dy: 10), "vertical reverse")
+check(ScrollRules.reversed(down, horizontal: true, vertical: false) == down, "horizontal reverse leaves vertical alone")
+check(ScrollRules.turned(down, horizontal: true) == CGVector(dx: -10, dy: 0), "sideways key turns the axis")
+check(ScrollRules.turned(CGVector(dx: -10, dy: 0), horizontal: true) == CGVector(dx: -10, dy: 0), "already sideways stays")
+check(ScrollRules.Key.option.isHeld([.maskAlternate, .maskShift]) && !ScrollRules.Key.command.isHeld(.maskShift)
+      && !ScrollRules.Key.none.isHeld([.maskShift]), "keys are read from the event flags")
+
+// Distance and glide
+check(ScrollRules.distance(10, step: 20, speed: 2, fast: false) == 40, "a small notch is raised to the step")
+check(ScrollRules.distance(-30, step: 20, speed: 2, fast: false) == -60, "a large one keeps its size and sign")
+check(ScrollRules.distance(10, step: 20, speed: 2, fast: true) == 160 && ScrollRules.distance(0, step: 20, speed: 2, fast: true) == 0,
+      "the faster key multiplies, and nothing stays nothing")
+
+func run(_ distance: CGVector, duration: Double, fps: Double = 60) -> (total: Int, frames: Int, first: Int) {
+    var glide = ScrollRules.Glide()
+    glide.add(distance)
+    var total = 0, frames = 0, first = 0
+    while !glide.isFinished && frames < 1000 {
+        let step = glide.frame(elapsed: 1 / fps, timeConstant: ScrollRules.timeConstant(duration: duration))
+        total += step.y
+        if frames == 0 { first = step.y }
+        frames += 1
+    }
+    return (total, frames, first)
+}
+check(run(CGVector(dx: 0, dy: 48), duration: 3.4).total == 48 && run(CGVector(dx: 0, dy: -237), duration: 3.4).total == -237,
+      "a glide covers exactly the distance asked")
+check(run(CGVector(dx: 0, dy: 200), duration: 5).frames > run(CGVector(dx: 0, dy: 200), duration: 1).frames * 3, "duration lengthens the glide")
+check(run(CGVector(dx: 0, dy: 200), duration: 3.4, fps: 120).total == 200, "the same distance on a 120 Hz display")
+check(run(CGVector(dx: 0, dy: 3), duration: 5).total == 3, "tiny distances are not lost to rounding")
+var tail = ScrollRules.Glide()
+tail.add(CGVector(dx: 0, dy: 90))
+var empty = 0, count = 0
+while !tail.isFinished && count < 1000 {
+    if tail.frame(elapsed: 1.0 / 120, timeConstant: ScrollRules.timeConstant(duration: 5)).y == 0 { empty += 1 }
+    count += 1
+}
+check(empty == 0, "every frame of a glide moves, so the stop does not stutter")
+
+var turning = ScrollRules.Glide()
+turning.add(CGVector(dx: 0, dy: 100))
+turning.add(CGVector(dx: 0, dy: -40))
+check(turning.remaining.dy == -40, "turning round takes effect at once")
+
 defaults.removePersistentDomain(forName: domain)
 exit(failures == 0 ? 0 : 1)

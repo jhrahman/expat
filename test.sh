@@ -7,7 +7,8 @@ T=$(mktemp -d)
 swiftc -swift-version 5 -o $T/unit Tests/unit/main.swift \
   Sources/Expat/Core/{AppSettings,Utility,ScreenGeometry}.swift \
   Sources/Expat/Utilities/HoverFocus/HoverFocusSettings.swift Sources/Expat/Utilities/WindowSnap/{SnapRules,WindowSnapSettings}.swift \
-  Sources/Expat/Utilities/DockClick/{DockRules,DockClickSettings}.swift
+  Sources/Expat/Utilities/DockClick/{DockRules,DockClickSettings}.swift \
+  Sources/Expat/Utilities/Scrolling/{ScrollRules,ScrollSettings}.swift
 $T/unit
 
 # Utilities are independent: each must compile with only Core and DesignSystem, never another utility.

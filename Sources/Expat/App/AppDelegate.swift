@@ -7,9 +7,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let permission = AccessibilityPermission.shared
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var utilityItems: [NSMenuItem] = []
+    private let accessItem = NSMenuItem(title: "Allow Accessibility access…", action: #selector(allowAccess), keyEquivalent: "")
     private var window: NSWindow?
     private var bag = Set<AnyCancellable>()
     private var launchedAtLogin = false
+    private static let frameKey = "settingsFrame"
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         let event = NSAppleEventManager.shared().currentAppleEvent
@@ -26,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if MoveToApplications.offerIfNeeded() { return }
         #endif
 
+        buildMainMenu()
         buildStatusItem()
         for utility in Registry.utilities {
             utility.power.$isOn.sink { [weak self] _ in DispatchQueue.main.async { self?.settingsChanged() } }.store(in: &bag)
@@ -52,6 +55,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if !(launchedAtLogin && settings.startHiddenAtLogin && permission.isTrusted) { showSettings() }
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        saveWindowFrame()
+    }
+
+    private func saveWindowFrame() {
+        guard let window else { return }
+        UserDefaults.standard.set(NSStringFromRect(window.frame), forKey: Self.frameKey)
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showSettings()
         return false
@@ -59,6 +71,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func buildStatusItem() {
         let menu = NSMenu()
+        accessItem.target = self
+        menu.addItem(accessItem)
         utilityItems = Registry.utilities.map { utility in
             let item = NSMenuItem(title: utility.name, action: #selector(toggleUtility(_:)), keyEquivalent: "")
             item.target = self
@@ -82,13 +96,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func settingsChanged() {
         statusItem.isVisible = settings.showMenuBarIcon
+        accessItem.isHidden = permission.isTrusted
         let policy: NSApplication.ActivationPolicy = settings.showDockIcon ? .regular : .accessory
         if NSApp.activationPolicy() != policy { NSApp.setActivationPolicy(policy) }
         for (utility, item) in zip(Registry.utilities, utilityItems) {
             item.state = utility.power.isOn ? .on : .off
-            if utility.power.isOn { utility.start() } else { utility.stop() }
+            // Without access a utility can do nothing, and an event tap must not outlive it.
+            let allowed = permission.isTrusted || !utility.permissions.contains(.accessibility)
+            if utility.power.isOn && allowed { utility.start() } else { utility.stop() }
         }
         statusItem.button?.appearsDisabled = !(permission.isTrusted && Registry.utilities.contains { $0.power.isOn })
+    }
+
+    @objc private func allowAccess() {
+        permission.requestPrompt()
+        permission.openSystemSettings()
+    }
+
+    /// Without a main menu, the usual shortcuts (close, minimize, quit, settings) do nothing.
+    private func buildMainMenu() {
+        let app = NSMenu()
+        app.addItem(withTitle: "About Expat", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(.separator())
+        app.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        app.addItem(.separator())
+        app.addItem(withTitle: "Hide Expat", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: "Quit Expat", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let windows = NSMenu(title: "Window")
+        windows.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windows.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let bar = NSMenu()
+        for menu in [app, windows] {
+            let item = NSMenuItem()
+            item.submenu = menu
+            bar.addItem(item)
+        }
+        NSApp.mainMenu = bar
     }
 
     @objc private func toggleUtility(_ item: NSMenuItem) {
@@ -110,12 +153,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             #endif
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(selection: tab)))
             w.title = "Expat"
-            w.styleMask = [.titled, .closable, .fullSizeContentView]
+            w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
             w.isReleasedWhenClosed = false
             w.delegate = self
+            w.setContentSize(NSSize(width: 710, height: 600))
             w.center()
+            // Back where it was last time, if that is still on a screen. (AppKit's own frame restoring moves
+            // the window to whichever display is current.)
+            if let saved = UserDefaults.standard.string(forKey: Self.frameKey).map(NSRectFromString),
+               NSScreen.screens.contains(where: { $0.visibleFrame.intersects(saved) }) {
+                w.setFrame(saved, display: false)
+            }
             window = w
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -124,6 +174,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// The settings window is rarely open, so its views are freed rather than kept around.
     func windowWillClose(_ notification: Notification) {
+        saveWindowFrame()
         window?.contentViewController = nil
         window = nil
     }

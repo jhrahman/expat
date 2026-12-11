@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct DockClickView: View {
     @ObservedObject var settings = DockClickSettings.shared
@@ -15,44 +14,11 @@ struct DockClickView: View {
                     }
                     .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
                 }
-                Divider()
-                SettingRow("Excluded apps", settings.excluded.isEmpty ? "None" : "The Dock treats these as usual") {
-                    Button("Add app", action: addApp)
-                }
-                ForEach(settings.excluded, id: \.self) { id in
-                    Divider()
-                    HStack {
-                        Text(name(of: id))
-                        Spacer()
-                        Button {
-                            settings.excluded.removeAll { $0 == id }
-                        } label: { Image(systemName: "minus.circle") }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Remove \(name(of: id))")
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                }
             }
+            ExcludedApps(ids: $settings.excluded, detail: "The Dock treats these as usual")
         }
         .onChange(of: settings.mode) { toast.show("Dock click minimizes \($0 == .all ? "all windows" : "the front window")") }
         .onChange(of: settings.excluded) { _ in toast.show("Excluded apps saved") }
-    }
-
-    private func addApp() {
-        let panel = NSOpenPanel()
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.allowedContentTypes = [.application]
-        panel.allowsMultipleSelection = true
-        panel.prompt = "Exclude"
-        guard panel.runModal() == .OK else { return }
-        let new = panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }.filter { !settings.excluded.contains($0) }
-        settings.excluded += new
-    }
-
-    private func name(of id: String) -> String {
-        NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
-            .map { $0.deletingPathExtension().lastPathComponent } ?? id
     }
 
     private var illustration: some View {

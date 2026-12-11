@@ -1,7 +1,7 @@
 import Cocoa
 
 /// Seconds of CPU time a process has used.
-private func cpuSeconds(_ pid: pid_t) -> Double {
+func cpuSeconds(_ pid: pid_t) -> Double {
     var info = proc_taskinfo()
     proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &info, Int32(MemoryLayout<proc_taskinfo>.size))
     var timebase = mach_timebase_info_data_t()
@@ -20,7 +20,7 @@ func glide(from: CGPoint, to: CGPoint, duration: TimeInterval) {
 
 func appSuite() {
     let start = CGRect(x: main.minX + 200, y: main.minY + 200, width: 600, height: 400)
-    let all = ["enabled": "-bool true", "snap.enabled": "-bool true", "dock.enabled": "-bool true"]
+    let all = ["enabled": "-bool true", "snap.enabled": "-bool true", "dock.enabled": "-bool true", "scroll.enabled": "-bool true"]
     let topOfMain = CGPoint(x: main.midX, y: main.minY)
 
     func fresh() throws -> Probe {

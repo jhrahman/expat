@@ -126,6 +126,68 @@ func realSuite() {
 
         closeProbes()
     }
+    // Synthetic smooth events have to move real content, including in apps that count in lines.
+    let smooth = ["enabled": "-bool false", "scroll.enabled": "-bool true"]
+    let inside = point(main, 1100, 500)
+
+    test("real: Chrome scrolls its page by the whole glide") {
+        closeProbes()
+        wait(1)
+        // The page puts its scroll position in the title.
+        let page = "data:text/html,<title>0</title><body style='height:20000px'><script>onscroll=()=>document.title=Math.round(scrollY)</script>"
+        let c = try start("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                          ["--user-data-dir=" + profile("chrome-scroll"), "--no-first-run", "--no-default-browser-check", "--use-mock-keychain",
+                           "--window-position=\(Int(main.minX) + 750),\(Int(main.minY) + 200)", "--window-size=800,600", page],
+                          name: "ChromeScroll")
+        try require(eventually(40) { windowFrame(c.pid) != nil }, "Chrome did not open a window")
+        wait(3)
+        func position() -> Int? {
+            var all: CFTypeRef?, title: CFTypeRef?
+            AXUIElementCopyAttributeValue(AXUIElementCreateApplication(c.pid), kAXWindowsAttribute as CFString, &all)
+            guard let window = (all as? [AXUIElement])?.first else { return nil }
+            AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &title)
+            return (title as? String).flatMap { Int($0.prefix { $0.isNumber }) }
+        }
+        try require(position() == 0, "could not read the page position")
+        launchDev(smooth.merging(["scroll.reverseVertical": "-bool false"]) { $1 })
+        // A downward notch carries a negative delta.
+        scroll(inside, dy: -3)
+        wait(1.5)
+        let first = position() ?? 0
+        if first == 0 {
+            // With the Mac's direction reversed the other sign goes down.
+            scroll(inside, dy: 3)
+            wait(1.5)
+        }
+        let moved = position() ?? 0
+        try expect(abs(moved - 72) <= 6, "the page moved \(moved) points, wanted 72")
+    }
+
+    test("real: a Java app receives the glide") {
+        closeProbes()
+        wait(1)
+        let java = "/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/bin/java"
+        try require(FileManager.default.isExecutableFile(atPath: java), "no JetBrains Runtime found")
+        let log = out.appendingPathComponent("ProbeJavaScroll.log")
+        let j = Probe(java, [root.appendingPathComponent("Tests/e2e/probe/Probe.java").path, log.path,
+                             "\(Int(main.minX) + 750)", "\(Int(main.minY) + 250)", "700", "500"], log: log)
+        probes.append(j)
+        try require(eventually(40) { windowFrame(j.pid) != nil }, "the Java probe did not open")
+        wait(3)
+        launchDev(["enabled": "-bool false"])
+        j.forget()
+        scroll(inside, dy: 5)
+        let raw = scrolled(j).reduce(0) { $0 + $1.y }
+        try require(raw != 0, "Java got nothing even without smoothing")
+        launchDev(smooth)
+        j.forget()
+        scroll(inside, dy: 5)
+        let got = scrolled(j)
+        let total = got.reduce(0) { $0 + $1.y }
+        print("      Java rotation: plain \(raw), smooth \(total) over \(got.count) events")
+        try expect(got.count > 3 && total * raw > 0, "Java received \(got.count) events totalling \(total)")
+    }
+
     untested("real: Dock click on Chrome, VS Code and Java (their Dock icons are the user's)")
     untested("real: popups stay open (needs a person to open an extension popup)")
 }

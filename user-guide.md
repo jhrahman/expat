@@ -10,6 +10,7 @@ Expat brings a few handy Windows habits to your Mac. This guide shows you how to
 - [Hover Focus](#hover-focus)
 - [Window Snap](#window-snap)
 - [Dock Click](#dock-click)
+- [Scrolling](#scrolling)
 - [General settings](#general-settings)
 - [Common questions](#common-questions)
 - [Upgrading from HoverFocus](#upgrading-from-hoverfocus)
@@ -104,6 +105,40 @@ Click the Dock icon of the app you're using to tuck its windows away. Click it a
 | --- | --- |
 | What to minimize | **All windows** puts away every window of the app. **Front window** puts away one window per click, then brings them back once they're all gone |
 | Excluded apps | Click **Add app** to choose apps that Dock Click should ignore |
+
+## Scrolling
+
+**Off until you turn it on.**
+
+Makes a mouse wheel glide smoothly instead of jumping, and lets you pick which way it scrolls.
+
+**Using another scrolling app, such as Mos?** Quit it first, and turn off its own start at login. Two apps changing the same scrolling will get in each other's way. Expat warns you in this tab if one is running.
+
+**What to expect**
+
+- A mouse wheel gets the smooth glide. Trackpads and Magic Mouse are already smooth, so they stay as they are.
+- You can reverse the mouse wheel and the trackpad separately. For example, keep the trackpad the Mac way and make the mouse scroll the Windows way.
+- Clicking, or moving the pointer to another window, stops the glide.
+- Any brand of mouse should work. Some mouse makers' own apps already smooth the wheel. In that case Expat only changes the direction.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Reverse mouse wheel | Scrolls the opposite way to your Mac's setting |
+| Reverse horizontal wheel | The same, for wheels that tilt or scroll sideways |
+| Reverse trackpad | The same, for the trackpad and Magic Mouse |
+| Smooth scrolling | The glide itself |
+| Step | The least a single click of the wheel moves |
+| Speed | How far each click of the wheel carries |
+| Duration | How long the glide lasts |
+| Reset to defaults | Puts Step, Speed and Duration back |
+| Faster key | Hold it to fly through long pages. Option to begin with |
+| Sideways key | Hold it to scroll left and right. Shift to begin with |
+| No smoothing key | Hold it for plain scrolling. Command to begin with |
+| Excluded apps | Click **Add app** to leave scrolling alone in some apps |
+
+Use the **Try it** box at the bottom of the tab to feel your changes right away.
 
 ## General settings
 

@@ -14,7 +14,7 @@ struct SettingsView: View {
         }
         // Flexible height, so the content also fills the strip under the transparent title bar.
         .frame(width: 710)
-        .frame(minHeight: 448, idealHeight: 448, maxHeight: .infinity)
+        .frame(minHeight: 448, idealHeight: 580, maxHeight: .infinity)
         .background(Theme.window)
         .environmentObject(toast)
         .ignoresSafeArea()
@@ -151,7 +151,7 @@ struct AccessibilityRow: View {
 
     var body: some View {
         SettingRow("Accessibility access", permission.isTrusted ? "Granted. Needed to focus and move windows."
-                                                                : "Needed to focus and move windows, and for nothing else.") {
+                                                                : "Switch Expat on. Already on after an update? Remove it with the minus button and add it again.") {
             if !permission.isTrusted {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             }

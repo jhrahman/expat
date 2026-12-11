@@ -29,8 +29,9 @@ Expat 0.1.0 was called HoverFocus.
 | **Hover Focus** | Rest the pointer on a window and it gets focus, so your first click counts. Windows stay where they are in the stack. | On |
 | **Window Snap** | Drag a window to the top of a display to fill it. Drag it away to get its old size back. | Off |
 | **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. | Off |
+| **Scrolling** | Smooth mouse wheel scrolling, and your choice of direction for mouse and trackpad. | Off |
 
-All three work across multiple displays.
+All of them work across multiple displays.
 
 **New to Expat?** The [user guide](user-guide.md) shows how to use each one and what to expect.
 
@@ -49,7 +50,7 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 
 ## Privacy and footprint
 
-- Accessibility is the only permission. Expat uses it to focus, move, resize and minimize windows.
+- Accessibility is the only permission. Expat uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads your keyboard.
 - No network access, and nothing is collected.
 - It reacts to mouse events and does nothing while the mouse is idle.
 - No third-party dependencies.

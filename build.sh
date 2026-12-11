@@ -4,7 +4,7 @@
 # "./build.sh dev" only builds build/dev/Expat Dev.app for testing.
 set -e
 cd "$(dirname "$0")"
-VERSION=0.2.1
+VERSION=0.3.0
 RELEASE="Expat v$VERSION"
 SOURCES=(Sources/**/*.swift)
 
