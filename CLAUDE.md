@@ -142,7 +142,11 @@ Do not click inside the user's real apps. The only exception is a click the user
 
 ## Website
 
-`docs/index.html` is the product page, served by GitHub Pages from `main` at https://jhrahman.github.io/expat/. One static file with inline CSS and SVG, no build step, no third-party requests (the font is in `docs/assets/`). Its download button points at the latest release, so update the page when a utility is added, and publish a release the page can honestly describe. Same writing rules as the other docs.
+`docs/index.html` is the product page, served by GitHub Pages from `main` at https://jhrahman.github.io/expat/. One static file with inline CSS, SVG and script, no build step, no third-party requests (fonts and images are in `docs/assets/`). Colors follow the app icon: neutral and graphite grounds with the icon's blue as the accent, in a light and a dark theme. The owner rejected both a blue-filled page and a warm red and brown one.
+
+The top of the page is a practice desk the visitor can use. The tool section builds its grouped list from the `<article class="tool">` blocks, so a new utility is one block (`data-group`, `data-name`, `data-icon`) plus light and dark screenshots of its tab in `docs/assets/shots/`. Update the page when a utility is added, and publish a release the page can honestly describe. Same writing rules as the other docs.
+
+The `impeccable` design skill is installed in `.claude/skills/` (ignored by git). Run its engine with `IMPECCABLE_HOME="$PWD/.claude/impeccable-home"`; its telemetry is off. `PRODUCT.md` and `DESIGN.md` are local notes for it.
 
 ## Safety guard: deleting and changing things
 

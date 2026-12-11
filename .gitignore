@@ -15,3 +15,8 @@ Expat-icons/
 .idea/
 .claude/
 *.xcuserstate
+
+# Local design notes
+PRODUCT.md
+DESIGN.md
+.impeccable/

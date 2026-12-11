@@ -51,7 +51,7 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 
 ## Privacy and footprint
 
-- Accessibility is the only permission. Expat uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads your keyboard.
+- Accessibility is the only permission. Expat uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads what you type.
 - No network access, and nothing is collected.
 - It only does something when you use the mouse or a window changes, so it uses no processor time while you are not doing anything.
 - Small: under 1 MB of program per processor type.
