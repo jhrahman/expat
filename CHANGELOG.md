@@ -2,6 +2,18 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-11
+
+### Fixed
+
+- Dock Click now works with apps opened straight from Downloads, such as Sublime Text.
+
+### Changed
+
+- New app icon, menu bar icon and tab icons, with a matching blue accent.
+- Dock Click reacts much sooner: the window you are looking at now starts to minimize first.
+- Window Snap's preview grows out of the window and fades away, and dragging inside apps no longer queries them.
+
 ## [0.2.0] - 2026-12-11
 
 HoverFocus is now Expat, with two new utilities. Settings from 0.1.0 carry over. Because the app has a new name, it needs Accessibility access again.
@@ -46,5 +58,6 @@ First public release.
 - Hovering between windows of the same app, such as two Chrome windows on different displays, lets the first click through
 - Apps that move themselves to the front when focused (Java apps such as IntelliJ IDEA) no longer bury other windows. They are only activated
 
+[0.2.1]: https://github.com/jhrahman/expat/releases/tag/v0.2.1
 [0.2.0]: https://github.com/jhrahman/expat/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jhrahman/expat/releases/tag/v0.1.0

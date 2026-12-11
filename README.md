@@ -6,12 +6,12 @@
 
 **Your Windows habits, at home on Mac.**
 
-[![Download](https://img.shields.io/badge/Download-Expat.dmg-1D87A9?style=for-the-badge&logo=apple&logoColor=white&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg)
+[![Download](https://img.shields.io/badge/Download-Expat.dmg-2F7FEE?style=for-the-badge&logo=apple&logoColor=white&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg)
 
 ### [📖 Read the user guide](user-guide.md)
 
-[![Release](https://img.shields.io/github/v/release/jhrahman/expat?style=flat-square&color=1D87A9&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/jhrahman/expat/total?style=flat-square&color=1D87A9&labelColor=17191C)](https://github.com/jhrahman/expat/releases)
+[![Release](https://img.shields.io/github/v/release/jhrahman/expat?style=flat-square&color=2F7FEE&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/jhrahman/expat/total?style=flat-square&color=2F7FEE&labelColor=17191C)](https://github.com/jhrahman/expat/releases)
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-8e949e?style=flat-square&logo=apple&logoColor=white&labelColor=17191C)](#install)
 [![Universal](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-8e949e?style=flat-square&labelColor=17191C)](#install)
 [![License: MIT](https://img.shields.io/github/license/jhrahman/expat?style=flat-square&color=8e949e&labelColor=17191C)](LICENSE)

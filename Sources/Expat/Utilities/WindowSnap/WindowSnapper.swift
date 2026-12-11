@@ -5,7 +5,7 @@ import Cocoa
 final class WindowSnapper {
     private struct Drag {
         let target: HoverWindow
-        /// Looked up at the first drag event, so a plain click costs no Accessibility calls.
+        /// Looked up once the window is seen moving, so clicks and text selection never reach the app.
         var window: AXWindow?
         let start: CGRect
         /// Pointer position inside the window at mouse down.
@@ -69,17 +69,8 @@ final class WindowSnapper {
 
     private func dragged(_ point: CGPoint) {
         guard var current = drag else { return }
-        if current.window == nil {
-            guard let window = AXWindow.standard(id: current.target.id, pid: current.target.pid),
-                  !window.isFullScreen, window.canMoveAndResize else {
-                drag = nil
-                return
-            }
-            current.window = window
-            drag = current
-        }
         let now = ProcessInfo.processInfo.systemUptime
-        if !current.moving, now - lastCheck >= 0.03 {
+        if !current.moving, now - lastCheck >= 0.016 {
             lastCheck = now
             if !confirmMoving(&current) { return }
             if current.moving, current.armed { showPreview(current) }
@@ -97,9 +88,9 @@ final class WindowSnapper {
         }
     }
 
-    /// Returns false if this drag turned out to be a resize, which is none of our business.
+    /// Returns false if this drag turned out to be none of our business: a resize, or a window we leave alone.
     private func confirmMoving(_ current: inout Drag) -> Bool {
-        guard let window = current.window, let frame = window.frame else { return true }
+        guard let frame = WindowDetector.bounds(of: current.target.id) else { return true }
         switch SnapRules.change(from: current.start, to: frame) {
         case .none:
             return true
@@ -108,6 +99,13 @@ final class WindowSnapper {
             leaveZone()
             return false
         case .moved:
+            guard let window = AXWindow.standard(id: current.target.id, pid: current.target.pid),
+                  !window.isFullScreen, window.canMoveAndResize else {
+                drag = nil
+                leaveZone()
+                return false
+            }
+            current.window = window
             current.moving = true
             if settings.restoreSize, let memory = snapped[window.id], SnapRules.matches(current.start, memory.filled) {
                 current.restoreSize = memory.previous.size
@@ -140,7 +138,8 @@ final class WindowSnapper {
 
     private func showPreview(_ current: Drag) {
         guard settings.showPreview, let target = current.zone?.visible else { return }
-        DispatchQueue.main.async { self.preview.show(target) }
+        let from = WindowDetector.bounds(of: current.target.id) ?? target
+        DispatchQueue.main.async { self.preview.show(target, from: from) }
     }
 
     private func leaveZone() {
@@ -170,8 +169,11 @@ final class WindowSnapper {
             snapped[window.id] = (previous, window.frame ?? zone.visible)
             Log.debug("snap window \(window.id) to \(zone.visible)")
         } else if let size = current.restoreSize, let frame = window.frame {
-            window.setFrame(SnapRules.restored(size: size, dragged: CGRect(origin: frame.origin, size: current.start.size),
-                                               pointer: point, grab: current.grab))
+            // Leave the window where it was dropped unless the pointer ended up beside it: moving it is a visible jump.
+            if point.x < frame.minX + 8 || point.x > frame.minX + size.width - 8 {
+                window.setFrame(SnapRules.restored(size: size, dragged: CGRect(origin: frame.origin, size: current.start.size),
+                                                   pointer: point, grab: current.grab))
+            }
             Log.debug("restored size of window \(window.id)")
         }
     }

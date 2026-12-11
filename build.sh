@@ -4,7 +4,7 @@
 # "./build.sh dev" only builds build/dev/Expat Dev.app for testing.
 set -e
 cd "$(dirname "$0")"
-VERSION=0.2.0
+VERSION=0.2.1
 RELEASE="Expat v$VERSION"
 SOURCES=(Sources/**/*.swift)
 
@@ -27,7 +27,7 @@ done
 lipo -create build/obj/${^ARCHS} -output "$APP/Contents/MacOS/$EXE"
 rm -rf build/obj
 strip -x "$APP/Contents/MacOS/$EXE"
-cp Resources/AppIcon.icns Sources/**/*.svg "$APP/Contents/Resources/"
+cp Resources/AppIcon.icns Sources/**/*.(png|svg) "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

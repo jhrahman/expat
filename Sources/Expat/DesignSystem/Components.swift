@@ -48,7 +48,7 @@ struct SwitchControl: View {
     }
 
     var body: some View {
-        Toggle(title, isOn: $isOn).toggleStyle(.switch).labelsHidden().tint(Theme.teal)
+        Toggle(title, isOn: $isOn).toggleStyle(.switch).labelsHidden().tint(Theme.accent)
     }
 }
 

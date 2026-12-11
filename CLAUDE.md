@@ -8,7 +8,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.2.0 (see `CHANGELOG.md`). Never touch `App Versions/Expat v0.1.0/`.
+- Version: 0.2.1 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -20,6 +20,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ./build.sh dev             # only build/dev/Expat Dev.app (com.hoverfocus.app.dev), for testing
 ./test.sh                  # unit tests, no permissions or mouse needed
 ./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
+# Icon masters are in Expat-icons/ (local, ignored). The app carries 64 px copies of the tab icons.
 ./Tools/make_icns.sh       # regenerates Resources/AppIcon.icns and AppIcon.png from Tools/make_icon.swift
 ```
 
@@ -43,7 +44,7 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 | --- | --- |
 | `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications` |
 | `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `AppSettings`, `AccessibilityPermission`, `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
-| `DesignSystem/` | `Theme` (brand colors, SVG loading), `Components` (card, row, switch, toast), brand SVGs |
+| `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), brand icons |
 | `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
 | `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
 | `Utilities/HoverFocus/` | `HoverFocusUtility`, its settings and view, `HoverMonitor` (30 ms throttle plus trailing evaluation, delay timer), `WindowFocuser` (stale-request cancellation, key-window tracking, AX fallback), `SelfRaisingApps` |
@@ -52,7 +53,7 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 
 ### How to add a utility
 
-1. Create `Sources/Expat/Utilities/<Name>/` with a class conforming to `Utility`, its settings view, and its icon SVG (ash tile, silver strokes, one light teal accent; `build.sh` copies it into the app).
+1. Create `Sources/Expat/Utilities/<Name>/` with a class conforming to `Utility`, its settings view, and its icon as a 64 px PNG (dark rounded tile, frosted grey shapes, one glowing blue accent; `build.sh` copies it into the app).
 2. Add one line to `Core/Registry.swift`.
 
 The sidebar, page header and on/off switch, menu item, start/stop and reset are generated from the registry. Do not edit `AppDelegate`, the sidebar or the menu for it. Prefix new preference keys with the utility `id`, subscribe to mouse events through `EventHub`, make `start()` safe to call twice, and add an end-to-end case for it running together with the others.
@@ -77,7 +78,9 @@ These came out of experiments, not documentation. Check them again before buildi
 - While a window is dragged by its title bar, AX reports its new position quickly enough to tell a move (position changes) from a resize or an in-window drag, using global left down, dragged and up monitors. No event tap is needed.
 - `AXSize` can be set while the user is still dragging a window, which is how Window Snap restores the old size.
 - Global mouse monitors see clicks on the Dock, and `AXUIElementCopyElementAtPosition` on the Dock process gives the `AXApplicationDockItem` and its `AXURL`, also with magnification on.
-- Setting `AXMinimized` on mouse up was not undone by the Dock's handling of the same click, tested with an AppKit app at 0, 50 and 150 ms after. `DockClicker` waits 150 ms as a margin.
+- Setting `AXMinimized` on mouse up was not undone by the Dock's handling of the same click, tested with an AppKit app at 0, 50 and 150 ms after. `DockClicker` waits 20 ms, then checks once after 400 ms that nothing brought a window back.
+- A downloaded app that was never moved runs from an `AppTranslocation` path while its Dock item keeps the original one, so match by folder name there (`DockRules.isSameApp`).
+- macOS plays minimize animations one at a time (about 250 ms each, with `AXMinimized` turning true only at the end), so minimize the front window first.
 - A minimized window no longer reports the `AXStandardWindow` subrole, so `AXWindow.standardWindows` keeps minimized ones by `AXMinimized`.
 
 The private calls are looked up at runtime. If a symbol is missing, `SkyLight.isAvailable` is false and the app falls back to the public AX path. Keep that fallback working.

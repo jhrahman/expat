@@ -57,13 +57,13 @@ struct DockClickView: View {
 
     private var illustration: some View {
         VStack(spacing: 2) {
-            RoundedRectangle(cornerRadius: 5).fill(Theme.teal.opacity(0.18))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Theme.teal, lineWidth: 1.5))
+            RoundedRectangle(cornerRadius: 5).fill(Theme.accent.opacity(0.18))
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Theme.accent, lineWidth: 1.5))
                 .frame(width: 62, height: 32)
-            Image(systemName: "arrow.down").foregroundStyle(Theme.teal)
+            Image(systemName: "arrow.down").foregroundStyle(Theme.accent)
             HStack(spacing: 20) {
                 ForEach(0..<3, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 4).fill(i == 1 ? Theme.teal : Color.secondary).frame(width: 18, height: 18)
+                    RoundedRectangle(cornerRadius: 4).fill(i == 1 ? Theme.accent : Color.secondary).frame(width: 18, height: 18)
                 }
             }
             .padding(.horizontal, 14)

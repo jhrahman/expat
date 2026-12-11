@@ -53,10 +53,10 @@ struct WindowSnapView: View {
     private var illustration: some View {
         ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: 8).stroke(Color.secondary, lineWidth: 1.5)
-            RoundedRectangle(cornerRadius: 6).fill(Theme.teal.opacity(0.15))
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.teal, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
+            RoundedRectangle(cornerRadius: 6).fill(Theme.accent.opacity(0.15))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
                 .padding(6)
-            RoundedRectangle(cornerRadius: 4).fill(Theme.teal).frame(width: 60, height: 36).padding(.top, 10)
+            RoundedRectangle(cornerRadius: 4).fill(Theme.accent).frame(width: 60, height: 36).padding(.top, 10)
             Image(systemName: "cursorarrow").font(.system(size: 22)).offset(x: 6, y: 8)
         }
         .frame(width: 140, height: 76)

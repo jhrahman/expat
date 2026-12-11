@@ -43,6 +43,12 @@ enum WindowDetector {
         return nil
     }
 
+    /// Where one window is right now, from the window server. Unlike Accessibility, this never waits on the app.
+    static func bounds(of id: CGWindowID) -> CGRect? {
+        let list = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]] ?? []
+        return (list.first?[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
+    }
+
     /// All normal app windows currently on screen, front to back.
     static func orderedWindows() -> [HoverWindow] {
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []

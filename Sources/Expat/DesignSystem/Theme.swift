@@ -5,8 +5,9 @@ enum Theme {
     static let window = adaptive(dark: 0x202225, light: 0xF4F5F7)
     static let card = adaptive(dark: 0x2B2E32, light: 0xFFFFFF)
     static let sidebar = adaptive(dark: 0x2B2E32, light: 0xE6E8EC)
-    static let teal = adaptive(dark: 0x1D87A9, light: 0x1D87A9)
-    static let selection = adaptive(dark: 0x166C88, light: 0x166C88)
+    /// The blue of the icons.
+    static let accent = adaptive(dark: 0x2F7FEE, light: 0x2F7FEE)
+    static let selection = adaptive(dark: 0x2563C9, light: 0x2563C9)
 
     private static func adaptive(dark: Int, light: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -16,8 +17,9 @@ enum Theme {
         })
     }
 
-    /// An SVG from the app bundle.
+    /// A PNG or SVG from the app bundle.
     static func image(_ name: String) -> NSImage {
-        Bundle.main.url(forResource: name, withExtension: "svg").flatMap { NSImage(contentsOf: $0) } ?? NSImage()
+        let url = ["png", "svg"].lazy.compactMap { Bundle.main.url(forResource: name, withExtension: $0) }.first
+        return url.flatMap { NSImage(contentsOf: $0) } ?? NSImage()
     }
 }

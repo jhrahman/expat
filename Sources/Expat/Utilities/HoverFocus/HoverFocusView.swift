@@ -42,8 +42,8 @@ struct HoverFocusView: View {
         ZStack {
             RoundedRectangle(cornerRadius: 8).stroke(Color.secondary, lineWidth: 1.5)
                 .frame(width: 96, height: 60).offset(x: -30, y: -6)
-            RoundedRectangle(cornerRadius: 8).fill(Theme.teal.opacity(0.18))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.teal, lineWidth: 2))
+            RoundedRectangle(cornerRadius: 8).fill(Theme.accent.opacity(0.18))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.accent, lineWidth: 2))
                 .frame(width: 96, height: 56).offset(x: 30, y: 8)
             Image(systemName: "cursorarrow").font(.system(size: 26)).offset(x: 46, y: 14)
         }

@@ -41,6 +41,14 @@ enum DockRules {
         leftAgo < grace && lastKeyAgo > leftAgo + 0.3 && !clickedElsewhere && uncovered
     }
 
+    /// Whether a Dock item and a running app are the same one. macOS runs a downloaded app that was never
+    /// moved from a hidden "translocated" copy, so there the paths differ but the app's folder name matches.
+    static func isSameApp(dockItem: String, running: String) -> Bool {
+        if dockItem == running { return true }
+        return running.contains("/AppTranslocation/")
+            && (dockItem as NSString).lastPathComponent == (running as NSString).lastPathComponent
+    }
+
     static let longPress: TimeInterval = 0.4
     static let slop: CGFloat = 5
 

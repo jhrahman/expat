@@ -17,8 +17,7 @@ if [[ $1 == restore ]]; then restore_settings; exit; fi
 restore_settings
 
 ./build.sh dev
-# Chrome.app is a leftover copy that Google's updater still points at. Keep it until it no longer does.
-mkdir -p $OUT && find $OUT -mindepth 1 -maxdepth 1 ! -name Chrome.app -exec rm -rf {} +
+rm -rf $OUT && mkdir -p $OUT
 swiftc -swift-version 5 -o $OUT/probe Tests/e2e/probe/main.swift
 for name in ProbeA ProbeB ProbeA2; do
   APP=$OUT/$name.app

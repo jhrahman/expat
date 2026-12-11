@@ -22,7 +22,7 @@ protocol Utility: AnyObject {
     var id: String { get }
     var name: String { get }
     var summary: String { get }
-    /// SVG resource name, kept in the utility's folder.
+    /// Image resource name (PNG or SVG), kept in the utility's folder.
     var icon: String { get }
     var permissions: [Permission] { get }
     var power: UtilitySwitch { get }

@@ -65,6 +65,21 @@ func snapSuite() {
         try expect(close(p.frame("S1"), visibleFrame(main)), "frame is \(p.frame("S1")!), wanted \(visibleFrame(main))")
     }
 
+    test("snap: the window fills quickly after release") {
+        launch()
+        let p = try fresh()
+        move(title)
+        press(title)
+        dragPath(from: title, to: topOfMain)
+        wait(0.5)
+        let released = Date()
+        release(topOfMain)
+        try expect(eventually(2) { close(p.frame("S1"), visibleFrame(main)) }, "did not snap")
+        let ms = Int(Date().timeIntervalSince(released) * 1000)
+        print("      release to filled: \(ms) ms")
+        try expect(ms < 250, "took \(ms) ms")
+    }
+
     test("snap: preview shows in the zone and cancels on leaving") {
         launch()
         let p = try fresh()

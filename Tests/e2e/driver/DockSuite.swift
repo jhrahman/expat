@@ -37,6 +37,24 @@ func dockSuite() {
         try expect(p.minimized == ["D1", "D2"], "minimized: \(p.minimized.sorted())")
     }
 
+    // AXMinimized only turns true when macOS has finished its animation, so the start is what we time:
+    // the moment the window first leaves its place.
+    test("dock: windows start minimizing quickly after the click") {
+        launch()
+        let p = try fresh()
+        let place = p.frame("D1")
+        try require(clickDockIcon("ProbeA"), "could not find the probe's Dock icon")
+        let released = Date()
+        try expect(eventually(2) { p.frame("D1") != place }, "never moved")
+        let start = Int(Date().timeIntervalSince(released) * 1000)
+        try expect(eventually(2) { p.minimized.count == 2 }, "not minimized")
+        let end = Int(Date().timeIntervalSince(released) * 1000)
+        print("      click to animation start: \(start) ms, to finished: \(end) ms")
+        try expect(start < 250, "took \(start) ms to start")
+        wait(1)
+        try expect(p.minimized.count == 2, "something brought a window back")
+    }
+
     test("dock: clicking again restores them in the same order") {
         launch()
         let p = try fresh()

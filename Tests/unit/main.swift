@@ -90,6 +90,14 @@ let here = CGPoint(x: 100, y: 100)
 func plain(_ modifiers: NSEvent.ModifierFlags = [], held: TimeInterval = 0.1, to: CGPoint = CGPoint(x: 101, y: 102)) -> Bool {
     DockRules.isPlainClick(modifiers: modifiers, duration: held, from: here, to: to)
 }
+// Matching a Dock icon to the running app
+let downloads = "/Users/someone/Downloads/Sublime Text.app"
+check(DockRules.isSameApp(dockItem: "/Applications/Safari.app", running: "/Applications/Safari.app"), "same path is the same app")
+check(DockRules.isSameApp(dockItem: downloads, running: "/private/var/folders/x/T/AppTranslocation/ABC/d/Sublime Text.app"),
+      "an app run from Downloads (translocated) is recognised")
+check(!DockRules.isSameApp(dockItem: downloads, running: "/private/var/folders/x/T/AppTranslocation/ABC/d/Other.app")
+      && !DockRules.isSameApp(dockItem: downloads, running: "/Applications/Sublime Text.app"), "other apps and other copies are not")
+
 // Focus that moved on while the pointer was on its way to the Dock
 func still(_ left: TimeInterval = 1, key: TimeInterval = 60, clicked: Bool = false, uncovered: Bool = true) -> Bool {
     DockRules.stillActive(leftAgo: left, lastKeyAgo: key, clickedElsewhere: clicked, uncovered: uncovered)
