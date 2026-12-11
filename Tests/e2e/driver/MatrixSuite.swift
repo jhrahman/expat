@@ -47,12 +47,25 @@ private func snapOn(_ screen: CGRect) throws -> CGRect {
     return p.frame("X1") ?? .zero
 }
 
+/// The display the Dock is on. An auto-hidden one waits just off its screen.
+private func dockScreen() -> CGRect {
+    let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock")[0].processIdentifier
+    var children: CFTypeRef?, position: CFTypeRef?
+    AXUIElementCopyAttributeValue(AXUIElementCreateApplication(dock), kAXChildrenAttribute as CFString, &children)
+    AXUIElementCopyAttributeValue((children as! [AXUIElement])[0], kAXPositionAttribute as CFString, &position)
+    var origin = CGPoint.zero
+    AXValueGetValue(position as! AXValue, .cgPoint, &origin)
+    return origin.x < main.minX ? (second ?? main) : main
+}
+
 private func dockRoundTrip() throws {
     closeProbes()
     wait(1)
-    let p = launchProbe("ProbeA", ["X2:" + rect(main, 600, 250, 600, 400)])
+    // Dock Click is about the windows on the Dock's own screen.
+    let screen = dockScreen()
+    let p = launchProbe("ProbeA", ["X2:" + rect(screen, 600, 250, 600, 400)])
     wait(1)
-    click(point(main, 900, 450))
+    click(point(screen, 900, 450))
     try require(eventually { frontmostPID() == p.pid }, "could not activate the probe")
     try require(clickDockIcon("ProbeA"), "could not find the probe's Dock icon")
     wait(2)
@@ -70,6 +83,20 @@ func matrixSuite() {
         ("Dock auto-hidden", "bottom", true, true),
         ("magnification off", "bottom", false, false),
     ]
+    // Full width, so a bar shows even on a screen with no windows.
+    let bars = ["enabled": "-bool false", "taskbar.enabled": "-bool true", "taskbar.shape": "-string full"]
+    /// The bar must be on exactly the screens the Dock is not on.
+    func barAvoidsTheDock(_ name: String) {
+        test("matrix: \(name), the Taskbar takes the screen without the Dock") {
+            try require(second != nil, "only one display")
+            launchDev(bars)
+            let dockOn = dockScreen()
+            try expect(eventually(5) { barFrames().count == 1 }, "bars: \(barFrames())")
+            try expect(!dockOn.insetBy(dx: 1, dy: 1).contains(CGPoint(x: barFrames()[0].midX, y: barFrames()[0].midY)),
+                       "the bar is on the Dock's screen: \(barFrames()[0])")
+        }
+    }
+
     for (name, orientation, autohide, magnification) in configs {
         setDock(orientation, autohide: autohide, magnification: magnification)
         // Bottom edge of the main display.
@@ -86,6 +113,7 @@ func matrixSuite() {
             try expect(close(got, wanted), "frame is \(got), wanted \(wanted)")
         }
         dockEdge = nil
+        barAvoidsTheDock(name)
     }
     setDock("bottom")
 
@@ -105,7 +133,33 @@ func matrixSuite() {
     }
     run("/usr/bin/defaults", ["write", "com.apple.WindowManager", "EnableTopTilingByEdgeDrag", "-bool", "false"])
 
-    guard let second else { return untested("matrix: stacked displays (only one connected)") }
+    guard let second else { return untested("matrix: stacked and mirrored displays (only one connected)") }
+
+    // Mirroring makes it a single screen, which is where the Dock is. Lasts only as long as this process.
+    var mirror: CGDisplayConfigRef?
+    var active = [CGDirectDisplayID](repeating: 0, count: 8)
+    var found: UInt32 = 0
+    CGGetActiveDisplayList(8, &active, &found)
+    if let extra = active.prefix(Int(found)).first(where: { $0 != CGMainDisplayID() }),
+       CGBeginDisplayConfiguration(&mirror) == .success {
+        CGConfigureDisplayMirrorOfDisplay(mirror, extra, CGMainDisplayID())
+        if CGCompleteDisplayConfiguration(mirror, .forAppOnly) == .success {
+            wait(5)
+            forgetPointer()
+            test("matrix: one screen, no bar by default, and one when asked for every screen") {
+                launchDev(bars)
+                wait(2)
+                try expect(barFrames().isEmpty, "a bar on the Dock's only screen: \(barFrames())")
+                launchDev(bars.merging(["taskbar.screens": "-string every"]) { $1 })
+                try expect(eventually(5) { barFrames().count == 1 }, "bars: \(barFrames())")
+            }
+            CGRestorePermanentDisplayConfiguration()
+            wait(5)
+            forgetPointer()
+        } else {
+            untested("matrix: mirrored displays")
+        }
+    }
     // The second display above the main one. This lasts only as long as this process.
     var config: CGDisplayConfigRef?
     var ids = [CGDirectDisplayID](repeating: 0, count: 8)

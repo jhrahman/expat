@@ -5,5 +5,6 @@ enum Registry {
         WindowSnapUtility(),
         DockClickUtility(),
         ScrollingUtility(),
+        TaskbarUtility(),
     ]
 }

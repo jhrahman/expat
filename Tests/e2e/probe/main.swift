@@ -21,6 +21,8 @@ final class ProbeView: NSView {
 
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
+// With "Prefer tabs: Always" in System Settings, macOS would merge a probe's windows into one.
+NSWindow.allowsAutomaticWindowTabbing = false
 let primaryHeight = NSScreen.screens[0].frame.height
 var windows: [NSWindow] = []
 
@@ -28,9 +30,10 @@ for spec in args.dropFirst() {
     let parts = spec.split(separator: ":")
     let n = parts[1].split(separator: ",").map { CGFloat(Double($0)!) }
     let kind = parts.count > 2 ? String(parts[2]) : ""
-    let style: NSWindow.StyleMask = kind == "fixed" ? [.titled] : [.titled, .resizable, .miniaturizable]
+    let style: NSWindow.StyleMask = kind == "fixed" ? [.titled] : [.titled, .closable, .resizable, .miniaturizable]
     let w = NSWindow(contentRect: .zero, styleMask: style, backing: .buffered, defer: false)
     w.title = String(parts[0])
+    w.isReleasedWhenClosed = false
     w.contentView = ProbeView()
     if kind == "dialog" { w.setAccessibilitySubrole(.dialog) }
     w.setFrame(NSRect(x: n[0], y: primaryHeight - n[1] - n[3], width: n[2], height: n[3]), display: true)
@@ -40,4 +43,9 @@ for spec in args.dropFirst() {
     NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: w, queue: .main) { _ in log("resignKey \(w.title)") }
     log("window \(w.title) \(w.windowNumber)")
 }
+// SIGUSR1 renames the first window, for tests of title changes.
+signal(SIGUSR1, SIG_IGN)
+let rename = DispatchSource.makeSignalSource(signal: SIGUSR1, queue: .main)
+rename.setEventHandler { windows.first?.title = "Renamed" }
+rename.resume()
 app.run()

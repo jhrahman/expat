@@ -30,7 +30,7 @@ func realSuite() {
         App(name: "Chrome", title: { CGPoint(x: $0.maxX - 150, y: $0.minY + 14) }) {
             try start("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                       ["--user-data-dir=" + profile("chrome"), "--no-first-run", "--no-default-browser-check", "--use-mock-keychain",
-                       "--window-position=\(Int(main.minX) + 750),\(Int(main.minY) + 250)", "--window-size=800,550", "about:blank"],
+                       "--window-position=\(Int(main.minX) + 750),\(Int(main.minY) + 250)", "--window-size=800,550", "data:text/html,<title>ExpatProbeChrome</title>"],
                       name: "Chrome")
         },
         App(name: "VSCode", title: { CGPoint(x: $0.maxX - 180, y: $0.minY + 10) }) {
@@ -39,9 +39,11 @@ func realSuite() {
             try FileManager.default.createDirectory(at: user, withIntermediateDirectories: true)
             try #"{"update.mode": "none", "extensions.autoUpdate": false, "telemetry.telemetryLevel": "off"}"#
                 .write(to: user.appendingPathComponent("settings.json"), atomically: true, encoding: .utf8)
+            let file = URL(fileURLWithPath: profile("code")).appendingPathComponent("ExpatProbe.txt")
+            try "probe".write(to: file, atomically: true, encoding: .utf8)
             return try start("/Applications/Visual Studio Code.app/Contents/MacOS/Code",
                              ["--user-data-dir", profile("code"), "--extensions-dir", profile("code-ext"), "--disable-extensions",
-                              "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes", "--use-mock-keychain", "--new-window"],
+                              "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes", "--use-mock-keychain", "--new-window", file.path],
                              name: "VSCode")
         },
         App(name: "Java", title: { CGPoint(x: $0.midX, y: $0.minY + 12) }) {
@@ -124,6 +126,46 @@ func realSuite() {
                        "came back as \(back.size), was \(before.size)")
         }
 
+        test("real: \(app.name) is listed on the Taskbar and minimizes and returns from it") {
+            let (p, _) = try fresh()
+            launchDev(["enabled": "-bool false", "taskbar.enabled": "-bool true", "taskbar.screens": "-string every"])
+            try activate(p)
+            var all: CFTypeRef?, value: CFTypeRef?
+            AXUIElementCopyAttributeValue(AXUIElementCreateApplication(p.pid), kAXWindowsAttribute as CFString, &all)
+            try require((all as? [AXUIElement])?.isEmpty == false, "no window to ask for its title")
+            AXUIElementCopyAttributeValue((all as! [AXUIElement])[0], kAXTitleAttribute as CFString, &value)
+            let title = value as? String ?? ""
+            try expect(eventually(6) { barButton(title) != nil }, "\(app.name) is not listed as \(title)")
+            // Never click unless the button can only be the test window.
+            try require(barButtons().filter { $0.label.contains(": \(title)") }.count == 1, "more than one window is called \(title)")
+            try require(eventually(4) { barButton(title)?.label.hasSuffix("active") == true }, "not shown as active")
+            try require(clickBar(title, settle: 2), "could not click it")
+            try expect(p.minimized.count == 1, "did not minimize")
+            try require(clickBar(title, settle: 2), "could not click it again")
+            try expect(p.minimized.isEmpty, "did not come back")
+        }
+        // Electron apps report their focused window late or not at all, so go round several times,
+        // with Hover Focus on as many people have it, never clicking inside the window again.
+        test("real: \(app.name) keeps minimizing and returning from the Taskbar") {
+            let (p, _) = try fresh()
+            launchDev(["enabled": "-bool true", "delayMs": "-int 250", "taskbar.enabled": "-bool true", "taskbar.screens": "-string every",
+                       "snap.enabled": "-bool true", "dock.enabled": "-bool true"])
+            try activate(p)
+            var all: CFTypeRef?, value: CFTypeRef?
+            AXUIElementCopyAttributeValue(AXUIElementCreateApplication(p.pid), kAXWindowsAttribute as CFString, &all)
+            try require((all as? [AXUIElement])?.isEmpty == false, "no window to ask for its title")
+            AXUIElementCopyAttributeValue((all as! [AXUIElement])[0], kAXTitleAttribute as CFString, &value)
+            let title = value as? String ?? ""
+            try require(eventually(6) { barButton(title) != nil }, "not listed")
+            try require(barButtons().filter { $0.label.contains(": \(title)") }.count == 1, "more than one window is called \(title)")
+            for round in 1...5 {
+                try require(clickBar(title, settle: 1.2), "could not click")
+                try expect(eventually(3) { windowFrame(p.pid) == nil }, "round \(round): did not minimize (button says \(barButton(title)?.label ?? "?"))")
+                try require(clickBar(title, settle: 1.2), "could not click")
+                try expect(eventually(3) { windowFrame(p.pid) != nil }, "round \(round): did not restore")
+                try expect(eventually(3) { barButton(title)?.label.hasSuffix("active") == true }, "round \(round): not highlighted after restoring")
+            }
+        }
         closeProbes()
     }
     // Synthetic smooth events have to move real content, including in apps that count in lines.

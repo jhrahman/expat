@@ -15,11 +15,24 @@ enum ScreenGeometry {
 
     static var primaryHeight: CGFloat { NSScreen.screens.first?.frame.height ?? 0 }
 
-    /// Main thread only.
-    static func displays() -> [Display] {
+    /// Main thread only. `visible` also leaves out anything in `ReservedSpace`, unless asked not to.
+    static func displays(includingReserved: Bool = false) -> [Display] {
         let height = primaryHeight
         return NSScreen.screens.map {
-            Display(frame: flipped($0.frame, primaryHeight: height), visible: flipped($0.visibleFrame, primaryHeight: height))
+            let visible = flipped($0.visibleFrame, primaryHeight: height)
+            return Display(frame: flipped($0.frame, primaryHeight: height),
+                           visible: includingReserved ? visible : ReservedSpace.usable(visible))
         }
+    }
+
+    /// The display holding most of `rect`, or the nearest one.
+    static func index(of rect: CGRect, in displays: [Display]) -> Int? {
+        let area = { (d: Display) -> CGFloat in
+            let overlap = d.frame.intersection(rect)
+            return overlap.isNull ? 0 : overlap.width * overlap.height
+        }
+        let distance = { (d: Display) -> CGFloat in hypot(d.frame.midX - rect.midX, d.frame.midY - rect.midY) }
+        if let best = displays.indices.max(by: { area(displays[$0]) < area(displays[$1]) }), area(displays[best]) > 0 { return best }
+        return displays.indices.min { distance(displays[$0]) < distance(displays[$1]) }
     }
 }

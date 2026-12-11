@@ -11,8 +11,10 @@ Expat brings a few handy Windows habits to your Mac. This guide shows you how to
 - [Window Snap](#window-snap)
 - [Dock Click](#dock-click)
 - [Scrolling](#scrolling)
+- [Taskbar](#taskbar)
 - [General settings](#general-settings)
 - [Common questions](#common-questions)
+- [Updating Expat](#updating-expat)
 - [Upgrading from HoverFocus](#upgrading-from-hoverfocus)
 - [Removing Expat](#removing-expat)
 
@@ -95,6 +97,7 @@ Click the Dock icon of the app you're using to tuck its windows away. Click it a
 **What to expect**
 
 - Clicking a different app's icon just switches to that app, like always.
+- With more than one screen, a click only minimizes the app's windows on the screen with the Dock. The others stay open.
 - Right-click, long press, and clicks while holding Command, Option, Control or Shift work like they normally do.
 - Folders and the Trash work like they normally do.
 - Apps in full screen mode are left alone.
@@ -103,6 +106,7 @@ Click the Dock icon of the app you're using to tuck its windows away. Click it a
 
 | Setting | What it means |
 | --- | --- |
+| A click minimizes | **This screen only** minimizes the app's windows on the screen with the Dock and leaves the others open. Use the Taskbar for those. **Every screen** minimizes them all together |
 | What to minimize | **All windows** puts away every window of the app. **Front window** puts away one window per click, then brings them back once they're all gone |
 | Excluded apps | Click **Add app** to choose apps that Dock Click should ignore |
 
@@ -140,6 +144,46 @@ Makes a mouse wheel glide smoothly instead of jumping, and lets you pick which w
 
 Use the **Try it** box at the bottom of the tab to feel your changes right away.
 
+## Taskbar
+
+**Off until you turn it on.**
+
+If you use more than one screen, this gives each screen without the Dock its own bar, listing the windows on that screen. Two Chrome windows on two screens are two separate buttons.
+
+**Using it**
+
+- Click a button to bring that window to you.
+- Click it again to minimize just that window.
+- Click once more to bring it back.
+- Right-click for **Minimize** and **Close window**. A middle click closes it.
+- Rest the pointer on a button to see the full name.
+
+**What to expect**
+
+- It's Expat's own bar. Your Mac's Dock stays exactly as it is.
+- Minimizing a window takes you back to what you were using before. Nothing else on your screens moves.
+- It behaves like the Dock: icons grow as you point at them, hop when you click, and the bar slides and resizes smoothly. If your Mac has **Reduce motion** on, it stays still.
+- A dot under an icon means the window is open. No dot means it's minimized.
+- When there are more windows than fit, the rest are behind a **+** button at the end.
+- A window that reaches under the bar is made a little shorter, so nothing is hidden. You can turn that off.
+- Only windows on the desktop you're looking at are listed, and the bar stays away from full screen apps.
+- If your Mac is set to open windows as tabs, one set of tabs is one button.
+- With only one screen there's no bar, because that screen has the Dock. Choose **Every screen** if you want one anyway.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Shape | A floating rounded bar, or one across the whole screen |
+| Position | Left, center or right |
+| Magnify on hover | Icons grow under the pointer |
+| Background | Frosted glass, clear, or any color you pick |
+| Show on | Screens without the Dock, or every screen |
+| Buttons show | Icon and name, icon only, or name only |
+| Hide automatically | The bar appears when you push the pointer to the bottom edge |
+| Keep windows above the bar | Shortens windows that reach under it |
+| Excluded apps | Leaves some apps off the bar |
+
 ## General settings
 
 | Setting | What it means |
@@ -168,8 +212,20 @@ No. Expat never connects to the internet.
 **A window came to the front when I didn't want it to.**
 Check that **Bring hovered window to front** is off. Some apps, like IntelliJ IDEA, may still move forward on their own.
 
+**I clicked a Dock icon and nothing happened.**
+The app's window is probably on another screen. Use its button on the Taskbar there, or set **A click minimizes** to **Every screen** in the Dock Click tab.
+
 **I clicked a Dock icon and the app came forward instead of minimizing.**
 That happens when another window was covering it. Click the icon once more and it minimizes.
+
+## Updating Expat
+
+1. Click the menu bar icon and choose **Quit Expat**.
+2. Download the new version and drag it into Applications, replacing the old one.
+3. Open Expat.
+4. In the Accessibility list, select Expat, click **-** to remove it, then add it again.
+
+Your settings stay as they were.
 
 ## Upgrading from HoverFocus
 

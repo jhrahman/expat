@@ -1,4 +1,4 @@
-// Runs the suites. "./e2e.sh hover" (or snap, dock, scroll, app, real, matrix) runs one of them.
+// Runs the suites. "./e2e.sh hover" (or snap, dock, scroll, journey, taskbar, app, real, matrix) runs one of them.
 // The matrix changes system settings, so it only runs when asked for by name.
 import Cocoa
 
@@ -42,7 +42,7 @@ func point(_ screen: CGRect, _ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x:
 let neutral = point(main, main.width - 5, main.height / 2)
 
 // A filter naming one suite skips opening the others' windows.
-let suites = [("hover", hoverSuite), ("snap", snapSuite), ("dock", dockSuite), ("scroll", scrollSuite), ("journey", journeySuite), ("app", appSuite),
+let suites = [("hover", hoverSuite), ("snap", snapSuite), ("dock", dockSuite), ("scroll", scrollSuite), ("journey", journeySuite), ("taskbar", taskbarSuite), ("app", appSuite),
               ("real", realSuite),
               ("matrix", matrixSuite)]
 for (name, suite) in suites {

@@ -74,14 +74,15 @@ check(back == CGRect(x: 550, y: 488, width: 600, height: 400), "old size returns
 
 // Dock Click preferences
 let dock = DockClickSettings(defaults: defaults)
-check(!dock.power.isOn && dock.mode == .all && dock.excluded.isEmpty, "Dock Click is off by default")
+check(!dock.power.isOn && dock.mode == .all && dock.scope == .dockDisplay && dock.excluded.isEmpty, "Dock Click is off by default, scoped to the Dock's screen")
 
 // Dock click decisions
 func action(front: Bool = true, excluded: Bool = false, visible: Int = 1, full: Bool = false, ours: Int = 0) -> DockRules.Action {
     DockRules.action(isFrontmost: front, isExcluded: excluded, visibleWindows: visible, hasFullScreen: full, minimizedByUs: ours)
 }
 check(action() == .minimize, "active app with a window minimizes")
-check(action(front: false) == .nothing && action(front: false, visible: 0, ours: 2) == .nothing, "inactive apps are left to the Dock")
+check(action(front: false) == .nothing && action(front: false, visible: 0) == .nothing, "switching to an app is left to the Dock")
+check(action(front: false, visible: 0, ours: 2) == .restore, "our minimized windows come back even after focus moved on")
 check(action(visible: 0, ours: 2) == .restore, "restores what we minimized")
 check(action(visible: 0) == .nothing, "windows minimized by someone else are left alone")
 check(action(excluded: true) == .nothing && action(full: true) == .nothing, "excluded and full screen apps are left alone")
@@ -100,14 +101,14 @@ check(!DockRules.isSameApp(dockItem: downloads, running: "/private/var/folders/x
 
 // Focus that moved on while the pointer was on its way to the Dock
 func still(_ left: TimeInterval = 1, key: TimeInterval = 60, clicked: Bool = false, uncovered: Bool = true) -> Bool {
-    DockRules.stillActive(leftAgo: left, lastKeyAgo: key, clickedElsewhere: clicked, uncovered: uncovered)
+    RecentFocusRules.stillActive(leftAgo: left, lastKeyAgo: key, clickedElsewhere: clicked, uncovered: uncovered)
 }
 check(still(), "an app left behind a moment ago still counts as active")
 check(!still(4), "not after a few seconds")
 check(!still(key: 0.5), "not after a key press such as Command-Tab")
 check(!still(clicked: true) && !still(uncovered: false), "not after clicking elsewhere, or once it is covered")
-check(DockRules.wasInUse(frontFor: 10, clickedSince: false) && DockRules.wasInUse(frontFor: 0.4, clickedSince: true)
-      && !DockRules.wasInUse(frontFor: 0.4, clickedSince: false), "a window only passed over is not remembered")
+check(RecentFocusRules.wasInUse(frontFor: 10, clickedSince: false) && RecentFocusRules.wasInUse(frontFor: 0.4, clickedSince: true)
+      && !RecentFocusRules.wasInUse(frontFor: 0.4, clickedSince: false), "a window only passed over is not remembered")
 
 check(DockRules.mayBeInDock(CGPoint(x: 900, y: 1079), displays: [main, side]) && DockRules.mayBeInDock(CGPoint(x: 10, y: 500), displays: [main])
       && DockRules.mayBeInDock(CGPoint(x: 1919, y: 500), displays: [main]), "bottom and side clicks are checked against the Dock")
@@ -184,6 +185,86 @@ var turning = ScrollRules.Glide()
 turning.add(CGVector(dx: 0, dy: 100))
 turning.add(CGVector(dx: 0, dy: -40))
 check(turning.remaining.dy == -40, "turning round takes effect at once")
+
+// Reserved space: a utility's own strip is kept clear of, without the others knowing who owns it
+let area = CGRect(x: 0, y: 31, width: 1920, height: 996)
+let strip = CGRect(x: 0, y: 987, width: 1920, height: 40)
+check(ReservedSpace.usable(area, without: [strip]) == CGRect(x: 0, y: 31, width: 1920, height: 956), "a bottom strip shortens the usable area")
+check(ReservedSpace.usable(area, without: [strip.offsetBy(dx: -1920, dy: 0)]) == area, "a strip on another display does not")
+ReservedSpace.set("test", [strip])
+check(ReservedSpace.usable(area).height == 956, "reserving takes effect")
+ReservedSpace.set("test", [])
+check(ReservedSpace.usable(area) == area, "and releasing undoes it")
+
+// Taskbar preferences
+let bar = TaskbarSettings(defaults: defaults)
+check(!bar.power.isOn && bar.config == TaskbarConfig(), "Taskbar is off by default, with the stated defaults")
+bar.config.style = .icon
+bar.config.screens = .every
+check(TaskbarSettings(defaults: defaults).config == bar.config, "Taskbar changes are saved")
+
+// Which screens get a bar, for one, two and three displays with the Dock anywhere
+check(TaskbarRules.barDisplays(count: 1, dockDisplay: 0, screens: .withoutDock) == [], "one display with the Dock: no bar")
+check(TaskbarRules.barDisplays(count: 1, dockDisplay: 0, screens: .every) == [0], "one display, every screen: a bar")
+check(TaskbarRules.barDisplays(count: 2, dockDisplay: 0, screens: .withoutDock) == [1], "two displays: the one without the Dock")
+check(TaskbarRules.barDisplays(count: 3, dockDisplay: 1, screens: .withoutDock) == [0, 2], "three, Dock in the middle: the other two")
+check(TaskbarRules.barDisplays(count: 2, dockDisplay: nil, screens: .withoutDock) == [1], "Dock not found: assume the main display")
+
+// Which display a window belongs to
+let wide = display(0, 0, 1920, 1080), left2 = display(-1470, 0, 1470, 956), above2 = display(0, -1080, 1920, 1080)
+let all3 = [wide, left2, above2]
+check(ScreenGeometry.index(of: CGRect(x: -900, y: 100, width: 600, height: 400), in: all3) == 1
+      && ScreenGeometry.index(of: CGRect(x: 100, y: -600, width: 600, height: 400), in: all3) == 2, "windows on the other displays")
+check(ScreenGeometry.index(of: CGRect(x: -100, y: 100, width: 600, height: 400), in: all3) == 0, "a straddling window goes where most of it is")
+check(ScreenGeometry.index(of: CGRect(x: 5000, y: 100, width: 10, height: 10), in: all3) == 0, "an off-screen window goes to the nearest")
+
+// Bar placement and clicks
+let fullStrip = TaskbarRules.strip(visible: area, shape: .full)
+check(fullStrip == CGRect(x: 0, y: 975, width: 1920, height: 52)
+      && TaskbarRules.barFrame(visible: area, shape: .full, position: .center, contentWidth: 100) == fullStrip, "a full width bar fills the bottom")
+func floating(_ position: TaskbarRules.Position, _ width: CGFloat = 300) -> CGRect {
+    TaskbarRules.barFrame(visible: area, shape: .floating, position: position, contentWidth: width)
+}
+check(floating(.left).minX == 6 && floating(.center).midX == 960 && floating(.right).maxX == 1914, "a floating bar sits left, center or right")
+check(floating(.center).maxY == 1021 && floating(.center).height == 52, "and floats just above the edge")
+check(floating(.right, 5000).width == 1908 && floating(.right, 5000).minX == 6, "never wider than the screen")
+check(TaskbarRules.strip(visible: area, shape: .floating).minY == 969, "windows stay clear of the gap too")
+check(TaskbarRules.contentWidth(available: 1908, count: 2, style: .both) == 6 + 220 + 4 + 220 + 6, "width follows the buttons")
+check(TaskbarRules.components(hex: "#FF8000")! == (1, 128.0 / 255, 0, 1) && TaskbarRules.components(hex: "#00000080")!.alpha < 0.51
+      && TaskbarRules.components(hex: "nonsense") == nil, "colors are read with or without transparency")
+check(TaskbarRules.influence(distance: 0) == 1 && TaskbarRules.influence(distance: 500) == 0
+      && TaskbarRules.influence(distance: 40) > TaskbarRules.influence(distance: 80)
+      && TaskbarRules.influence(distance: -40) == TaskbarRules.influence(distance: 40), "magnification fades smoothly with distance")
+check(TaskbarRules.isLight(red: 0.92, green: 0.92, blue: 0.94) && !TaskbarRules.isLight(red: 0.12, green: 0.23, blue: 0.43),
+      "dark text on light colors, light text on dark ones")
+check(TaskbarRules.click(isMinimized: false, isAppHidden: false, isFocused: false) == .focus
+      && TaskbarRules.click(isMinimized: false, isAppHidden: false, isFocused: true) == .minimize
+      && TaskbarRules.click(isMinimized: true, isAppHidden: false, isFocused: false) == .restore
+      && TaskbarRules.click(isMinimized: false, isAppHidden: true, isFocused: false) == .show, "clicks act as on a Windows taskbar")
+
+// Layout: never overlapping or running off the end, whatever the count and width
+var layoutsFit = true
+for width in [800.0, 1470.0, 1920.0, 3840.0] {
+    for count in [1, 3, 8, 20, 60] {
+        for style in TaskbarRules.Style.allCases {
+            let l = TaskbarRules.layout(width: width, count: count, style: style)
+            let ends = l.buttons.map { $0.x + $0.width } + (l.overflow.map { [$0 + TaskbarRules.overflowWidth] } ?? [])
+            let overlap = zip(l.buttons, l.buttons.dropFirst()).contains { $0.x + $0.width > $1.x }
+            if (ends.max() ?? 0) > width || overlap || (l.overflow == nil && l.buttons.count != count) { layoutsFit = false }
+        }
+    }
+}
+check(layoutsFit, "every layout fits, with overflow when needed")
+check(TaskbarRules.layout(width: 1920, count: 2, style: .both).buttons[0].width == 220
+      && TaskbarRules.layout(width: 1920, count: 14, style: .both).buttons[0].width < 220, "buttons narrow as windows are added")
+
+// Moving windows up
+let under = CGRect(x: 100, y: 100, width: 800, height: 927)
+check(TaskbarRules.movedUp(under, bar: strip) == CGRect(x: 100, y: 100, width: 800, height: 887), "a window under the bar is shortened")
+check(TaskbarRules.movedUp(CGRect(x: 100, y: 100, width: 800, height: 500), bar: strip) == nil, "a window clear of it is left alone")
+check(TaskbarRules.movedUp(CGRect(x: 100, y: 990, width: 800, height: 300), bar: strip) == nil
+      && TaskbarRules.movedUp(CGRect(x: 100, y: 900, width: 800, height: 200), bar: strip) == nil, "not one that would be unusable")
+check(TaskbarRules.movedUp(under.offsetBy(dx: -2000, dy: 0), bar: strip) == nil, "nor one on another display")
 
 defaults.removePersistentDomain(forName: domain)
 exit(failures == 0 ? 0 : 1)

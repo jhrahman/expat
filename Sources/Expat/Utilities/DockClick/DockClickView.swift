@@ -8,6 +8,13 @@ struct DockClickView: View {
         VStack(spacing: 12) {
             Card { illustration.frame(maxWidth: .infinity).padding(16) }
             Card {
+                SettingRow("A click minimizes", settings.scope.detail) {
+                    Picker("A click minimizes", selection: $settings.scope) {
+                        ForEach(DockClickSettings.Scope.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
+                }
+                Divider()
                 SettingRow("What to minimize", "Click again to bring it back") {
                     Picker("What to minimize", selection: $settings.mode) {
                         ForEach(DockClickSettings.Mode.allCases) { Text($0.label).tag($0) }
@@ -18,6 +25,7 @@ struct DockClickView: View {
             ExcludedApps(ids: $settings.excluded, detail: "The Dock treats these as usual")
         }
         .onChange(of: settings.mode) { toast.show("Dock click minimizes \($0 == .all ? "all windows" : "the front window")") }
+        .onChange(of: settings.scope) { toast.show($0 == .dockDisplay ? "Dock clicks leave other screens alone" : "Dock clicks cover every screen") }
         .onChange(of: settings.excluded) { _ in toast.show("Excluded apps saved") }
     }
 

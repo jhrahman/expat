@@ -4,11 +4,11 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize) and Scrolling (smooth wheel scrolling and reverse direction). Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
+Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) and Taskbar (a window bar on each screen without the Dock). Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.3.0 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.4.0 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -18,7 +18,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ./build.sh                 # builds build/Expat.app (universal, ad-hoc signed), build/Expat.dmg and a HoverFocus.dmg copy,
                            # plus a versioned copy in "App Versions/Expat vX.Y.Z/"
 ./build.sh dev             # only build/dev/Expat Dev.app (com.hoverfocus.app.dev), for testing
-./test.sh                  # unit tests, no permissions or mouse needed
+./test.sh                  # unit tests and offscreen drawing of the Taskbar; no permissions or mouse needed
 ./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
 # Icon masters are in Expat-icons/ (local, ignored). The app carries 64 px copies of the tab icons.
 ./Tools/make_icns.sh       # regenerates Resources/AppIcon.icns and AppIcon.png from Tools/make_icon.swift
@@ -43,11 +43,12 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 | Folder | Contents |
 | --- | --- |
 | `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications` |
-| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
+| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
 | `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), brand icons |
 | `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
 | `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
 | `Utilities/Scrolling/` | `ScrollRules` (pure decisions and the glide, unit tested), `Scroller` (event tap handling and `CVDisplayLink` animation), settings and view |
+| `Utilities/Taskbar/` | `TaskbarRules` (pure, unit tested), `TaskbarController`, `TaskbarPanel`, `TaskbarBarView` (plain AppKit, drawn offscreen by `Tests/render`), settings and view |
 | `Utilities/HoverFocus/` | `HoverFocusUtility`, its settings and view, `HoverMonitor` (30 ms throttle plus trailing evaluation, delay timer), `WindowFocuser` (stale-request cancellation, key-window tracking, AX fallback), `SelfRaisingApps` |
 
 **Every utility is independent, including future ones.** Each works the same whether the others are on or off, and turning one on must never break another. Utilities never use each other's code, settings or state; anything two of them need goes in `Core/`. If one utility's effect on the system (such as moving focus) confuses another, fix it inside the confused utility, by reading what macOS reports, not by asking about the other utility or requiring one of its settings. `./test.sh` fails if a utility does not compile without the others.
@@ -89,6 +90,13 @@ These came out of experiments, not documentation. Check them again before buildi
 - Posted pixel-unit scroll events are honoured by AppKit, Chrome and Java (the JetBrains Runtime accumulates them).
 - A glide needs at least one point per frame, or its tail emits events several frames apart and the stop stutters.
 - Mos and similar tools rewrite the same events. Never copy code from Mos: it is CC BY-NC.
+- With "Prefer tabs: Always" in System Settings (the user has it), an app's windows merge into tab groups. Probe apps set `NSWindow.allowsAutomaticWindowTabbing = false`.
+- A cached "focused window" goes stale: apps do not answer while animating, and Electron apps report late. Anything that acts on focus (the Taskbar's click) must ask at that moment.
+- Icon files can carry different artwork for small sizes (Postman's is a grey head on black). Draw app icons from the large representation, as the Dock does (`DockIcon`).
+- An animation that retargets a window must also carry its fade to the end, or it stays see-through.
+- Minimizing a window of the active app makes macOS focus and raise another of its windows, on any screen. Hand focus (without raising) to the next window first (`FocusHandoff.beforeMinimizing`).
+- A Dock click makes macOS raise all of the app's windows on every screen before Expat acts. Record the order at mouse down and put the other screens back (`FocusHandoff.putBack`).
+- A side Dock goes to the outermost display on that side, not the main one.
 
 The private calls are looked up at runtime. If a symbol is missing, `SkyLight.isAvailable` is false and the app falls back to the public AX path. Keep that fallback working.
 
@@ -97,6 +105,8 @@ The private calls are looked up at runtime. If a symbol is missing, `SkyLight.is
 Test on the real machine, which has an external 1920x1080 main display and a MacBook display to its left.
 
 `./e2e.sh` runs the end-to-end suite (`Tests/e2e/`) against the dev build, using its own probe apps. It takes over the mouse, and closes the installed Expat (and Mos, agreed with the user) until it finishes, so ask before starting a test session. Once approved, fix and rerun failed cases (and the final regression run) without asking again. It aborts if the user moves the mouse. A SKIP line means untested, so report it as such. Failure screenshots and logs are in `build/e2e/`. Add a case for every new behaviour. `./e2e.sh matrix` (Dock side, auto-hide, magnification, native tiling, stacked displays) only runs when asked for; it saves settings first, and `./e2e.sh restore` recovers them after a crash.
+
+Anything in Expat that changes windows on its own, without the user acting on that window (like the Taskbar keeping windows above it), must be limited to probe apps in the dev build (`#if DEV`). Otherwise a test run rearranges the user's windows.
 
 Never run a copy of an installed app in a test. Self-updating apps register the copy with their updater (a copied Chrome and VS Code did exactly that). Start the installed executable with a temporary profile, and do not click its Dock icon.
 

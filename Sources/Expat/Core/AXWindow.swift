@@ -21,6 +21,38 @@ struct AXWindow {
         }
     }
 
+    /// Everything the app lists as a window, or nil if it is not answering (as while it animates one).
+    static func listed(pid: pid_t) -> [AXWindow]? {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.3)
+        guard let windows: [AXUIElement] = attribute(app, kAXWindowsAttribute) else { return nil }
+        return windows.compactMap { element in SkyLight.windowID(of: element).map { AXWindow(element: element, id: $0, app: app) } }
+    }
+
+    /// Whether the app is the active one, asked of the app itself.
+    static func isActive(pid: pid_t) -> Bool {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.3)
+        return attribute(app, kAXFrontmostAttribute) == true
+    }
+
+    /// The window of the app that has focus.
+    static func focusedID(pid: pid_t) -> CGWindowID? {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.3)
+        guard let window: AXUIElement = attribute(app, kAXFocusedWindowAttribute) else { return nil }
+        return SkyLight.windowID(of: window)
+    }
+
+    var title: String { Self.attribute(element, kAXTitleAttribute) ?? "" }
+    /// An ordinary window, as opposed to a dialog, popup or panel. A minimized one says it is a dialog.
+    var isStandard: Bool { Self.attribute(element, kAXSubroleAttribute) == kAXStandardWindowSubrole }
+
+    func close() {
+        guard let button: AXUIElement = Self.attribute(element, kAXCloseButtonAttribute) else { return }
+        AXUIElementPerformAction(button, kAXPressAction as CFString)
+    }
+
     static func standard(id: CGWindowID, pid: pid_t) -> AXWindow? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.3)

@@ -28,8 +28,9 @@ Expat 0.1.0 was called HoverFocus.
 | --- | --- | --- |
 | **Hover Focus** | Rest the pointer on a window and it gets focus, so your first click counts. Windows stay where they are in the stack. | On |
 | **Window Snap** | Drag a window to the top of a display to fill it. Drag it away to get its old size back. | Off |
-| **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. | Off |
+| **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. With several screens, only the windows on the Dock's screen. | Off |
 | **Scrolling** | Smooth mouse wheel scrolling, and your choice of direction for mouse and trackpad. | Off |
+| **Taskbar** | A Dock-style bar of open windows on each screen without the Dock. Click one to focus, minimize or restore just that window. | Off |
 
 All of them work across multiple displays.
 
@@ -52,7 +53,8 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 
 - Accessibility is the only permission. Expat uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads your keyboard.
 - No network access, and nothing is collected.
-- It reacts to mouse events and does nothing while the mouse is idle.
+- It only does something when you use the mouse or a window changes, so it uses no processor time while you are not doing anything.
+- Small: under 1 MB of program per processor type.
 - No third-party dependencies.
 
 ## Limitations
@@ -60,6 +62,7 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 - Java apps such as IntelliJ IDEA move to the front when they get focus. Hover Focus only activates them, so click inside before typing.
 - Hover Focus uses undocumented window server functions to focus without raising, the same approach as AutoRaise and yabai. If a macOS update removes them, hovered windows come to the front instead.
 - Because of those functions, Expat cannot be published on the Mac App Store.
+- The Taskbar lists the windows of the desktop you are looking at. macOS gives other apps no way to reserve screen space, so Expat shortens windows that reach under the bar instead.
 
 ## Build it yourself
 
@@ -77,7 +80,7 @@ This produces `build/Expat.app` and `build/Expat.dmg`, universal for arm64 and x
 | --- | --- |
 | `./build.sh` | Release build and DMG |
 | `./build.sh dev` | Development build with its own settings, for testing |
-| `./test.sh` | Unit tests, and a check that every utility builds without the others |
+| `./test.sh` | Unit tests, offscreen drawing of the Taskbar, and a check that every utility builds without the others |
 | `./e2e.sh` | End-to-end tests. They take over the mouse and need Accessibility access in the terminal |
 | `./Tools/make_icns.sh` | Rebuild the app icon from `Resources/AppIcon.png` |
 

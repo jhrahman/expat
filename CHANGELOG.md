@@ -2,7 +2,26 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - 2026-12-11
+## [0.4.0] - 2026-12-11
+
+Adds the Taskbar. This release also includes everything listed under 0.3.0 and 0.2.1, which were not released on their own.
+
+### Added
+
+- Taskbar (off by default): a bar of open windows on each screen without the Dock. A click focuses that window, minimizes it if it already has focus, or brings it back. Buttons show the same icon as the Dock, a name or both. The bar can hide itself, windows reaching under it are shortened, and apps can be left off.
+- Taskbar looks: floating like the Dock or full width, on the left, center or right, with a glass, clear or any color background. Icons magnify under the pointer, hop when clicked, and the bar moves smoothly.
+- Dock Click setting for which windows a click minimizes: this screen only, or every screen.
+
+### Changed
+
+- Dock Click now acts only on windows on the Dock's own screen by default. With one screen nothing changes.
+- Window Snap stops above the Taskbar when there is one.
+
+### Fixed
+
+- Minimizing a window from the Dock could pull the app's other window in front of what you were using, on another screen. You now go back to what you were using, and other screens stay as they were.
+
+## 0.3.0 - 2026-12-11
 
 ### Added
 
@@ -22,7 +41,7 @@ All notable changes to Expat are listed here. The format follows [Keep a Changel
 - Utilities stop completely if Accessibility access is taken away.
 - Dock Click and Scrolling share one excluded apps list design.
 
-## [0.2.1] - 2026-12-11
+## 0.2.1 - 2026-12-11
 
 ### Fixed
 
@@ -78,7 +97,6 @@ First public release.
 - Hovering between windows of the same app, such as two Chrome windows on different displays, lets the first click through
 - Apps that move themselves to the front when focused (Java apps such as IntelliJ IDEA) no longer bury other windows. They are only activated
 
-[0.3.0]: https://github.com/jhrahman/expat/releases/tag/v0.3.0
-[0.2.1]: https://github.com/jhrahman/expat/releases/tag/v0.2.1
+[0.4.0]: https://github.com/jhrahman/expat/releases/tag/v0.4.0
 [0.2.0]: https://github.com/jhrahman/expat/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jhrahman/expat/releases/tag/v0.1.0

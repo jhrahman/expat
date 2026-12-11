@@ -10,15 +10,16 @@ final class DockClicker {
         let action: DockRules.Action
         /// Windows to minimize or restore, front to back.
         let windows: [AXWindow]
+        /// Every window on screen as stacked at mouse down, before the Dock reacted.
+        var before: [HoverWindow] = []
+        var displays: [Display] = []
     }
 
     private let queue = DispatchQueue(label: "hoverfocus.dock", qos: .userInitiated)
     private let settings = DockClickSettings.shared
     private var running = false
     private var press: Press?
-    /// The frontmost app and when it became so, and the last app the user really left.
-    private var current: (pid: pid_t, since: TimeInterval)?
-    private var left: (pid: pid_t, at: TimeInterval)?
+    private var focus = RecentFocus<pid_t>()
     private var lastClick: (point: CGPoint, time: TimeInterval)?
     private var activations: NSObjectProtocol?
     /// The windows we minimized, front to back, per app. Memory only.
@@ -45,8 +46,8 @@ final class DockClicker {
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let now = ProcessInfo.processInfo.systemUptime
         queue.async {
-            self.current = front.map { ($0, now) }
-            self.left = nil
+            self.focus = RecentFocus()
+            if let front { self.focus.focused(front, at: now, lastClick: 0) }
         }
         activations = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
@@ -70,7 +71,8 @@ final class DockClicker {
                 }
                 // Read now: by mouse up the Dock may have activated the clicked app.
                 let front = NSWorkspace.shared.frontmostApplication
-                self.queue.async { self.mouseDown(point, time, modifiers, front) }
+                let displays = ScreenGeometry.displays()
+                self.queue.async { self.mouseDown(point, time, modifiers, front, displays) }
             } else {
                 self.queue.async { self.mouseUp(point, time, modifiers) }
             }
@@ -91,27 +93,22 @@ final class DockClicker {
     func reset() {
         queue.async {
             self.press = nil
-            self.left = nil
+            self.focus.forget()
         }
     }
 
     private func activated(_ pid: pid_t, _ time: TimeInterval) {
-        guard pid != current?.pid else { return }
-        if let current, DockRules.wasInUse(frontFor: time - current.since,
-                                           clickedSince: (lastClick?.time ?? 0) >= current.since - 0.5) {
-            left = (current.pid, time)
-        }
-        current = (pid, time)
+        focus.focused(pid, at: time, lastClick: lastClick?.time ?? 0)
     }
 
     /// The app lost focus a moment ago, with nothing to show the user meant it to.
     private func stillCounts(_ pid: pid_t) -> Bool {
-        guard let left, left.pid == pid else { return false }
+        guard let left = focus.left, left.id == pid else { return false }
         let ago = ProcessInfo.processInfo.systemUptime - left.at
         let clickedElsewhere = lastClick.map {
             $0.time >= left.at - 0.5 && WindowDetector.window(at: $0.point)?.pid != pid
         } ?? false
-        return DockRules.stillActive(leftAgo: ago,
+        return RecentFocusRules.stillActive(leftAgo: ago,
                                      lastKeyAgo: CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown),
                                      clickedElsewhere: clickedElsewhere, uncovered: isUncovered(pid))
     }
@@ -124,9 +121,10 @@ final class DockClicker {
     }
 
     private func mouseDown(_ point: CGPoint, _ time: TimeInterval, _ modifiers: NSEvent.ModifierFlags,
-                           _ front: NSRunningApplication?) {
+                           _ front: NSRunningApplication?, _ displays: [Display]) {
         press = nil
         clicks += 1
+        let stacking = WindowDetector.orderedWindows()
         // Remembered after looking, so this click does not count against itself.
         defer { lastClick = (point, ProcessInfo.processInfo.systemUptime) }
         guard AXIsProcessTrusted(), DockRules.isPlainClick(modifiers: modifiers, duration: 0, from: point, to: point),
@@ -136,10 +134,14 @@ final class DockClicker {
             app.bundleURL.map { DockRules.isSameApp(dockItem: path, running: $0.standardizedFileURL.path) } ?? false
         }
         let app: NSRunningApplication
+        var inUse = true
         if let front, isClicked(front) {
             app = front
-        } else if let other = NSWorkspace.shared.runningApplications.first(where: isClicked), stillCounts(other.processIdentifier) {
+        } else if let other = NSWorkspace.shared.runningApplications.first(where: isClicked) {
             app = other
+            inUse = stillCounts(other.processIdentifier)
+            // Otherwise only of interest if we have windows of its to bring back.
+            guard inUse || !(minimized[other.processIdentifier] ?? []).isEmpty else { return }
         } else {
             return
         }
@@ -149,18 +151,24 @@ final class DockClicker {
         guard !(app.bundleIdentifier.map(settings.excluded.contains) ?? false) else { return }
         if let busy = animating[pid], busy.until > ProcessInfo.processInfo.systemUptime, settings.mode == .all {
             // Changed their mind: send the same windows back the other way.
-            press = Press(point: point, time: time, app: app, action: busy.away ? .restore : .minimize, windows: busy.windows)
+            press = Press(point: point, time: time, app: app, action: busy.away ? .restore : .minimize, windows: busy.windows,
+                          before: stacking, displays: displays)
             return
         }
 
-        let windows = AXWindow.standardWindows(pid: pid)
+        var windows = AXWindow.standardWindows(pid: pid)
+        if settings.scope == .dockDisplay {
+            // The Dock that was clicked is on the display under the pointer.
+            let here = ScreenGeometry.index(of: CGRect(origin: point, size: CGSize(width: 1, height: 1)), in: displays)
+            windows = windows.filter { window in window.frame.flatMap { ScreenGeometry.index(of: $0, in: displays) } == here }
+        }
         let visible = windows.filter { !$0.isMinimized }
         let ours = (minimized[pid] ?? []).compactMap { id in windows.first { $0.id == id && $0.isMinimized } }
-        let action = DockRules.action(isFrontmost: true, isExcluded: false, visibleWindows: visible.count,
+        let action = DockRules.action(isFrontmost: inUse, isExcluded: false, visibleWindows: visible.count,
                                       hasFullScreen: visible.contains { $0.isFullScreen }, minimizedByUs: ours.count)
         guard action != .nothing else { return }
         let targets = action == .restore ? ours : settings.mode == .front ? Array(visible.prefix(1)) : visible
-        press = Press(point: point, time: time, app: app, action: action, windows: targets)
+        press = Press(point: point, time: time, app: app, action: action, windows: targets, before: stacking, displays: displays)
     }
 
     private func mouseUp(_ point: CGPoint, _ time: TimeInterval, _ modifiers: NSEvent.ModifierFlags) {
@@ -177,6 +185,8 @@ final class DockClicker {
         switch press.action {
         case .minimize:
             away = true
+            // Otherwise the app's other windows stay pulled forward, on whatever screen they are.
+            FocusHandoff.putBack(press.before, moving: Set(press.windows.map(\.id)), of: pid, displays: press.displays, focusNext: true)
             // Front first. macOS animates one window at a time, so the one being looked at has to go first.
             press.windows.forEach { $0.setMinimized(true) }
             // In front window mode earlier ones stay remembered, newest first.
@@ -187,6 +197,14 @@ final class DockClicker {
             // Back first, so the stacking order comes out as it was.
             press.windows.reversed().forEach { $0.setMinimized(false) }
             press.windows.first?.raise()
+            // The other screens keep what they had on top.
+            let here = Set(press.windows.compactMap { $0.frame.flatMap { ScreenGeometry.index(of: $0, in: press.displays) } })
+            if !here.isEmpty {
+                FocusHandoff.putBack(press.before, moving: Set(press.windows.map(\.id)), of: pid, displays: press.displays,
+                                     except: here, focusNext: false)
+                if let front = press.windows.first,
+                   SkyLight.focusWithoutRaise(pid: pid, windowID: front.id, currentWindowID: nil) { front.raise() }
+            }
             minimized[pid] = nil
         case .nothing:
             return

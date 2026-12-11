@@ -378,7 +378,7 @@ func launchDev(_ settings: [String: String] = [:], window: String? = nil) {
     quitDev()
     run("/usr/bin/defaults", ["delete", devID])
     var all = ["enabled": "-bool true", "delayMs": "-int 100", "raiseOnFocus": "-bool false", "debug": "-bool true",
-               "snap.enabled": "-bool false", "dock.enabled": "-bool false", "scroll.enabled": "-bool false", "showDockIcon": "-bool false", "promptedAccessibility": "-bool true"]
+               "snap.enabled": "-bool false", "dock.enabled": "-bool false", "scroll.enabled": "-bool false", "taskbar.enabled": "-bool false", "showDockIcon": "-bool false", "promptedAccessibility": "-bool true"]
     all.merge(settings) { $1 }
     for (key, value) in all {
         run("/usr/bin/defaults", ["write", devID, key] + value.split(separator: " ").map(String.init))
@@ -387,7 +387,8 @@ func launchDev(_ settings: [String: String] = [:], window: String? = nil) {
     devApp = spawn(root.appendingPathComponent("build/dev/Expat Dev.app/Contents/MacOS/ExpatDev").path, window.map { ["--tab", $0] } ?? ["--hidden"])
     for (key, started) in [("enabled", "monitor starting, trusted=true"), ("snap.enabled", "snap starting, trusted=true"),
                           ("dock.enabled", "dock starting, trusted=true"),
-                          ("scroll.enabled", "scroll starting, trusted=true tap=true")]
+                          ("scroll.enabled", "scroll starting, trusted=true tap=true"),
+                          ("taskbar.enabled", "taskbar starting, trusted=true")]
     where all[key] == "-bool true" {
         guard eventually(5, { (try? String(contentsOf: devLog, encoding: .utf8))?.contains(started) == true }) else {
             abort("the dev app is not monitoring (is Accessibility available to this terminal?)")

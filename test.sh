@@ -5,11 +5,17 @@ setopt extended_glob
 cd "$(dirname "$0")"
 T=$(mktemp -d)
 swiftc -swift-version 5 -o $T/unit Tests/unit/main.swift \
-  Sources/Expat/Core/{AppSettings,Utility,ScreenGeometry}.swift \
+  Sources/Expat/Core/{AppSettings,Utility,ScreenGeometry,ReservedSpace,RecentFocus}.swift \
   Sources/Expat/Utilities/HoverFocus/HoverFocusSettings.swift Sources/Expat/Utilities/WindowSnap/{SnapRules,WindowSnapSettings}.swift \
   Sources/Expat/Utilities/DockClick/{DockRules,DockClickSettings}.swift \
-  Sources/Expat/Utilities/Scrolling/{ScrollRules,ScrollSettings}.swift
+  Sources/Expat/Utilities/Scrolling/{ScrollRules,ScrollSettings}.swift \
+  Sources/Expat/Utilities/Taskbar/{TaskbarRules,TaskbarSettings}.swift
 $T/unit
+
+# The bar, drawn offscreen in every style. Needs no screen, mouse or permission; images land in build/render.
+mkdir -p build/render
+swiftc -swift-version 5 -o $T/render Tests/render/main.swift Sources/Expat/Utilities/Taskbar/{TaskbarRules,TaskbarBarView}.swift
+$T/render build/render
 
 # Utilities are independent: each must compile with only Core and DesignSystem, never another utility.
 # The registry is left out, being the one place that names them all.
