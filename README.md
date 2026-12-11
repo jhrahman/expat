@@ -8,7 +8,7 @@
 
 [![Download](https://img.shields.io/badge/Download-Expat.dmg-2F7FEE?style=for-the-badge&logo=apple&logoColor=white&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg)
 
-### [📖 Read the user guide](user-guide.md)
+### [Visit the website](https://jhrahman.github.io/expat/) &nbsp;&nbsp; [Read the user guide](user-guide.md)
 
 [![Release](https://img.shields.io/github/v/release/jhrahman/expat?style=flat-square&color=2F7FEE&labelColor=17191C)](https://github.com/jhrahman/expat/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jhrahman/expat/total?style=flat-square&color=2F7FEE&labelColor=17191C)](https://github.com/jhrahman/expat/releases)

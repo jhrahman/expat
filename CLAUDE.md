@@ -140,6 +140,10 @@ Do not click inside the user's real apps. The only exception is a click the user
 - Releasing: bump `VERSION` in `build.sh` and the fallback in `GeneralView.swift`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached.
 - Do not commit personal data: home-folder paths, email addresses, tokens or certificates. Scan before committing.
 
+## Website
+
+`docs/index.html` is the product page, served by GitHub Pages from `main` at https://jhrahman.github.io/expat/. One static file with inline CSS and SVG, no build step, no third-party requests (the font is in `docs/assets/`). Its download button points at the latest release, so update the page when a utility is added, and publish a release the page can honestly describe. Same writing rules as the other docs.
+
 ## Safety guard: deleting and changing things
 
 Never delete, move to Trash, or overwrite anything on this Mac outside this project, except:

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expat: your Windows habits, at home on Mac</title>
+<meta name="description" content="A small, free Mac menu bar app: hover to focus, drag to maximize, Dock click to minimize, smooth scrolling and a taskbar on every screen.">
+<meta property="og:title" content="Expat">
+<meta property="og:description" content="Your Windows habits, at home on Mac.">
+<meta property="og:image" content="https://jhrahman.github.io/expat/assets/icon.png">
+<meta name="theme-color" content="#1c4ab4">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Overpass; src: url(assets/overpass.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+
+:root {
+  --field: #1c4ab4;
+  --field-deep: #143a92;
+  --card: #ffffff;
+  --ink: #101521;
+  --ink-soft: #434b5e;
+  --blue: #2f7fee;
+  --pale: #d9e7fd;
+  --signal: #ffc531;
+  --rule: 2px solid var(--ink);
+  --pad: clamp(18px, 2.4vw, 30px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--field);
+  color: #fff;
+  font: 400 17px/1.55 Overpass, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--signal); color: var(--ink); }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
+a:focus-visible, .panel:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; }
+.brand img { width: 34px; height: 34px; }
+nav { display: flex; gap: clamp(14px, 3vw, 28px); font-weight: 600; font-size: 15px; }
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+
+/* The card: six panels ruled like a printed safety card, with the download in the middle of the top row. */
+.card {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  grid-template-areas: "hover home snap" "dock scroll bar";
+  background: var(--ink);
+  gap: 2px;
+  border: var(--rule);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 22px 50px -18px rgba(5, 14, 40, .65);
+  color: var(--ink);
+}
+.panel { background: var(--card); padding: var(--pad); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.panel h2 { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.panel svg { width: 100%; height: auto; display: block; }
+.panel .do { font-weight: 800; font-size: 19px; line-height: 1.25; text-wrap: balance; }
+.panel .then { color: var(--ink-soft); font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
+#p-hover { grid-area: hover; } #p-snap { grid-area: snap; } #p-dock { grid-area: dock; }
+#p-scroll { grid-area: scroll; } #p-bar { grid-area: bar; }
+
+.home { grid-area: home; background: var(--signal); align-items: center; justify-content: center; text-align: center; gap: 16px; }
+.home img { width: clamp(76px, 8vw, 104px); height: auto; }
+.home h1 { font-size: clamp(52px, 6.4vw, 84px); line-height: .9; font-weight: 900; letter-spacing: -.03em; }
+.home p.line { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.25; font-weight: 600; max-width: 16ch; text-wrap: balance; }
+.get {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--ink); color: #fff; text-decoration: none;
+  font-weight: 800; font-size: 20px; padding: 17px 28px; border-radius: 999px;
+  box-shadow: 0 10px 20px -8px rgba(16, 21, 33, .55);
+  transition: transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .25s cubic-bezier(.16, 1, .3, 1);
+}
+.get:hover { transform: translateY(-2px); box-shadow: 0 16px 26px -10px rgba(16, 21, 33, .6); }
+.get:active { transform: translateY(0); }
+.get svg { width: 20px; height: 20px; }
+.home small { font-size: 14px; line-height: 1.5; font-weight: 600; max-width: 30ch; }
+
+/* Drawing parts */
+.l { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.w { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.b { fill: var(--blue); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.q { fill: var(--pale); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.arrow { fill: none; stroke: var(--signal); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.head { fill: var(--signal); }
+.thin { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.move { transform-box: view-box; }
+
+/* Each drawing rests on its result. Playing runs it from the start, once. */
+.play .a { animation-duration: 2.6s; animation-timing-function: cubic-bezier(.65, 0, .25, 1); animation-fill-mode: both; }
+.play .h-pointer { animation-name: h-pointer; }
+.play .h-focus { animation-name: appear-late; }
+.play .s-window { animation-name: s-window; }
+.play .s-full { animation-name: appear-end; }
+.play .s-ghost { animation-name: s-ghost; }
+.play .d-window { animation-name: d-window; }
+.play .d-pointer { animation-name: tap; }
+.play .r-page { animation-name: r-page; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+.play .r-wheel { animation-name: r-wheel; }
+.play .t-icon { animation-name: t-icon; transform-box: fill-box; transform-origin: 50% 100%; }
+.play .t-pointer { animation-name: t-pointer; }
+
+@keyframes h-pointer { 0%, 12% { transform: translate(-130px, -16px); } 55%, 100% { transform: translate(0, 0); } }
+@keyframes appear-late { 0%, 52% { opacity: 0; } 68%, 100% { opacity: 1; } }
+@keyframes appear-end { 0%, 68% { opacity: 0; } 82%, 100% { opacity: 1; } }
+@keyframes s-window { 0%, 10% { transform: translate(0, 52px); opacity: 1; } 52%, 68% { transform: translate(0, 0); opacity: 1; } 82%, 100% { transform: translate(0, 0); opacity: 0; } }
+@keyframes s-ghost { 0%, 46% { opacity: 0; } 56%, 70% { opacity: 1; } 84%, 100% { opacity: 0; } }
+@keyframes d-window { 0%, 30% { transform: none; } 55%, 70% { transform: translate(0, 108px) scale(.12); } 100% { transform: none; } }
+@keyframes tap { 0%, 18% { transform: translate(20px, 0); } 28% { transform: translate(0, 6px); } 36%, 62% { transform: translate(0, 0); } 70% { transform: translate(0, 6px); } 80%, 100% { transform: translate(0, 0); } }
+@keyframes r-page { 0%, 14% { transform: translate(0, 46px); } 100% { transform: translate(0, 0); } }
+@keyframes r-wheel { 0%, 8% { transform: translate(0, -8px); } 30%, 100% { transform: translate(0, 0); } }
+@keyframes t-icon { 0%, 35% { transform: scale(.72); } 60% { transform: scale(1.12) translateY(-6px); } 72%, 100% { transform: scale(1); } }
+@keyframes t-pointer { 0%, 10% { transform: translate(24px, -56px); } 55%, 100% { transform: translate(0, 0); } }
+
+/* Below the card */
+section { padding-block: clamp(64px, 9vw, 120px) 0; }
+section h2.big { font-size: clamp(32px, 4.6vw, 52px); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; margin-bottom: 18px; text-wrap: balance; }
+.board { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+ol { list-style: none; counter-reset: s; }
+ol li { counter-increment: s; display: grid; grid-template-columns: 46px 1fr; gap: 14px; padding-block: 16px; border-top: 2px solid rgba(255, 255, 255, .28); }
+ol li::before { content: counter(s); font-weight: 900; font-size: 20px; width: 38px; height: 38px; border-radius: 50%; background: var(--signal); color: var(--ink); display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+ol b { display: block; font-weight: 800; font-size: 18px; }
+ol span { color: #dce6fb; font-size: 16px; }
+.shot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 28px 34px rgba(5, 14, 40, .55)); }
+
+.facts { border-top: 3px solid #fff; }
+.facts div { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 8px 32px; padding-block: 20px; border-bottom: 2px solid rgba(255, 255, 255, .28); }
+.facts dt { font-weight: 900; font-size: 22px; line-height: 1.2; }
+.facts dd { color: #dce6fb; max-width: 62ch; }
+
+.close { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.close h2.big { margin: 0; }
+.close .get { background: var(--signal); color: var(--ink); }
+.close p { color: #dce6fb; }
+
+footer { margin-top: clamp(64px, 9vw, 120px); background: var(--field-deep); padding-block: 28px; font-size: 15px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; color: #dce6fb; }
+footer nav { color: #fff; }
+
+@media (max-width: 960px) {
+  .card { grid-template-columns: 1fr 1fr; grid-template-areas: "home home" "hover snap" "dock scroll" "bar bar"; }
+  #p-bar svg { max-width: 440px; margin-inline: auto; }
+  .board { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .card { grid-template-columns: 1fr; grid-template-areas: "home" "hover" "snap" "dock" "scroll" "bar"; }
+  .home { padding-block: 40px; }
+  .facts div { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .play .a { animation: none; }
+  .get { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="" width="34" height="34">Expat</a>
+  <nav aria-label="Project">
+    <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md">User guide</a>
+    <a href="https://github.com/jhrahman/expat/blob/main/CHANGELOG.md">What's new</a>
+    <a href="https://github.com/jhrahman/expat">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap card">
+
+    <article class="panel home">
+      <img src="assets/icon.png" alt="Expat app icon" width="104" height="104">
+      <h1>Expat</h1>
+      <p class="line">Your Windows habits, at home on Mac.</p>
+      <a class="get" href="https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for Mac
+      </a>
+      <small>Free and open source. macOS 13 or newer, Apple silicon and Intel.</small>
+    </article>
+
+    <article class="panel" id="p-hover" tabindex="0">
+      <h2>Hover Focus</h2>
+      <svg viewBox="0 0 320 200" role="img" aria-label="The pointer moves onto a second window, which becomes active without a click.">
+        <rect class="w" x="18" y="26" width="170" height="124" rx="10"/>
+        <path class="l" d="M18 52h170"/>
+        <path class="thin" d="M34 76h104M34 94h86M34 112h98"/>
+        <rect class="w" x="132" y="62" width="170" height="120" rx="10"/>
+        <path class="q a h-focus" d="M132 88V72a10 10 0 0 1 10-10h150a10 10 0 0 1 10 10v16z"/>
+        <path class="l" d="M132 88h170"/>
+        <g class="a h-focus"><circle cx="148" cy="75" r="4.5" fill="#101521"/><circle cx="163" cy="75" r="4.5" fill="#101521"/></g>
+        <path class="thin" d="M150 112h110M150 130h84M150 148h96"/>
+        <g class="move a h-pointer"><path class="b" d="M226 118l42 28-20 3 12 24-11 5-12-24-12 15z"/></g>
+      </svg>
+      <p class="do">Point at a window and pause.</p>
+      <p class="then">It gets focus, so your first click does what you meant. Windows stay where they are.</p>
+    </article>
+
+    <article class="panel" id="p-snap" tabindex="0">
+      <h2>Window Snap</h2>
+      <svg viewBox="0 0 320 200" role="img" aria-label="A window is dragged to the top of the screen and fills it.">
+        <rect class="w" x="22" y="14" width="276" height="170" rx="14"/>
+        <path class="l" d="M22 34h276"/>
+        <rect class="b a s-full" x="30" y="42" width="260" height="134" rx="8"/>
+        <rect class="a s-ghost" opacity="0" x="30" y="42" width="260" height="134" rx="8" fill="#d9e7fd" stroke="#101521" stroke-width="3" stroke-dasharray="9 8"/>
+        <g class="move a s-window" opacity="0">
+          <rect class="b" x="98" y="42" width="124" height="80" rx="9"/>
+          <path class="l" d="M98 62h124"/>
+        </g>
+        <path class="arrow" d="M160 152V92"/>
+        <path class="head" d="M160 68l22 30h-44z"/>
+      </svg>
+      <p class="do">Drag a window to the top edge.</p>
+      <p class="then">It fills that screen. Drag it away again and the old size comes back.</p>
+    </article>
+
+    <article class="panel" id="p-dock" tabindex="0">
+      <h2>Dock Click</h2>
+      <svg viewBox="0 0 320 200" role="img" aria-label="Clicking an app's Dock icon sends its window into the Dock and back.">
+        <g class="move a d-window" style="transform-origin:160px 62px">
+          <rect class="w" x="86" y="14" width="148" height="96" rx="10"/>
+          <path class="l" d="M86 38h148"/>
+          <path class="thin" d="M102 60h92M102 76h70M102 92h82"/>
+        </g>
+        <path class="arrow" d="M252 36c26 14 32 46 18 72"/>
+        <path class="head" d="M256 134l1-36 30 17z"/>
+        <rect class="w" x="48" y="140" width="224" height="48" rx="16"/>
+        <rect class="q" x="62" y="148" width="32" height="32" rx="8"/>
+        <rect class="q" x="104" y="148" width="32" height="32" rx="8"/>
+        <rect class="b" x="146" y="148" width="32" height="32" rx="8"/>
+        <rect class="q" x="188" y="148" width="32" height="32" rx="8"/>
+        <circle cx="162" cy="184" r="2.6" fill="#101521"/>
+        <g class="move a d-pointer"><path class="w" d="M164 154l32 21-15 3 8 17-8 4-9-18-8 10z"/></g>
+      </svg>
+      <p class="do">Click the Dock icon of the app you are in.</p>
+      <p class="then">Its windows minimize. Click again to bring them back. Your other screens stay as they are.</p>
+    </article>
+
+    <article class="panel" id="p-scroll" tabindex="0">
+      <h2>Scrolling</h2>
+      <svg viewBox="0 0 320 200" role="img" aria-label="A mouse wheel turns and the page glides.">
+        <rect class="w" x="34" y="24" width="96" height="156" rx="48"/>
+        <path class="l" d="M82 24v70M34 96h96"/>
+        <g class="move a r-wheel"><rect class="b" x="72" y="46" width="20" height="38" rx="10"/></g>
+        <rect class="w" x="168" y="18" width="122" height="168" rx="10"/>
+        <clipPath id="page"><rect x="171" y="21" width="116" height="162" rx="8"/></clipPath>
+        <g clip-path="url(#page)">
+          <g class="move a r-page">
+            <rect class="q" x="184" y="34" width="90" height="44" rx="6"/>
+            <path class="thin" d="M184 96h90M184 112h68M184 128h80M184 144h56M184 160h86M184 176h62M184 192h74M184 208h50"/>
+          </g>
+        </g>
+        <path class="arrow" d="M148 60v62"/>
+        <path class="head" d="M148 148l-21-30h42z"/>
+      </svg>
+      <p class="do">Turn your mouse wheel.</p>
+      <p class="then">The page glides instead of jumping. Choose the direction for mouse and trackpad separately.</p>
+    </article>
+
+    <article class="panel" id="p-bar" tabindex="0">
+      <h2>Taskbar</h2>
+      <svg viewBox="0 0 320 200" role="img" aria-label="A second screen has its own bar of windows, and the icon under the pointer grows.">
+        <rect class="w" x="6" y="30" width="180" height="126" rx="10"/>
+        <path class="l" d="M80 156l-8 22h48l-8-22M60 180h72"/>
+        <rect class="q" x="42" y="132" width="108" height="16" rx="6"/>
+        <path class="thin" d="M52 140h6M66 140h6M80 140h6M94 140h6M108 140h6M122 140h6M136 140h4"/>
+        <rect class="w" x="196" y="52" width="118" height="104" rx="10"/>
+        <path class="l" d="M188 178h130M196 156l-8 22M314 156l4 22"/>
+        <rect class="q" x="210" y="122" width="90" height="26" rx="10"/>
+        <rect class="w" x="218" y="127" width="16" height="16" rx="4"/>
+        <g class="a t-icon"><rect class="b" x="240" y="112" width="30" height="30" rx="8"/></g>
+        <rect class="w" x="276" y="127" width="16" height="16" rx="4"/>
+        <circle cx="255" cy="152" r="2.6" fill="#101521"/>
+        <path class="arrow" d="M255 12v10"/>
+        <path class="head" d="M255 44l-21-28h42z"/>
+        <g class="move a t-pointer"><path class="w" d="M258 126l30 20-14 2 8 17-8 4-8-18-9 11z"/></g>
+      </svg>
+      <p class="do">Look at your second screen.</p>
+      <p class="then">It has its own bar of the windows there. Click one to focus or minimize only that one.</p>
+    </article>
+  </div>
+
+  <section class="wrap board" aria-labelledby="install">
+    <div>
+      <h2 class="big" id="install">Before you take off</h2>
+      <ol>
+        <li><div><b>Open the download</b><span>Open Expat.dmg and drag Expat into Applications.</span></div></li>
+        <li><div><b>Start it once</b><span>The app is not notarized by Apple. If your Mac blocks it, go to System Settings, Privacy &amp; Security, and click Open Anyway.</span></div></li>
+        <li><div><b>Allow Accessibility</b><span>In Privacy &amp; Security, Accessibility, switch Expat on. That is the only permission it asks for.</span></div></li>
+        <li><div><b>Turn on what you want</b><span>Hover Focus starts on. The other four stay off until you switch them on.</span></div></li>
+      </ol>
+    </div>
+    <figure class="shot">
+      <img src="assets/settings.png" alt="The Expat settings window, open on the Taskbar tab, with choices for shape, position, background and which screens get a bar." width="1065" height="900" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="wrap" aria-labelledby="know">
+    <h2 class="big" id="know">Good to know</h2>
+    <dl class="facts">
+      <div><dt>One permission</dt><dd>Accessibility, which macOS requires for one app to work with another app's windows. Expat never reads your keyboard.</dd></div>
+      <div><dt>Nothing leaves your Mac</dt><dd>Expat never connects to the internet and collects nothing.</dd></div>
+      <div><dt>Light on its feet</dt><dd>The download is under 2 MB. It acts when you use the mouse or a window changes, and uses no processor time while you are away.</dd></div>
+      <div><dt>Take only what you need</dt><dd>Each tool has its own switch and works whether the others are on or off.</dd></div>
+      <div><dt>Yours to read</dt><dd>Written in Swift with no third-party libraries, and released under the MIT license.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap close" aria-labelledby="ready">
+    <h2 class="big" id="ready">Settle in</h2>
+    <a class="get" href="https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download for Mac
+    </a>
+    <p>Questions first? The <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md">user guide</a> explains every setting in plain words.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Expat was called HoverFocus until version 0.2.</p>
+    <nav aria-label="More">
+      <a href="https://github.com/jhrahman/expat/releases">All releases</a>
+      <a href="https://github.com/jhrahman/expat/issues">Report a problem</a>
+      <a href="https://github.com/jhrahman/expat/blob/main/LICENSE">MIT license</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Each drawing plays once when it comes into view, and again when pointed at or focused.
+(function () {
+  var panels = document.querySelectorAll('.panel[id]');
+  function play(panel) {
+    panel.classList.remove('play');
+    void panel.offsetWidth;
+    panel.classList.add('play');
+  }
+  panels.forEach(function (panel) {
+    panel.addEventListener('pointerenter', function () { play(panel); });
+    panel.addEventListener('focus', function () { play(panel); });
+  });
+  if (!('IntersectionObserver' in window)) return;
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry, i) {
+      if (!entry.isIntersecting) return;
+      setTimeout(function () { play(entry.target); }, 180 * i);
+      seen.unobserve(entry.target);
+    });
+  }, { threshold: 0.6 });
+  panels.forEach(function (panel) { seen.observe(panel); });
+})();
+</script>
+</body>
+</html>
