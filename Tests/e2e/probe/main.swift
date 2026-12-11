@@ -1,0 +1,38 @@
+// Test probe: opens windows at the given positions and logs what reaches them.
+// Usage: probe <log file> <name:x,y,w,h[:fixed]>...   (CG coordinates, top-left origin)
+import Cocoa
+
+let args = Array(CommandLine.arguments.dropFirst())
+let logURL = URL(fileURLWithPath: args[0])
+FileManager.default.createFile(atPath: logURL.path, contents: nil)
+let logHandle = try! FileHandle(forWritingTo: logURL)
+
+func log(_ line: String) {
+    logHandle.write(Data((line + "\n").utf8))
+}
+
+/// A click that only activates the window never reaches mouseDown, which is how lost first clicks show up.
+final class ProbeView: NSView {
+    override func mouseDown(with event: NSEvent) { log("mouseDown \(window!.title)") }
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.regular)
+let primaryHeight = NSScreen.screens[0].frame.height
+var windows: [NSWindow] = []
+
+for spec in args.dropFirst() {
+    let parts = spec.split(separator: ":")
+    let n = parts[1].split(separator: ",").map { CGFloat(Double($0)!) }
+    let style: NSWindow.StyleMask = parts.count > 2 ? [.titled] : [.titled, .resizable, .miniaturizable]
+    let w = NSWindow(contentRect: .zero, styleMask: style, backing: .buffered, defer: false)
+    w.title = String(parts[0])
+    w.contentView = ProbeView()
+    w.setFrame(NSRect(x: n[0], y: primaryHeight - n[1] - n[3], width: n[2], height: n[3]), display: true)
+    w.orderFrontRegardless()
+    windows.append(w)
+    NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: w, queue: .main) { _ in log("key \(w.title)") }
+    NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: w, queue: .main) { _ in log("resignKey \(w.title)") }
+    log("window \(w.title) \(w.windowNumber)")
+}
+app.run()

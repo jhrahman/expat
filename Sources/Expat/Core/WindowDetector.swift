@@ -8,7 +8,7 @@ struct HoverWindow {
 
 enum WindowDetector {
     /// The normal app window under `point` (CG global coordinates, top-left origin), or nil when the
-    /// cursor is over something HoverFocus must leave alone: the Dock, menu bar, desktop, an open
+    /// cursor is over something hover focus must leave alone: the Dock, menu bar, desktop, an open
     /// menu, a popup, or our own windows. Works the same on every display.
     static func window(at point: CGPoint) -> HoverWindow? {
         let me = ProcessInfo.processInfo.processIdentifier
@@ -17,15 +17,27 @@ enum WindowDetector {
         for w in list {
             guard let pid = w[kCGWindowOwnerPID as String] as? pid_t else { continue }
             let layer = w[kCGWindowLayer as String] as? Int ?? 0
+            // The pointer can be listed as a window of its own, always right under the point being tested.
+            if layer == Int(CGWindowLevelForKey(.cursorWindow)) { continue }
             // An open menu: moving focus now would dismiss it.
-            if layer == Int(CGWindowLevelForKey(.popUpMenuWindow)) && pid != me { return nil }
+            if layer == Int(CGWindowLevelForKey(.popUpMenuWindow)) && pid != me {
+                #if DEV
+                Log.debug("blocked by a menu of \(w[kCGWindowOwnerName as String] ?? "?")")
+                #endif
+                return nil
+            }
             if (w[kCGWindowAlpha as String] as? Double ?? 1) < 0.05 { continue }
             guard let d = w[kCGWindowBounds as String] as? NSDictionary,
                   let b = CGRect(dictionaryRepresentation: d), b.contains(point) else { continue }
             // Full-display overlays (e.g. the Dock's invisible full-screen window) sit above every app
             // window on that display; skip them instead of treating them as "something to leave alone".
             if layer != 0 && coversADisplay(b) { continue }
-            if pid == me || layer != 0 { return nil }
+            if pid == me || layer != 0 {
+                #if DEV
+                Log.debug("blocked by \(w[kCGWindowOwnerName as String] ?? "?") layer \(layer) \(b)")
+                #endif
+                return nil
+            }
             return HoverWindow(id: w[kCGWindowNumber as String] as? CGWindowID ?? 0, pid: pid, bounds: b)
         }
         return nil

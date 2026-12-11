@@ -1,0 +1,44 @@
+import Foundation
+
+/// The decisions behind Window Snap, kept free of AppKit and Accessibility so they can be tested.
+/// All coordinates are CG: top-left origin, y grows downwards.
+enum SnapRules {
+    enum Change: Equatable { case none, moved, resized }
+
+    /// A window being dragged by its title bar changes position only. Text selection and file drags change
+    /// nothing, and dragging an edge changes the size.
+    static func change(from start: CGRect, to now: CGRect) -> Change {
+        if abs(now.width - start.width) > 1 || abs(now.height - start.height) > 1 { return .resized }
+        if abs(now.minX - start.minX) > 1 || abs(now.minY - start.minY) > 1 { return .moved }
+        return .none
+    }
+
+    static let zoneHeight: CGFloat = 6
+    /// Taller where another display sits above, because the pointer does not stop at that edge.
+    static let stackedZoneHeight: CGFloat = 30
+
+    /// The display whose top zone holds the pointer.
+    static func snapDisplay(at point: CGPoint, displays: [Display]) -> Display? {
+        displays.first { display in
+            let frame = display.frame
+            guard point.x >= frame.minX, point.x < frame.maxX else { return false }
+            let stacked = displays.contains {
+                abs($0.frame.maxY - frame.minY) < 1 && point.x >= $0.frame.minX && point.x < $0.frame.maxX
+            }
+            // The pointer can rest exactly on, or a fraction above, the top edge.
+            return point.y >= frame.minY - 1 && point.y < frame.minY + (stacked ? stackedZoneHeight : zoneHeight)
+        }
+    }
+
+    static func matches(_ a: CGRect, _ b: CGRect, tolerance: CGFloat = 4) -> Bool {
+        abs(a.minX - b.minX) <= tolerance && abs(a.minY - b.minY) <= tolerance
+            && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
+    }
+
+    /// Where a window dragged away from the top goes: its old size, with the pointer at the same
+    /// fraction of the width, so the title bar stays under it.
+    static func restored(size: CGSize, dragged: CGRect, pointer: CGPoint, grab: CGPoint) -> CGRect {
+        let fraction = dragged.width > 0 ? min(max(grab.x / dragged.width, 0), 1) : 0.5
+        return CGRect(x: pointer.x - size.width * fraction, y: pointer.y - grab.y, width: size.width, height: size.height)
+    }
+}

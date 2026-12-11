@@ -10,14 +10,14 @@ enum MoveToApplications {
 
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "Move HoverFocus to the Applications folder?"
-        alert.informativeText = "HoverFocus works best from your Applications folder, and Launch at Login needs it to stay put."
+        alert.messageText = "Move Expat to the Applications folder?"
+        alert.informativeText = "Expat works best from your Applications folder, and Launch at Login needs it to stay put."
         alert.icon = NSApp.applicationIconImage
         alert.addButton(withTitle: "Move to Applications")
         alert.addButton(withTitle: "Not Now")
         guard alert.runModal() == .alertFirstButtonReturn else { return false }
 
-        let dst = URL(fileURLWithPath: "/Applications/HoverFocus.app")
+        let dst = URL(fileURLWithPath: "/Applications/Expat.app")
         do {
             for other in NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
             where other != NSRunningApplication.current { other.terminate() }
@@ -31,7 +31,7 @@ enum MoveToApplications {
             return true
         } catch {
             let fail = NSAlert()
-            fail.messageText = "Couldn't move HoverFocus"
+            fail.messageText = "Couldn't move Expat"
             fail.informativeText = error.localizedDescription
             fail.runModal()
             return false

@@ -1,0 +1,67 @@
+import SwiftUI
+
+struct GeneralView: View {
+    @ObservedObject var settings = AppSettings.shared
+    @ObservedObject var permission = AccessibilityPermission.shared
+    @EnvironmentObject var toast: Toast
+    @State private var launchAtLogin = LoginItem.isEnabled
+    @State private var loginNeedsApproval = LoginItem.status == .requiresApproval
+    @State private var loginError: String?
+
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.2.0"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PageTitle("General", "Startup, visibility and permissions")
+            Card {
+                SettingRow("Launch at Login", "Start Expat when you log in") {
+                    SwitchControl("Launch at Login", isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin))
+                }
+                Divider()
+                SettingRow("Start hidden at login", "Don't open this window") {
+                    SwitchControl("Start hidden at login", isOn: $settings.startHiddenAtLogin).disabled(!launchAtLogin)
+                }
+                Divider()
+                SettingRow("Show Dock icon", "Show Expat in the Dock") {
+                    SwitchControl("Show Dock icon", isOn: $settings.showDockIcon)
+                }
+                Divider()
+                SettingRow("Show menu bar icon", settings.showMenuBarIcon ? "Quick switches for each feature"
+                                                                          : "Open Expat from Applications to get back here") {
+                    SwitchControl("Show menu bar icon", isOn: $settings.showMenuBarIcon)
+                }
+                if loginNeedsApproval {
+                    Divider()
+                    SettingRow("Login item needs approval", "Approve it in Login Items to finish") {
+                        Button("Open Login Items") { LoginItem.openSystemSettings() }
+                    }
+                }
+            }
+            if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
+            Card {
+                AccessibilityRow()
+                Divider()
+                SettingRow("Version \(version)", "No network access, nothing collected") { EmptyView() }
+            }
+        }
+        .onChange(of: settings.startHiddenAtLogin) { toast.show($0 ? "Will start hidden at login" : "Window will open at login") }
+        .onChange(of: settings.showDockIcon) { toast.show($0 ? "Dock icon shown" : "Dock icon hidden") }
+        .onChange(of: settings.showMenuBarIcon) { toast.show($0 ? "Menu bar icon shown" : "Menu bar icon hidden") }
+        .onAppear { refreshLogin(); permission.refresh() }
+    }
+
+    private func setLaunchAtLogin(_ on: Bool) {
+        do {
+            try LoginItem.set(on); loginError = nil
+            toast.show(on ? "Launch at Login enabled" : "Launch at Login disabled")
+        } catch { loginError = error.localizedDescription }
+        refreshLogin()
+    }
+
+    private func refreshLogin() {
+        launchAtLogin = LoginItem.isEnabled
+        loginNeedsApproval = LoginItem.status == .requiresApproval
+    }
+}

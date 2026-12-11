@@ -4,51 +4,60 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-HoverFocus is a macOS menu bar utility: focus follows the mouse, like Windows' "activate a window by hovering", across all displays, without changing the window stacking order. Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
+Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display) and Dock Click (click the active app's Dock icon to minimize). Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
 
-- Repo: https://github.com/jhrahman/HoverFocus (branch `main`)
-- Bundle ID: `com.hoverfocus.app`
-- Version: 0.1.0 (see `CHANGELOG.md`)
+- Repo: https://github.com/jhrahman/expat (branch `main`)
+- Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
+- Version: 0.2.0 (see `CHANGELOG.md`). Never touch `App Versions/Expat v0.1.0/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
 ## Commands
 
 ```sh
-./build.sh                 # builds build/HoverFocus.app (universal, ad-hoc signed) and build/HoverFocus.dmg
+./build.sh                 # builds build/Expat.app (universal, ad-hoc signed), build/Expat.dmg and a HoverFocus.dmg copy,
+                           # plus a versioned copy in "App Versions/Expat vX.Y.Z/"
+./build.sh dev             # only build/dev/Expat Dev.app (com.hoverfocus.app.dev), for testing
+./test.sh                  # unit tests, no permissions or mouse needed
+./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
 ./Tools/make_icns.sh       # regenerates Resources/AppIcon.icns and AppIcon.png from Tools/make_icon.swift
 ```
 
-There is no Xcode project, SwiftPM package or test target. `build.sh` calls `swiftc` once per architecture, then `lipo`.
+There is no Xcode project or SwiftPM package. `build.sh` calls `swiftc` once per architecture, then `lipo`.
 
 Install a build for manual testing:
 
 ```sh
-pkill -x HoverFocus; rm -rf /Applications/HoverFocus.app && cp -R build/HoverFocus.app /Applications/ && open /Applications/HoverFocus.app
+pkill -x Expat; rm -rf /Applications/Expat.app && cp -R build/Expat.app /Applications/ && open /Applications/Expat.app
 ```
 
 Every rebuild changes the ad-hoc signature, so macOS drops the Accessibility grant. The user has to remove and re-add the app under Privacy & Security, Accessibility. Say so after each install.
 
+`App Versions/` keeps one folder per version, each with `Expat vX.Y.Z.app`, `.dmg` and `.zip`. Rebuilding replaces only the current version's files, so bump `VERSION` before building a new release. Never delete older version folders.
+
 ## Architecture
 
-All source is in `Sources/HoverFocus/`, one file per responsibility:
+All source is under `Sources/Expat/` (file names must be unique across folders):
 
-| File | Role |
+| Folder | Contents |
 | --- | --- |
-| `main.swift`, `AppDelegate.swift` | App lifecycle, status item and menu, settings window, Dock and menu bar visibility |
-| `Settings.swift` | `UserDefaults`-backed preferences (`ObservableObject`) |
-| `SettingsView.swift` | SwiftUI settings window, including the "saved" confirmation toast |
-| `HoverMonitor.swift` | Global mouse monitor, 30 ms throttle plus trailing evaluation, hover delay timer |
-| `WindowDetector.swift` | Finds the window under the cursor from `CGWindowListCopyWindowInfo` and ignores system UI |
-| `WindowFocuser.swift` | Focus logic: stale-request cancellation, key-window tracking, AX fallback |
-| `SkyLight.swift` | Private focus-without-raise calls, loaded with `dlsym` |
-| `SelfRaisingApps.swift` | Detects Java apps and learns other apps that raise themselves when made key |
-| `AccessibilityPermission.swift` | Trust status and prompt, refreshed by a distributed notification (no polling) |
-| `LoginItem.swift` | Launch at Login through `SMAppService.mainApp` |
-| `MoveToApplications.swift` | Offers to copy the app into /Applications on first run |
-| `Log.swift` | Opt-in debug log |
+| `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications` |
+| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `AppSettings`, `AccessibilityPermission`, `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
+| `DesignSystem/` | `Theme` (brand colors, SVG loading), `Components` (card, row, switch, toast), brand SVGs |
+| `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
+| `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
+| `Utilities/HoverFocus/` | `HoverFocusUtility`, its settings and view, `HoverMonitor` (30 ms throttle plus trailing evaluation, delay timer), `WindowFocuser` (stale-request cancellation, key-window tracking, AX fallback), `SelfRaisingApps` |
 
-Performance rule: the app must use no CPU while the mouse is idle. Use event-driven code and one-shot timers. Do not add polling.
+**Every utility is independent, including future ones.** Each works the same whether the others are on or off, and turning one on must never break another. Utilities never use each other's code, settings or state; anything two of them need goes in `Core/`. If one utility's effect on the system (such as moving focus) confuses another, fix it inside the confused utility, by reading what macOS reports, not by asking about the other utility or requiring one of its settings. `./test.sh` fails if a utility does not compile without the others.
+
+### How to add a utility
+
+1. Create `Sources/Expat/Utilities/<Name>/` with a class conforming to `Utility`, its settings view, and its icon SVG (ash tile, silver strokes, one light teal accent; `build.sh` copies it into the app).
+2. Add one line to `Core/Registry.swift`.
+
+The sidebar, page header and on/off switch, menu item, start/stop and reset are generated from the registry. Do not edit `AppDelegate`, the sidebar or the menu for it. Prefix new preference keys with the utility `id`, subscribe to mouse events through `EventHub`, make `start()` safe to call twice, and add an end-to-end case for it running together with the others.
+
+Performance rule: the app must stay super lightweight (about 8 MB in the background, around 1 MB per architecture) and use no CPU while the mouse is idle. Use event-driven code and one-shot timers. Do not add polling. Do Accessibility work only when it can matter (not on every click or move), and free what is rarely used, such as the settings window.
 
 ## Behaviours verified on macOS 26
 
@@ -61,22 +70,37 @@ These came out of experiments, not documentation. Check them again before buildi
 - Chromium and Electron apps report the focused window late through AX, so `WindowFocuser` tracks the key window itself (last focused or clicked window).
 - Java apps (IntelliJ and other JetBrains IDEs) raise their window when made key, but accept the first click on an inactive window anyway. They are only activated, never made key.
 - Popups (Chrome's extensions menu and download bubble, tooltips) are separate layer-0 windows of the same app, but are not in the app's AX window list as `AXStandardWindow`. Moving focus to one, or away from the window that owns it, makes the app close the popup. `WindowFocuser` only focuses windows found by exact window ID with a standard, dialog or floating subrole, and does nothing while a popup of the active app holds focus.
+- macOS menu bar tiling is `EnableTopTilingByEdgeDrag` in `com.apple.WindowManager`, and takes effect without a logout. Window Snap still fills correctly with it on.
+- The pointer sometimes appears in the window list as a Window Server window at the cursor level, often just after crossing displays. `WindowDetector` must skip that level.
 - The Dock keeps an invisible window covering each display at layer 20. `WindowDetector` must skip full-display overlays, or hover focus never fires on that display.
-- `AppKit` calls such as raising our own windows must happen on the main thread. Never send AX actions to HoverFocus's own windows from the focus queue.
+- `AppKit` calls such as raising our own windows must happen on the main thread. Never send AX actions to the app's own windows from the focus queue.
+- While a window is dragged by its title bar, AX reports its new position quickly enough to tell a move (position changes) from a resize or an in-window drag, using global left down, dragged and up monitors. No event tap is needed.
+- `AXSize` can be set while the user is still dragging a window, which is how Window Snap restores the old size.
+- Global mouse monitors see clicks on the Dock, and `AXUIElementCopyElementAtPosition` on the Dock process gives the `AXApplicationDockItem` and its `AXURL`, also with magnification on.
+- Setting `AXMinimized` on mouse up was not undone by the Dock's handling of the same click, tested with an AppKit app at 0, 50 and 150 ms after. `DockClicker` waits 150 ms as a margin.
+- A minimized window no longer reports the `AXStandardWindow` subrole, so `AXWindow.standardWindows` keeps minimized ones by `AXMinimized`.
 
 The private calls are looked up at runtime. If a symbol is missing, `SkyLight.isAvailable` is false and the app falls back to the public AX path. Keep that fallback working.
 
 ## Testing
 
-There is no automated suite. Test on the real machine, which has an external 1920x1080 main display and a MacBook display to its left.
+Test on the real machine, which has an external 1920x1080 main display and a MacBook display to its left.
+
+`./e2e.sh` runs the end-to-end suite (`Tests/e2e/`) against the dev build, using its own probe apps. It takes over the mouse and closes the installed Expat until it finishes, so ask before starting a test session. Once approved, fix and rerun failed cases (and the final regression run) without asking again. It aborts if the user moves the mouse. A SKIP line means untested, so report it as such. Failure screenshots and logs are in `build/e2e/`. Add a case for every new behaviour. `./e2e.sh matrix` (Dock side, auto-hide, magnification, native tiling, stacked displays) only runs when asked for; it saves settings first, and `./e2e.sh restore` recovers them after a crash.
+
+Never run a copy of an installed app in a test. Self-updating apps register the copy with their updater (a copied Chrome and VS Code did exactly that). Start the installed executable with a temporary profile, and do not click its Dock icon.
+
+The dev build (`#if DEV`) skips the Move to Applications prompt, logs to `~/Library/Logs/ExpatDev.log`, and does not need its own Accessibility grant when run from the VS Code terminal. That also means it inherits Input Monitoring and Screen Recording, so it cannot prove that Accessibility is the only permission needed. Check that on the installed release before shipping.
+
+For manual investigation:
 
 1. Build and install into `/Applications`, then run that binary directly from a shell that already has Accessibility permission (the VS Code integrated terminal does). It inherits that permission, so no re-grant is needed.
 2. Drive the mouse with `CGEvent` posts and read window order with `CGWindowListCopyWindowInfo`.
 3. For first-click behaviour, write a small probe app whose view logs every `mouseDown`. A click that only activates the window is not logged, so a missing line means the click was lost. Test the same app across two displays, different apps, and a Java app using the JBR `java` binary.
-4. Enable the log: `defaults write com.hoverfocus.app debug -bool true`, then read `~/Library/Logs/HoverFocus.log`.
-5. Crash reports are in `~/Library/Logs/DiagnosticReports/HoverFocus-*.ips`.
+4. Enable the log: `defaults write com.hoverfocus.app debug -bool true`, then read `~/Library/Logs/Expat.log`.
+5. Crash reports are in `~/Library/Logs/DiagnosticReports/Expat-*.ips`.
 
-Run the installed copy, not `build/HoverFocus.app`: outside Applications the app blocks on its "Move to Applications" prompt and never starts monitoring, which makes tests look like they pass. In zsh, quote or use `${=var}` when passing "x y" coordinate pairs to the harness.
+Run the installed copy, not `build/Expat.app`: outside Applications the app blocks on its "Move to Applications" prompt and never starts monitoring, which makes tests look like they pass. In zsh, quote or use `${=var}` when passing "x y" coordinate pairs to the harness.
 
 Do not click inside the user's real apps. The only exception is a click the user has asked for as part of a test (for example opening a Chrome popup). Use probe windows for clicks.
 
@@ -85,23 +109,24 @@ Do not click inside the user's real apps. The only exception is a click the user
 - Swift 5 language mode (`-swift-version 5`), deployment target `macos13.0`.
 - Match the surrounding code: small files, short comments that explain why, no unused abstractions.
 - Keep AX and SkyLight work off the main thread, on the `hoverfocus.focus` queue in `WindowFocuser`.
-- New user-facing settings go through `Settings`, get a row in `SettingsView`, and flash a confirmation message.
-- Documentation and UI copy: plain, natural wording. No em dashes, no marketing filler.
-- Update `README.md` when behaviour, requirements or settings change, and add every user-visible change to `CHANGELOG.md`.
+- New user-facing settings go through `AppSettings` or the utility's own settings class, get a `SettingRow` in its view, and flash a confirmation with `Toast`. Existing preference keys must not be renamed.
+- Documentation, comments and UI copy: plain, natural wording. No em dashes or en dashes, no marketing filler.
+- Update `README.md` and `user-guide.md` when behaviour, requirements or settings change, and add every user-visible change to `CHANGELOG.md`.
 
 ## Git
 
-- Work on `main` unless told otherwise. Commit only when asked.
-- `build/`, `.DS_Store` and editor folders are ignored. Never commit the DMG or the built app. Publish the DMG as a GitHub Release asset named exactly `HoverFocus.dmg`, because the README download link depends on that name.
-- Releasing: bump the version in `build.sh` (`CFBundleShortVersionString` and `CFBundleVersion`) and the fallback in `SettingsView.swift`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/HoverFocus.dmg` attached.
+- Work on `main` unless told otherwise. Commit only when asked. Every commit is authored as jhrahman, with no co-author or tool attribution lines.
+- `build/`, `App Versions/`, `Expat-handoff/`, `.DS_Store` and editor folders are ignored. Never commit the DMG or the built app. Publish `Expat.dmg` as a GitHub Release asset with exactly that name (the README links to it), and attach `HoverFocus.dmg` too so links from 0.1.0 keep working.
+- Releasing: bump `VERSION` in `build.sh` and the fallback in `GeneralView.swift`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached.
 - Do not commit personal data: home-folder paths, email addresses, tokens or certificates. Scan before committing.
 
 ## Safety guard: deleting and changing things
 
 Never delete, move to Trash, or overwrite anything on this Mac outside this project, except:
 
-- `/Applications/HoverFocus.app` (replaced when installing a new build)
-- `~/Library/Logs/HoverFocus.log` (truncated while debugging)
+- `/Applications/Expat.app` (replaced when installing a new build)
+- the `com.hoverfocus.app.dev` defaults and `~/Library/Logs/ExpatDev.log` (reset by tests)
+- `~/Library/Logs/Expat.log` (truncated while debugging)
 - this session's scratchpad directory
 
-This covers `rm`, `trashItem`, `mv` over existing files, `defaults delete` or `defaults write` for other apps, and quitting or closing the user's apps or windows. Do not change the user's Dock layout, login items or system settings without asking. When testing with synthetic mouse events, only move the cursor, and click only inside probe windows. Never type keystrokes into other apps.
+This covers `rm`, `trashItem`, `mv` over existing files, `defaults delete` or `defaults write` for other apps, and quitting or closing the user's apps or windows. Do not change the user's Dock layout, login items or system settings without asking. The one standing exception, agreed with the user: during an approved test run, Dock settings (position, auto-hide, magnification), macOS window tiling options and display arrangement may be changed, provided the run saves the old values first, restores them on exit, failure or interrupt, and checks they match. Tests may click the Dock icons of probe apps only. When testing with synthetic mouse events, only move the cursor, and click only inside probe windows. Never type keystrokes into other apps.

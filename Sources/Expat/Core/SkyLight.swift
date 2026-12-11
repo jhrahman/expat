@@ -1,9 +1,9 @@
 import Foundation
 import ApplicationServices
 
-/// Focus-without-raise through the WindowServer's private SkyLight calls — the same technique AutoRaise and
+/// Focus-without-raise through the WindowServer's private SkyLight calls, the same technique AutoRaise and
 /// yabai use. macOS has no public API that gives a window focus while leaving the stacking order alone.
-/// Symbols are looked up at runtime: if a future macOS removes them, `isAvailable` is false and HoverFocus
+/// Symbols are looked up at runtime: if a future macOS removes them, `isAvailable` is false and the app
 /// falls back to the public raise-and-focus path instead of crashing.
 enum SkyLight {
     private typealias SetFrontFn = @convention(c) (UnsafeMutablePointer<ProcessSerialNumber>, UInt32, UInt32) -> Int32

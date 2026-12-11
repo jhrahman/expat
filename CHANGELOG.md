@@ -1,6 +1,28 @@
 # Changelog
 
-All notable changes to HoverFocus are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.2.0] - 2026-12-11
+
+HoverFocus is now Expat, with two new utilities. Settings from 0.1.0 carry over. Because the app has a new name, it needs Accessibility access again.
+
+### Added
+
+- Window Snap (off by default): drag a window to the top of any display to fill it, keeping the menu bar and Dock. Dragging it away restores its previous size.
+- Dock Click (off by default): click the Dock icon of the active app to minimize its windows, and click again to bring them back. It can minimize only the front window, and apps can be excluded.
+- Hover Focus setting to wait until the pointer stops (off by default).
+- A user guide.
+
+### Changed
+
+- New name and app icon. The download is now `Expat.dmg`, and the log is `~/Library/Logs/Expat.log`.
+- New settings window with a sidebar: General, then one tab per utility, each with its own on/off switch.
+- New menu bar icon, with a switch for each utility in the menu.
+- Smaller app.
+
+### Fixed
+
+- Hover focus sometimes did nothing after the pointer moved to another display, until the mouse moved again.
 
 ## [0.1.0] - 2026-10-31
 
@@ -24,4 +46,5 @@ First public release.
 - Hovering between windows of the same app, such as two Chrome windows on different displays, lets the first click through
 - Apps that move themselves to the front when focused (Java apps such as IntelliJ IDEA) no longer bury other windows. They are only activated
 
-[0.1.0]: https://github.com/jhrahman/HoverFocus/releases/tag/v0.1.0
+[0.2.0]: https://github.com/jhrahman/expat/releases/tag/v0.2.0
+[0.1.0]: https://github.com/jhrahman/expat/releases/tag/v0.1.0

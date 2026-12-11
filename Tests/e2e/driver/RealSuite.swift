@@ -1,0 +1,131 @@
+import Cocoa
+
+// Real apps, started from where they are installed with a throwaway profile. Never run a copy of an app:
+// self-updating apps then register the copy with their updater. Their Dock icon is the user's, so it is not clicked.
+
+private func windowFrame(_ pid: pid_t) -> CGRect? {
+    windows().first { $0.pid == pid && $0.bounds.height > 200 }?.bounds
+}
+
+private func start(_ executable: String, _ args: [String], name: String) throws -> Probe {
+    try require(FileManager.default.isExecutableFile(atPath: executable), "\(name) is not installed")
+    let p = Probe(executable, args, log: out.appendingPathComponent("\(name).log"))
+    probes.append(p)
+    return p
+}
+
+func realSuite() {
+    let a = CGRect(x: main.minX + 100, y: main.minY + 150, width: 600, height: 450)
+    let topOfMain = CGPoint(x: main.midX, y: main.minY)
+
+    struct App {
+        let name: String
+        /// A point in the empty part of the title bar.
+        let title: (CGRect) -> CGPoint
+        let launch: () throws -> Probe
+    }
+
+    let profile = { (name: String) in out.appendingPathComponent("\(name)-profile").path }
+    let apps = [
+        App(name: "Chrome", title: { CGPoint(x: $0.maxX - 150, y: $0.minY + 14) }) {
+            try start("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                      ["--user-data-dir=" + profile("chrome"), "--no-first-run", "--no-default-browser-check", "--use-mock-keychain",
+                       "--window-position=\(Int(main.minX) + 750),\(Int(main.minY) + 250)", "--window-size=800,550", "about:blank"],
+                      name: "Chrome")
+        },
+        App(name: "VSCode", title: { CGPoint(x: $0.maxX - 180, y: $0.minY + 10) }) {
+            // Its updater cache is shared with the user's VS Code, so keep this instance from using it.
+            let user = URL(fileURLWithPath: profile("code")).appendingPathComponent("User")
+            try FileManager.default.createDirectory(at: user, withIntermediateDirectories: true)
+            try #"{"update.mode": "none", "extensions.autoUpdate": false, "telemetry.telemetryLevel": "off"}"#
+                .write(to: user.appendingPathComponent("settings.json"), atomically: true, encoding: .utf8)
+            return try start("/Applications/Visual Studio Code.app/Contents/MacOS/Code",
+                             ["--user-data-dir", profile("code"), "--extensions-dir", profile("code-ext"), "--disable-extensions",
+                              "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes", "--use-mock-keychain", "--new-window"],
+                             name: "VSCode")
+        },
+        App(name: "Java", title: { CGPoint(x: $0.midX, y: $0.minY + 12) }) {
+            let java = "/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/bin/java"
+            try require(FileManager.default.isExecutableFile(atPath: java), "no JetBrains Runtime found")
+            let log = out.appendingPathComponent("ProbeJava.log")
+            let j = Probe(java, [root.appendingPathComponent("Tests/e2e/probe/Probe.java").path, log.path,
+                                 "\(Int(main.minX) + 750)", "\(Int(main.minY) + 250)", "700", "500"], log: log)
+            probes.append(j)
+            return j
+        },
+    ]
+
+    for app in apps {
+        var other: Probe?
+        var real: Probe?
+
+        /// The real app and a plain probe next to it.
+        func fresh() throws -> (Probe, Probe) {
+            if let real, let other { return (real, other) }
+            closeProbes()
+            wait(1)
+            other = launchProbe("ProbeB", ["O1:\(Int(a.minX)),\(Int(a.minY)),600,450"])
+            let p = try app.launch()
+            try require(eventually(40) { windowFrame(p.pid) != nil }, "\(app.name) did not open a window")
+            wait(4)
+            real = p
+            return (p, other!)
+        }
+
+        /// Makes the plain probe active, then clicks the real app's title bar to make it active.
+        func activate(_ p: Probe) throws {
+            let f = windowFrame(p.pid)!
+            try require(topWindow(at: app.title(f))?.pid == p.pid, "its title bar is covered")
+            click(app.title(f))
+            try require(eventually { isFront(p.pid) }, "could not activate \(app.name)")
+            // Long enough that the next press is not a double click.
+            wait(0.8)
+        }
+
+        test("real: \(app.name) gets focus on hover without being raised") {
+            let (p, o) = try fresh()
+            launchDev()
+            click(CGPoint(x: a.minX + 100, y: a.minY + 200))
+            try require(eventually { frontmostPID() == o.pid }, "could not activate the other probe")
+            let f = windowFrame(p.pid)!
+            // The part of the real window that the probe does not cover.
+            let spot = CGPoint(x: f.maxX - 60, y: f.maxY - 60)
+            try require(topWindow(at: spot)?.pid == p.pid && !a.contains(spot), "no clear spot to hover")
+            move(spot)
+            try expect(eventually(4) { isFront(p.pid) }, "\(app.name) did not become active")
+            let order = windows().map(\.pid)
+            try expect(order.firstIndex(of: o.pid)! < order.firstIndex(of: p.pid)!, "\(app.name) was raised")
+        }
+
+        test("real: \(app.name) snaps to the top and restores") {
+            let (p, _) = try fresh()
+            launchDev(["enabled": "-bool false", "snap.enabled": "-bool true"])
+            try activate(p)
+            let before = windowFrame(p.pid)!
+            let from = app.title(before)
+            move(from)
+            press(from)
+            dragPath(from: from, to: topOfMain)
+            wait(0.7)
+            release(topOfMain)
+            wait(1.2)
+            let filled = windowFrame(p.pid)!
+            try expect(close(filled, visibleFrame(main)), "frame is \(filled), wanted \(visibleFrame(main))")
+            let grab = app.title(filled)
+            let drop = CGPoint(x: grab.x, y: main.minY + 300)
+            move(grab)
+            press(grab)
+            dragPath(from: grab, to: drop)
+            wait(0.2)
+            release(drop)
+            wait(1.2)
+            let back = windowFrame(p.pid)!
+            try expect(abs(back.width - before.width) < 5 && abs(back.height - before.height) < 5,
+                       "came back as \(back.size), was \(before.size)")
+        }
+
+        closeProbes()
+    }
+    untested("real: Dock click on Chrome, VS Code and Java (their Dock icons are the user's)")
+    untested("real: popups stay open (needs a person to open an extension popup)")
+}

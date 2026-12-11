@@ -3,6 +3,11 @@
 
 # Build output (publish the DMG as a GitHub release asset instead)
 build/
+.e2e-restore.sh
+App Versions/
+
+# Rebrand plan and design assets, local only
+Expat-handoff/
 
 # Editor and local tooling
 .vscode/

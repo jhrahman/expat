@@ -70,11 +70,11 @@ enum WindowFocuser {
                 let started = ProcessInfo.processInfo.systemUptime
                 let ok = SkyLight.focusWithoutRaise(pid: target.pid, windowID: target.id, currentWindowID: currentKey,
                                                     makeKey: !raisesItself)
-                if Settings.shared.raiseOnFocus { AXUIElementPerformAction(window, kAXRaiseAction as CFString) }
+                if HoverFocusSettings.shared.raiseOnFocus { AXUIElementPerformAction(window, kAXRaiseAction as CFString) }
                 Log.debug("focus pid \(target.pid) win \(target.id) without raise: ok=\(ok) makeKey=\(!raisesItself) previousKeyInSameApp=\(currentKey.map(String.init) ?? "none")")
                 if ok {
                     keyWindow = (target.pid, target.id)
-                    if !raisesItself && !Settings.shared.raiseOnFocus { watchForSelfRaise(before: before, target: target, gen: gen, started: started) }
+                    if !raisesItself && !HoverFocusSettings.shared.raiseOnFocus { watchForSelfRaise(before: before, target: target, gen: gen, started: started) }
                     return
                 }
             }
@@ -85,7 +85,7 @@ enum WindowFocuser {
 
     /// Learns apps that raise themselves when made key (beyond the Java apps detected up front): if a window that
     /// overlapped the target and sat above it ends up below it within a second, without a click, remember the app.
-    /// The raise itself can't be undone — macOS ignores AXRaise on a background app's window.
+    /// The raise itself can't be undone: macOS ignores AXRaise on a background app's window.
     private static func watchForSelfRaise(before: [HoverWindow], target: HoverWindow, gen: Int, started: TimeInterval) {
         let oldIndex = Dictionary(before.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
         guard let targetOld = oldIndex[target.id] else { return }
