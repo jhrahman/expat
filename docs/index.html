@@ -126,6 +126,7 @@ header.stuck .get.small { opacity: 1; visibility: visible; transform: none; }
 .hero h1 span { display: inline-block; }
 .hero p.lead { color: var(--ink-2); font-size: clamp(17px, 1.5vw, 19px); max-width: 62ch; margin: 14px auto 22px; text-wrap: balance; }
 .hero .fine { color: var(--ink-2); font-size: 14.5px; margin-top: 14px; }
+.hero .fine + .fine { margin-top: 4px; }
 
 /* The desk: drawn at a fixed size and scaled to fit, so the demo behaves the same everywhere. */
 .stage { margin-top: clamp(28px, 3vw, 38px); }
@@ -319,6 +320,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
       <svg class="icon"><use href="#i-download"/></svg>Download for Mac
     </a>
     <p class="fine">Free and open source. macOS 13 or newer, Apple silicon and Intel.</p>
+    <p class="fine">New in 0.4.1: <a href="#tools">monitor tools with HiDPI, a volume for each app, and more</a>.</p>
 
     <div class="stage">
       <div class="fit">
