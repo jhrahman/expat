@@ -2,6 +2,30 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - Unreleased
+
+Adds nine features and a new menu bar panel. Coming from 0.4.0, install this version by hand once and allow Accessibility again. After that Expat can update itself and keeps the permission.
+
+### Added
+
+- Quit on Close (off by default): closing an app's last window quits it. For chosen apps, or for all apps except chosen ones. Minimized windows, windows on other desktops and hidden apps keep an app running, and apps can still ask about unsaved work.
+- Uninstaller: remove an app with its caches, preferences and helpers. Everything is listed for review first and moved to the Trash, never deleted.
+- Network: live download and upload with graphs, session totals, your local IP address and a speed test using Apple's `networkQuality`.
+- System: processor, graphics, memory, temperatures, power, battery health, history graphs and the apps using the most energy.
+- Optional separate menu bar items for Network and System, with a choice of styles, icons, colors and size.
+- Keep Awake (off by default): stops your Mac sleeping until switched off, for a set time, or while chosen apps are open, on power or with an external display. Optionally with the lid closed, which asks for an administrator password.
+- Color Picker: pick any color on screen and copy it as HEX, RGB, HSL or SwiftUI code, with recent colors.
+- Cleaner: clear app caches, logs, developer caches and what removed apps left behind, after review or on a schedule.
+- Volume Mixer (off by default, macOS 14.2 or newer): a volume for each app, up to 200%, with mute and favorites. No audio driver. Needs System Audio Recording permission.
+- Updates: a daily check of GitHub for a newer version, which can be switched off, and installing it from Expat after verifying the download.
+
+### Changed
+
+- The menu bar dropdown is now a panel with switches for each feature and tabs for Network and System. A right click on the icon gives a short menu.
+- The settings sidebar separates utilities from tools.
+- Expat now uses the network, for the update check and for speed tests you start. Nothing about you or your Mac is sent.
+- Releases are signed with a certificate that stays the same from one version to the next.
+
 ## [0.4.0] - 2026-12-11
 
 Adds the Taskbar. This release also includes everything listed under 0.3.0 and 0.2.1, which were not released on their own.

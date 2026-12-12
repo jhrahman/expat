@@ -1,0 +1,33 @@
+import SwiftUI
+
+/// A small history graph: the newest value at the right edge.
+struct Sparkline: View {
+    let values: [Double]
+    /// How many values fill the width.
+    let capacity: Int
+    /// The value at the top edge; nil scales to the largest one shown.
+    var ceiling: Double?
+    var color = Theme.accent
+
+    var body: some View {
+        GeometryReader { space in
+            let top = max(ceiling ?? (values.max() ?? 0), 0.000_001)
+            let step = space.size.width / CGFloat(max(capacity - 1, 1))
+            let points = values.suffix(capacity).enumerated().map { i, value in
+                CGPoint(x: space.size.width - CGFloat(min(values.count, capacity) - 1 - i) * step,
+                        y: 1 + (space.size.height - 2) * (1 - CGFloat(min(value / top, 1))))
+            }
+            if points.count > 1 {
+                Path { path in
+                    path.addLines(points)
+                    path.addLine(to: CGPoint(x: points[points.count - 1].x, y: space.size.height))
+                    path.addLine(to: CGPoint(x: points[0].x, y: space.size.height))
+                    path.closeSubpath()
+                }
+                .fill(LinearGradient(colors: [color.opacity(0.35), color.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                Path { $0.addLines(points) }.stroke(color, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

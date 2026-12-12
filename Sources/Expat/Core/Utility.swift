@@ -16,6 +16,31 @@ final class UtilitySwitch: ObservableObject {
     }
 }
 
+/// Habits change how macOS behaves; tools are things to look at or run.
+enum UtilityGroup: CaseIterable {
+    case habit, tool
+
+    var title: String { self == .habit ? "Utilities" : "Tools" }
+}
+
+/// A tab a utility adds to the menu bar panel.
+struct PanelTab: Identifiable {
+    /// The utility's id.
+    let id: String
+    let title: String
+    let view: () -> AnyView
+}
+
+/// A button a utility adds to the menu bar panel, for something to do rather than to switch.
+struct PanelAction: Identifiable {
+    /// The utility's id.
+    let id: String
+    let title: String
+    /// An SF Symbol.
+    let symbol: String
+    let run: () -> Void
+}
+
 /// One self-contained behaviour with its own settings tab. Utilities never use each other.
 protocol Utility: AnyObject {
     /// Also the prefix for any new preference keys.
@@ -34,4 +59,22 @@ protocol Utility: AnyObject {
     func reset()
     /// The rows below the header in the utility's tab.
     func settingsView() -> AnyView
+
+    var group: UtilityGroup { get }
+    /// A tab in the menu bar panel, shown while the utility is on.
+    func panelTab() -> PanelTab?
+    /// False for a tool that is only ever used on request, so there is nothing to switch in the panel.
+    var hasTile: Bool { get }
+    /// A row under the switches in the panel, shown while the utility is on.
+    func panelRow() -> AnyView?
+    /// A button under them, shown while the utility is on.
+    func panelAction() -> PanelAction?
+}
+
+extension Utility {
+    var group: UtilityGroup { .habit }
+    func panelTab() -> PanelTab? { nil }
+    var hasTile: Bool { true }
+    func panelRow() -> AnyView? { nil }
+    func panelAction() -> PanelAction? { nil }
 }

@@ -1,0 +1,15 @@
+import Cocoa
+
+/// Which settings tab is shown, so anything can open a particular one without knowing about the window.
+final class SettingsRouter: ObservableObject {
+    static let shared = SettingsRouter()
+    static let general = "general"
+
+    @Published var selection = SettingsRouter.general
+    /// Set by the app: opens the settings window, on the given tab if there is one.
+    var open: (String?) -> Void = { _ in }
+    /// Set by the app: closes the menu bar panel, before something that needs the screen.
+    var closePanel: () -> Void = {}
+    /// Set by the app: opens the menu bar panel on a utility's tab, under the given menu bar button.
+    var showPanel: (String, NSView?) -> Void = { _, _ in }
+}

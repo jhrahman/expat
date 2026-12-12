@@ -17,9 +17,14 @@ enum Theme {
         })
     }
 
-    /// A PNG or SVG from the app bundle.
+    private static var images: [String: NSImage] = [:]
+
+    /// A PNG or SVG from the app bundle, read once: views ask again on every redraw. Main thread.
     static func image(_ name: String) -> NSImage {
+        if let found = images[name] { return found }
         let url = ["png", "svg"].lazy.compactMap { Bundle.main.url(forResource: name, withExtension: $0) }.first
-        return url.flatMap { NSImage(contentsOf: $0) } ?? NSImage()
+        let image = url.flatMap { NSImage(contentsOf: $0) } ?? NSImage()
+        images[name] = image
+        return image
     }
 }

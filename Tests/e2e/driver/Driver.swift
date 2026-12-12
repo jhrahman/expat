@@ -94,8 +94,15 @@ func push(into edge: CGPoint) {
 /// After something other than the driver or the user has moved the pointer, such as a display change.
 func forgetPointer() { lastPosted = nil }
 
+/// A system dialog, such as a permission prompt: a click meant for a probe must never answer one.
+func systemDialog() -> Bool {
+    let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+    return list.contains { ["UserNotificationCenter", "SecurityAgent", "universalAccessAuthWarn"].contains($0[kCGWindowOwnerName as String] as? String ?? "") }
+}
+
 /// Presses only on a probe window, never on anything belonging to the user.
 func press(_ p: CGPoint) {
+    if systemDialog() { abort("a system dialog is open: answer it first") }
     guard let top = topWindow(at: p), probes.contains(where: { $0.pid == top.pid }) else {
         abort("refusing to click at \(p): not a probe window")
     }
@@ -378,7 +385,7 @@ func launchDev(_ settings: [String: String] = [:], window: String? = nil) {
     quitDev()
     run("/usr/bin/defaults", ["delete", devID])
     var all = ["enabled": "-bool true", "delayMs": "-int 100", "raiseOnFocus": "-bool false", "debug": "-bool true",
-               "snap.enabled": "-bool false", "dock.enabled": "-bool false", "scroll.enabled": "-bool false", "taskbar.enabled": "-bool false", "showDockIcon": "-bool false", "promptedAccessibility": "-bool true"]
+               "snap.enabled": "-bool false", "dock.enabled": "-bool false", "scroll.enabled": "-bool false", "taskbar.enabled": "-bool false", "quitOnClose.enabled": "-bool false", "showDockIcon": "-bool false", "promptedAccessibility": "-bool true"]
     all.merge(settings) { $1 }
     for (key, value) in all {
         run("/usr/bin/defaults", ["write", devID, key] + value.split(separator: " ").map(String.init))
@@ -399,20 +406,41 @@ func launchDev(_ settings: [String: String] = [:], window: String? = nil) {
 
 var devPID: pid_t { devApp?.processIdentifier ?? 0 }
 
-/// Presses an item in the dev app's menu bar menu, without opening it on screen.
-func pressMenuItem(_ title: String) -> Bool {
-    func find(_ element: AXUIElement) -> AXUIElement? {
-        var value: CFTypeRef?
-        AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &value)
-        if value as? String == title { return element }
-        var children: CFTypeRef?
-        AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children)
-        return (children as? [AXUIElement] ?? []).lazy.compactMap(find).first
+// MARK: - Menu bar panel
+
+private func panelValue(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+    var value: CFTypeRef?
+    return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
+}
+
+/// A button of the open panel, by its exact VoiceOver name.
+func panelButton(_ name: String) -> AXUIElement? {
+    func find(_ element: AXUIElement, _ depth: Int) -> AXUIElement? {
+        if panelValue(element, kAXRoleAttribute) as? String == "AXButton" || panelValue(element, kAXRoleAttribute) as? String == "AXCheckBox",
+           panelValue(element, kAXDescriptionAttribute) as? String == name { return element }
+        guard depth < 12 else { return nil }
+        return (panelValue(element, kAXChildrenAttribute) as? [AXUIElement] ?? []).lazy.compactMap { find($0, depth + 1) }.first
     }
+    return find(AXUIElementCreateApplication(devPID), 0)
+}
+
+/// Opens or closes the panel by pressing the menu bar icon, without moving the pointer.
+func pressStatusItem() -> Bool {
     var bar: CFTypeRef?
     guard AXUIElementCopyAttributeValue(AXUIElementCreateApplication(devPID), "AXExtrasMenuBar" as CFString, &bar) == .success,
-          let item = find(bar as! AXUIElement) else { return false }
-    return AXUIElementPerformAction(item, kAXPressAction as CFString) == .success
+          let item = (panelValue(bar as! AXUIElement, kAXChildrenAttribute) as? [AXUIElement])?.first,
+          AXUIElementPerformAction(item, kAXPressAction as CFString) == .success else { return false }
+    wait(0.5)
+    return true
+}
+
+/// Presses a utility's tile, or "Settings", in the panel, and closes the panel again.
+func pressMenuItem(_ title: String) -> Bool {
+    let name = title == "Settings…" ? "Settings" : title
+    guard pressStatusItem(), pressControl(panelButton(name)) else { return false }
+    // Opening the settings window closes the panel by itself.
+    if name != "Settings" { _ = pressStatusItem() }
+    return true
 }
 
 func quitDev() {

@@ -266,5 +266,8 @@ check(TaskbarRules.movedUp(CGRect(x: 100, y: 990, width: 800, height: 300), bar:
       && TaskbarRules.movedUp(CGRect(x: 100, y: 900, width: 800, height: 200), bar: strip) == nil, "not one that would be unusable")
 check(TaskbarRules.movedUp(under.offsetBy(dx: -2000, dy: 0), bar: strip) == nil, "nor one on another display")
 
+newerRules()
+toolRules()
+
 defaults.removePersistentDomain(forName: domain)
 exit(failures == 0 ? 0 : 1)

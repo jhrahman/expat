@@ -4,7 +4,7 @@
 # "./build.sh dev" only builds build/dev/Expat Dev.app for testing.
 set -e
 cd "$(dirname "$0")"
-VERSION=0.4.0
+VERSION=0.4.1
 RELEASE="Expat v$VERSION"
 SOURCES=(Sources/**/*.swift)
 
@@ -42,9 +42,20 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleVersion</key><string>$VERSION</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSAudioCaptureUsageDescription</key><string>Expat plays an app's sound back at the volume you choose. Nothing is recorded.</string>
 </dict></plist>
 PL
-codesign --force --sign - "$APP"
+# A certificate that stays the same keeps the Accessibility grant across updates (see
+# Tools/make_signing_cert.sh). Without it, and for dev builds, the signature is ad-hoc.
+IDENTITY=-
+if [[ $1 != dev ]]; then
+  if security find-identity -p codesigning | grep -q '"Expat Release"'; then
+    IDENTITY="Expat Release"
+  else
+    echo "warning: no \"Expat Release\" certificate, signing ad-hoc. Updates will drop the Accessibility grant."
+  fi
+fi
+codesign --force --sign "$IDENTITY" "$APP"
 if [[ $1 == dev ]]; then echo "Built $APP"; exit 0; fi
 mkdir build/dmg && cp -R $APP build/dmg/ && ln -s /Applications build/dmg/Applications
 hdiutil create -quiet -volname Expat -srcfolder build/dmg -ov -format UDZO build/Expat.dmg

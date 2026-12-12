@@ -6,8 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let settings = AppSettings.shared
     private let permission = AccessibilityPermission.shared
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private var utilityItems: [NSMenuItem] = []
-    private let accessItem = NSMenuItem(title: "Allow Accessibility access…", action: #selector(allowAccess), keyEquivalent: "")
+    private lazy var panel = MenuPanel(statusItem: statusItem)
     private var window: NSWindow?
     private var bag = Set<AnyCancellable>()
     private var launchedAtLogin = false
@@ -24,12 +23,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // The dev build runs from build/, and tests need a way to trigger the sleep/display-change reset.
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(resetUtilities),
             name: Notification.Name("com.hoverfocus.app.dev.reset"), object: nil, suspensionBehavior: .deliverImmediately)
+        if let i = CommandLine.arguments.firstIndex(of: "--render"), i + 1 < CommandLine.arguments.count {
+            RenderMode.run(into: CommandLine.arguments[i + 1])
+        }
         #else
         if MoveToApplications.offerIfNeeded() { return }
         #endif
 
         buildMainMenu()
         buildStatusItem()
+        #if !DEV
+        // Test builds stay off the network.
+        Updater.shared.start()
+        #endif
         for utility in Registry.utilities {
             utility.power.$isOn.sink { [weak self] _ in DispatchQueue.main.async { self?.settingsChanged() } }.store(in: &bag)
         }
@@ -70,47 +76,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func buildStatusItem() {
-        let menu = NSMenu()
-        accessItem.target = self
-        menu.addItem(accessItem)
-        utilityItems = Registry.utilities.map { utility in
-            let item = NSMenuItem(title: utility.name, action: #selector(toggleUtility(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = utility.id
-            menu.addItem(item)
-            return item
-        }
-        menu.addItem(.separator())
-        let prefs = NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
-        prefs.target = self
-        menu.addItem(prefs)
-        menu.addItem(NSMenuItem(title: "Quit Expat", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
-        statusItem.menu = menu
         let icon = Theme.image("expat-menubar")
         icon.size = NSSize(width: 18, height: 18)
         icon.isTemplate = true
         icon.accessibilityDescription = "Expat"
         statusItem.button?.image = icon
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(statusClicked)
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        SettingsRouter.shared.open = { [weak self] tab in
+            self?.panel.close()
+            if let tab { SettingsRouter.shared.selection = tab }
+            self?.showSettings()
+        }
+        SettingsRouter.shared.closePanel = { [weak self] in self?.panel.close() }
+        SettingsRouter.shared.showPanel = { [weak self] tab, anchor in self?.panel.toggle(tab: tab, under: anchor) }
         settingsChanged()
+    }
+
+    /// A click opens the panel; a right click, or a Control click, a short menu.
+    @objc private func statusClicked() {
+        let event = NSApp.currentEvent
+        guard event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true else { return panel.toggle() }
+        panel.close()
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "Quit Expat", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
     }
 
     private func settingsChanged() {
         statusItem.isVisible = settings.showMenuBarIcon
-        accessItem.isHidden = permission.isTrusted
         let policy: NSApplication.ActivationPolicy = settings.showDockIcon ? .regular : .accessory
         if NSApp.activationPolicy() != policy { NSApp.setActivationPolicy(policy) }
-        for (utility, item) in zip(Registry.utilities, utilityItems) {
-            item.state = utility.power.isOn ? .on : .off
+        var on: [Utility] = []
+        for utility in Registry.utilities {
             // Without access a utility can do nothing, and an event tap must not outlive it.
             let allowed = permission.isTrusted || !utility.permissions.contains(.accessibility)
-            if utility.power.isOn && allowed { utility.start() } else { utility.stop() }
+            if utility.power.isOn && allowed { utility.start(); on.append(utility) } else { utility.stop() }
         }
-        statusItem.button?.appearsDisabled = !(permission.isTrusted && Registry.utilities.contains { $0.power.isOn })
-    }
-
-    @objc private func allowAccess() {
-        permission.requestPrompt()
-        permission.openSystemSettings()
+        // Dimmed when nothing is running.
+        statusItem.button?.appearsDisabled = on.isEmpty
     }
 
     /// Without a main menu, the usual shortcuts (close, minimize, quit, settings) do nothing.
@@ -134,10 +142,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = bar
     }
 
-    @objc private func toggleUtility(_ item: NSMenuItem) {
-        Registry.utilities.first { $0.id == item.representedObject as? String }?.power.isOn.toggle()
-    }
-
     @objc private func resetUtilities() {
         Registry.utilities.forEach { $0.reset() }
         permission.refresh()
@@ -145,20 +149,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func showSettings() {
         if window == nil {
-            var tab = SettingsView.general
             #if DEV
             if let i = CommandLine.arguments.firstIndex(of: "--tab"), i + 1 < CommandLine.arguments.count {
-                tab = CommandLine.arguments[i + 1]
+                SettingsRouter.shared.selection = CommandLine.arguments[i + 1]
             }
             #endif
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(selection: tab)))
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
             w.title = "Expat"
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
             w.isReleasedWhenClosed = false
             w.delegate = self
-            w.setContentSize(NSSize(width: 710, height: 600))
+            w.setContentSize(NSSize(width: 710, height: 640))
             w.center()
             // Back where it was last time, if that is still on a screen. (AppKit's own frame restoring moves
             // the window to whichever display is current.)
@@ -177,5 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         saveWindowFrame()
         window?.contentViewController = nil
         window = nil
+        SettingsRouter.shared.selection = SettingsRouter.general
+        Memory.trim()
     }
 }

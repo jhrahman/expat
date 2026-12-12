@@ -4,11 +4,11 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) and Taskbar (a window bar on each screen without the Dock). Swift, SwiftUI for the settings window, AppKit and the Accessibility API for window control. No third-party dependencies, no network access.
+Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) Taskbar (a window bar on each screen without the Dock), Quit on Close and Keep Awake, plus six tools: Network, System, Volume Mixer, Color Picker, Cleaner and Uninstaller, and in-app updates. Swift, SwiftUI for the settings window and menu bar panel, AppKit and the Accessibility API for window control. No third-party dependencies. Network access only for the update check (GitHub) and speed tests the user starts.
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.4.0 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.4.1 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -18,7 +18,9 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ./build.sh                 # builds build/Expat.app (universal, ad-hoc signed), build/Expat.dmg and a HoverFocus.dmg copy,
                            # plus a versioned copy in "App Versions/Expat vX.Y.Z/"
 ./build.sh dev             # only build/dev/Expat Dev.app (com.hoverfocus.app.dev), for testing
-./test.sh                  # unit tests and offscreen drawing of the Taskbar; no permissions or mouse needed
+./test.sh                  # unit tests and offscreen drawing of the Taskbar and menu bar items; no permissions or mouse needed
+./headless.sh              # services against fixtures and probes, UI rendered offscreen, smoke test; run after every change
+./Tools/make_signing_cert.sh  # once, run by the owner: the certificate releases are signed with
 ./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
 # Icon masters are in Expat-icons/ (local, ignored). The app carries 64 px copies of the tab icons.
 ./Tools/make_icns.sh       # regenerates Resources/AppIcon.icns and AppIcon.png from Tools/make_icon.swift
@@ -42,13 +44,22 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 
 | Folder | Contents |
 | --- | --- |
-| `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications` |
-| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `Log` (opt-in) |
-| `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), brand icons |
+| `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `MenuPanel` and `PanelView`, `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications`, `RenderMode` (dev only) |
+| `App/Updates/` | `UpdateRules` (pure), `UpdateInstaller` (verify and swap), `Updater` (daily check), `UpdatesView` |
+| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `SettingsRouter` (open a settings tab or the panel), `Log` (opt-in) |
+| `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), `Panel`, `Graphs`, `MenuBarReadout` (a utility's own menu bar item), `OnScreen` (run only while visible), brand icons |
 | `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
 | `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
 | `Utilities/Scrolling/` | `ScrollRules` (pure decisions and the glide, unit tested), `Scroller` (event tap handling and `CVDisplayLink` animation), settings and view |
 | `Utilities/Taskbar/` | `TaskbarRules` (pure, unit tested), `TaskbarController`, `TaskbarPanel`, `TaskbarBarView` (plain AppKit, drawn offscreen by `Tests/render`), settings and view |
+| `Utilities/QuitOnClose/` | `QuitRules` (pure), `QuitWatcher` (on the `expat.quit` queue), settings and view |
+| `Utilities/NetworkMonitor/` | `NetworkRules` (pure), `NetworkReader`, `NetworkModel`, `NetworkBarImage`, panel, settings and view |
+| `Utilities/SystemMonitor/` | `SystemRules` (pure), `SMC`, `SystemReader`, `SystemModel`, `SystemBarImage`, panel, settings and view |
+| `Utilities/KeepAwake/` | `KeepAwakeRules` (pure), `KeepAwake` (power assertions), `LidGuard` (`pmset` as administrator with a watcher that restores it), settings and views |
+| `Utilities/VolumeMixer/` | `MixerRules` (pure), `AudioSystem`, `AudioPermission`, `AudioTap` (process tap plus private aggregate device), `MixerModel`, views. Needs macOS 14.2 |
+| `Utilities/ColorPicker/` | `ColorRules` (pure), `ColorPickerModel` (`NSColorSampler`), settings and views |
+| `Utilities/Cleaner/` | `CleanerRules` (pure), `Cleaner` (folders injectable), `CleanerModel` (schedule), settings and view |
+| `Utilities/Uninstaller/` | `UninstallRules` (pure), `Uninstaller` (scan and move to Trash, folders injectable), `UninstallerModel`, view |
 | `Utilities/HoverFocus/` | `HoverFocusUtility`, its settings and view, `HoverMonitor` (30 ms throttle plus trailing evaluation, delay timer), `WindowFocuser` (stale-request cancellation, key-window tracking, AX fallback), `SelfRaisingApps` |
 
 **Every utility is independent, including future ones.** Each works the same whether the others are on or off, and turning one on must never break another. Utilities never use each other's code, settings or state; anything two of them need goes in `Core/`. If one utility's effect on the system (such as moving focus) confuses another, fix it inside the confused utility, by reading what macOS reports, not by asking about the other utility or requiring one of its settings. `./test.sh` fails if a utility does not compile without the others.
@@ -58,7 +69,9 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 1. Create `Sources/Expat/Utilities/<Name>/` with a class conforming to `Utility`, its settings view, and its icon as a 64 px PNG (dark rounded tile, frosted grey shapes, one glowing blue accent; `build.sh` copies it into the app).
 2. Add one line to `Core/Registry.swift`.
 
-The sidebar, page header and on/off switch, menu item, start/stop and reset are generated from the registry. Do not edit `AppDelegate`, the sidebar or the menu for it. Prefix new preference keys with the utility `id`, subscribe to mouse events through `EventHub`, make `start()` safe to call twice, and add an end-to-end case for it running together with the others.
+The sidebar, page header and on/off switch, panel tile (or `panelRow`, `panelTab`), start/stop and reset are generated from the registry. Do not edit `AppDelegate`, the sidebar or the menu for it. Prefix new preference keys with the utility `id`, subscribe to mouse events through `EventHub`, make `start()` safe to call twice, add a headless suite in `Tests/headless/` (and its sources in `headless.sh` and `test.sh`), and add an end-to-end case for it running together with the others.
+
+The two monitors read only while something shows the figures (`onScreen`) or their menu bar item or background history is on. Their timers are the one exception to the no-polling rule.
 
 Performance rule: the app must stay super lightweight (about 8 MB in the background, around 1 MB per architecture) and use no CPU while the mouse is idle. Use event-driven code and one-shot timers. Do not add polling. Do Accessibility work only when it can matter (not on every click or move), and free what is rarely used, such as the settings window.
 
@@ -102,6 +115,8 @@ The private calls are looked up at runtime. If a symbol is missing, `SkyLight.is
 
 ## Testing
 
+After every change run `./test.sh` and `./headless.sh`, and look at the renders in `build/headless/render` and `build/render`. Do not move the pointer, type or take focus while the owner is using the Mac. Run `./e2e.sh` only when the owner says they are away. Report what the headless tests cannot cover (real clicks and the pointer behaviours) as untested.
+
 Test on the real machine, which has an external 1920x1080 main display and a MacBook display to its left.
 
 `./e2e.sh` runs the end-to-end suite (`Tests/e2e/`) against the dev build, using its own probe apps. It takes over the mouse, and closes the installed Expat (and Mos, agreed with the user) until it finishes, so ask before starting a test session. Once approved, fix and rerun failed cases (and the final regression run) without asking again. It aborts if the user moves the mouse. A SKIP line means untested, so report it as such. Failure screenshots and logs are in `build/e2e/`. Add a case for every new behaviour. `./e2e.sh matrix` (Dock side, auto-hide, magnification, native tiling, stacked displays) only runs when asked for; it saves settings first, and `./e2e.sh restore` recovers them after a crash.
@@ -124,6 +139,19 @@ Run the installed copy, not `build/Expat.app`: outside Applications the app bloc
 
 Do not click inside the user's real apps. The only exception is a click the user has asked for as part of a test (for example opening a Chrome popup). Use probe windows for clicks.
 
+## Behaviours verified for 0.4.1
+
+- Interface byte counters read by an ordinary process (`NET_RT_IFLIST2`) are cut to 32 bits and rounded; `netstat -ib` has the full ones.
+- `networkQuality -c` can report `error_code` -1200 next to good figures.
+- SMC temperatures (`Tp`/`Te`, `Tg`, `TB`) and power (`PSTR`) read without root on an M5.
+- `AppleSmartBattery` `Temperature` is in tenths of a kelvin.
+- Mouse movement goes to the active app only, so a global monitor hears nothing while Expat is active. The menu bar panel is a non-activating `NSPanel` for that reason; never call `NSApp.activate` for it.
+- Memory (dev build): about 12 MB idle, 15 MB with both menu bar items, about 30 to 36 MB after the panel or settings window has been used (0.4.0: 11 MB idle, 28 MB after its settings window). Both monitor items together cost 1 to 2% of one core. Views load other apps' icons through `AppIconImage`.
+- While the screen is locked, `AXWindows` returns the application element instead of windows. `AXWindow.listed` reports that as not answering.
+- `kAudioProcessPropertyIsRunningOutput` sends no change notifications; `IsRunning` does.
+- Process taps need "System Audio Recording". `AudioDeviceStart` on a tapped device blocks until macOS's prompt is answered, so build taps off the main thread. A tool run from the terminal is attributed to VS Code and raises that prompt for it: do not create taps in tests unless the permission is already granted.
+- Offscreen `cacheDisplay` of a hosting view renders SwiftUI well enough to review (switches look inactive).
+
 ## Conventions
 
 - Swift 5 language mode (`-swift-version 5`), deployment target `macos13.0`.
@@ -137,7 +165,7 @@ Do not click inside the user's real apps. The only exception is a click the user
 
 - Work on `main` unless told otherwise. Commit only when asked. Every commit is authored as jhrahman, with no co-author or tool attribution lines.
 - `build/`, `App Versions/`, `Expat-handoff/`, `.DS_Store` and editor folders are ignored. Never commit the DMG or the built app. Publish `Expat.dmg` as a GitHub Release asset with exactly that name (the README links to it), and attach `HoverFocus.dmg` too so links from 0.1.0 keep working.
-- Releasing: bump `VERSION` in `build.sh` and the fallback in `GeneralView.swift`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached.
+- Releasing: bump `VERSION` in `build.sh`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached. The release asset must be named `Expat.dmg` and signed with the "Expat Release" certificate, or the updater refuses it.
 - Do not commit personal data: home-folder paths, email addresses, tokens or certificates. Scan before committing.
 
 ## Website

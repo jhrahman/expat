@@ -25,7 +25,7 @@ struct SettingRow<Control: View>: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)

@@ -1,0 +1,102 @@
+// The monitors' menu bar pictures, in every style: fixed widths, and a sheet of each in both appearances.
+import Cocoa
+
+/// Draws the images as the menu bar would, one under another, on a light or dark strip.
+func sheet(_ images: [NSImage], dark: Bool, to url: URL) {
+    let width = (images.map(\.size.width).max() ?? 0) + 24, row: CGFloat = 26
+    let scale: CGFloat = 3
+    let size = NSSize(width: width, height: row * CGFloat(images.count))
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
+                               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                               colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    rep.size = size
+    NSAppearance(named: dark ? .darkAqua : .aqua)!.performAsCurrentDrawingAppearance {
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        (dark ? NSColor(white: 0.13, alpha: 1) : NSColor(white: 0.93, alpha: 1)).setFill()
+        NSRect(origin: .zero, size: size).fill()
+        for (i, image) in images.enumerated() {
+            var shown = image
+            if image.isTemplate {
+                // macOS tints templates to suit the bar.
+                shown = NSImage(size: image.size, flipped: false) { rect in
+                    image.draw(in: rect)
+                    (dark ? NSColor.white : NSColor.black).set()
+                    rect.fill(using: .sourceAtop)
+                    return true
+                }
+            }
+            shown.draw(in: NSRect(x: 12, y: size.height - row * CGFloat(i + 1) + 2, width: image.size.width, height: image.size.height))
+        }
+        NSGraphicsContext.restoreGraphicsState()
+    }
+    try! rep.representation(using: .png, properties: [:])!.write(to: url)
+}
+
+func readoutChecks() {
+    let history = (0..<20).map { 300_000 + 1_500_000 * abs(sin(Double($0) / 3)) }
+    let quiet = history.map { $0 / 5 }
+    var steady = true
+    var samples: [NSImage] = []
+    for layout in NetworkBarStyle.Layout.allCases {
+        for show in NetworkBarStyle.Show.allCases {
+            for icons in NetworkBarStyle.Icons.allCases {
+                for colored in [true, false] {
+                    for compact in [false, true] {
+                        let style = NetworkBarStyle(show: show, layout: layout, icons: icons, colored: colored, compact: compact)
+                        let small = NetworkBarImage.make(style, down: "0 KB/s", up: "0 KB/s", downHistory: [], upHistory: [])
+                        let large = NetworkBarImage.make(style, down: "999 MB/s", up: "99.9 GB/s", downHistory: history, upHistory: quiet)
+                        if small.size != large.size || small.size.width < 10 || small.size.height > 22 { steady = false }
+                        // One of each on the sheet: every layout and icon set.
+                        if show == .both && !compact && (colored || icons == .arrows) {
+                            samples.append(NetworkBarImage.make(style, down: "12.4 MB/s", up: "830 KB/s",
+                                                                downHistory: history, upHistory: quiet))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let rates = stride(from: 0.0, through: 11.0, by: 0.001).map { pow(10, $0) }
+    let font = ReadoutDrawing.font(9)
+    check(rates.allSatisfy { value in [false, true].allSatisfy {
+        ReadoutDrawing.width(NetworkRules.rate(value, bits: $0), font) <= NetworkBarImage.valueWidth(font) } },
+          "every rate from nothing to 100 GB/s fits its place")
+    check(steady, "network menu bar styles keep their width whatever the figures, and fit the bar")
+    for dark in [true, false] {
+        sheet(samples, dark: dark, to: out.appendingPathComponent("readout-network-\(dark ? "dark" : "light").png"))
+    }
+}
+
+func systemReadoutChecks() {
+    let history = (0..<20).map { 0.2 + 0.6 * abs(sin(Double($0) / 3)) }
+    func readings(_ fraction: Double, _ texts: [String]) -> [SystemBarImage.Reading] {
+        zip([SystemRules.Metric.cpu, .memory, .temperature, .power, .battery], texts).map {
+            .init(metric: $0, text: $1, fraction: fraction, history: history)
+        }
+    }
+    var steady = true
+    var samples: [NSImage] = []
+    for layout in SystemBarStyle.Layout.allCases {
+        for marks in SystemBarStyle.Marks.allCases {
+            for colored in [true, false] {
+                for compact in [false, true] {
+                    let style = SystemBarStyle(layout: layout, marks: marks, colored: colored, compact: compact)
+                    let small = SystemBarImage.make(style, readings: readings(0.02, ["2%", "2%", "8°", "1.0 W", "2%"]))
+                    let large = SystemBarImage.make(style, readings: readings(1, ["100%", "100%", "212°", "188 W", "100%"]))
+                    if small.size != large.size || small.size.height > 22 { steady = false }
+                    if !compact && (colored || marks == .symbols) {
+                        samples.append(SystemBarImage.make(style, readings: readings(0.4, ["27%", "64%", "48°", "8.4 W", "82%"])))
+                        if colored && marks == .symbols {
+                            samples.append(SystemBarImage.make(style, readings: readings(0.93, ["93%", "91%", "97°", "56 W", "93%"])))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    check(steady, "system menu bar styles keep their width whatever the figures, and fit the bar")
+    for dark in [true, false] {
+        sheet(samples, dark: dark, to: out.appendingPathComponent("readout-system-\(dark ? "dark" : "light").png"))
+    }
+}

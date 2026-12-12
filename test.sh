@@ -4,8 +4,16 @@ set -e
 setopt extended_glob
 cd "$(dirname "$0")"
 T=$(mktemp -d)
-swiftc -swift-version 5 -o $T/unit Tests/unit/main.swift \
+swiftc -swift-version 5 -o $T/unit Tests/unit/*.swift \
   Sources/Expat/Core/{AppSettings,Utility,ScreenGeometry,ReservedSpace,RecentFocus}.swift \
+  Sources/Expat/App/Updates/UpdateRules.swift Sources/Expat/DesignSystem/{Theme,Graphs,MenuBarReadout}.swift Sources/Expat/Core/SettingsRouter.swift \
+  Sources/Expat/Utilities/QuitOnClose/{QuitRules,QuitSettings}.swift \
+  Sources/Expat/Utilities/NetworkMonitor/{NetworkRules,NetworkSettings}.swift \
+  Sources/Expat/Utilities/SystemMonitor/{SystemRules,SystemSettings}.swift Sources/Expat/Utilities/Uninstaller/UninstallRules.swift \
+  Sources/Expat/Core/AppBundle.swift Sources/Expat/Utilities/ColorPicker/ColorRules.swift \
+  Sources/Expat/Utilities/KeepAwake/{KeepAwakeRules,KeepAwakeSettings}.swift \
+  Sources/Expat/Utilities/Cleaner/{CleanerRules,CleanerSettings}.swift \
+  Sources/Expat/Utilities/VolumeMixer/{MixerRules,MixerSettings}.swift \
   Sources/Expat/Utilities/HoverFocus/HoverFocusSettings.swift Sources/Expat/Utilities/WindowSnap/{SnapRules,WindowSnapSettings}.swift \
   Sources/Expat/Utilities/DockClick/{DockRules,DockClickSettings}.swift \
   Sources/Expat/Utilities/Scrolling/{ScrollRules,ScrollSettings}.swift \
@@ -14,7 +22,10 @@ $T/unit
 
 # The bar, drawn offscreen in every style. Needs no screen, mouse or permission; images land in build/render.
 mkdir -p build/render
-swiftc -swift-version 5 -o $T/render Tests/render/main.swift Sources/Expat/Utilities/Taskbar/{TaskbarRules,TaskbarBarView}.swift
+swiftc -swift-version 5 -o $T/render Tests/render/*.swift Sources/Expat/Utilities/Taskbar/{TaskbarRules,TaskbarBarView}.swift \
+  Sources/Expat/Core/{Utility,SettingsRouter,AppBundle}.swift Sources/Expat/DesignSystem/{Theme,Graphs,MenuBarReadout}.swift \
+  Sources/Expat/Utilities/NetworkMonitor/{NetworkRules,NetworkSettings,NetworkBarImage}.swift \
+  Sources/Expat/Utilities/SystemMonitor/{SystemRules,SystemSettings,SystemBarImage}.swift
 $T/render build/render
 
 # Utilities are independent: each must compile with only Core and DesignSystem, never another utility.

@@ -110,4 +110,6 @@ for (appearance, name) in [(NSAppearance.Name.darkAqua, "dark"), (.aqua, "light"
 }
 check(fit, "drawn buttons stay inside the bar and never overlap")
 check(named, "every drawn button has a VoiceOver name")
+readoutChecks()
+systemReadoutChecks()
 exit(failures == 0 ? 0 : 1)

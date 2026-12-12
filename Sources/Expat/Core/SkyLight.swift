@@ -24,6 +24,31 @@ enum SkyLight {
     private static let getPSN = load(any, "GetProcessForPID", as: GetPSNFn.self)
     private static let getWindow = load(any, "_AXUIElementGetWindow", as: GetWindowFn.self)
 
+    private typealias ConnectionFn = @convention(c) () -> Int32
+    private typealias SpacesForWindowsFn = @convention(c) (Int32, Int32, CFArray) -> Unmanaged<CFArray>?
+    private typealias DisplaySpacesFn = @convention(c) (Int32) -> Unmanaged<CFArray>?
+
+    private static let connection = load(skyLight, "CGSMainConnectionID", as: ConnectionFn.self)
+    private static let spacesForWindows = load(skyLight, "CGSCopySpacesForWindows", as: SpacesForWindowsFn.self)
+    private static let displaySpaces = load(skyLight, "CGSCopyManagedDisplaySpaces", as: DisplaySpacesFn.self)
+
+    /// The desktops a window is on (none once it is closed), or nil if macOS can no longer be asked.
+    static func spaces(of windowID: CGWindowID) -> [UInt64]? {
+        let every: Int32 = 0x7
+        guard let connection, let spacesForWindows,
+              let spaces = spacesForWindows(connection(), every, [NSNumber(value: windowID)] as CFArray)
+        else { return nil }
+        return (spaces.takeRetainedValue() as? [NSNumber])?.map(\.uint64Value)
+    }
+
+    /// The desktop showing on each display.
+    static func visibleSpaces() -> Set<UInt64>? {
+        guard let connection, let displaySpaces, let displays = displaySpaces(connection()),
+              let list = displays.takeRetainedValue() as? [[String: Any]] else { return nil }
+        let ids = list.compactMap { (($0["Current Space"] as? [String: Any])?["id64"] as? NSNumber)?.uint64Value }
+        return ids.isEmpty ? nil : Set(ids)
+    }
+
     static var isAvailable: Bool { setFront != nil && postEvent != nil && getPSN != nil }
 
     /// The CGWindowID behind an AX window element.

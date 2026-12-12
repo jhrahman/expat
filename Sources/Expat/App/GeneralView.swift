@@ -8,10 +8,6 @@ struct GeneralView: View {
     @State private var loginNeedsApproval = LoginItem.status == .requiresApproval
     @State private var loginError: String?
 
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.4.0"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageTitle("General", "Startup, visibility and permissions")
@@ -40,11 +36,8 @@ struct GeneralView: View {
                 }
             }
             if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
-            Card {
-                AccessibilityRow()
-                Divider()
-                SettingRow("Version \(version)", "No network access, nothing collected") { EmptyView() }
-            }
+            Card { AccessibilityRow() }
+            UpdatesCard()
         }
         .onChange(of: settings.startHiddenAtLogin) { toast.show($0 ? "Will start hidden at login" : "Window will open at login") }
         .onChange(of: settings.showDockIcon) { toast.show($0 ? "Dock icon shown" : "Dock icon hidden") }

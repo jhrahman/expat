@@ -31,6 +31,21 @@ Expat 0.1.0 was called HoverFocus.
 | **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. With several screens, only the windows on the Dock's screen. | Off |
 | **Scrolling** | Smooth mouse wheel scrolling, and your choice of direction for mouse and trackpad. | Off |
 | **Taskbar** | A Dock-style bar of open windows on each screen without the Dock. Click one to focus, minimize or restore just that window. | Off |
+| **Quit on Close** | Closing an app's last window quits it, for the apps you choose. | Off |
+| **Keep Awake** | Keeps your Mac from sleeping: until you say, for a time, or while apps, power or a display are present. | Off |
+
+And six tools:
+
+| Tool | What it does |
+| --- | --- |
+| **Network** | Live traffic, session totals, your local IP address and a speed test. Can show in the menu bar. |
+| **System** | Processor, graphics, memory, temperatures, power and battery health with graphs, and the apps using the most energy. Can show in the menu bar. |
+| **Volume Mixer** | A volume for each app, quieter or up to 200%. macOS 14.2 or newer. |
+| **Color Picker** | Copy any color on screen as HEX, RGB, HSL or SwiftUI code. |
+| **Cleaner** | Clear caches, logs and app leftovers, by hand or on a schedule. |
+| **Uninstaller** | Remove an app together with its caches, preferences and helpers, after reviewing them. |
+
+Click the menu bar icon for a panel with a switch for each feature.
 
 All of them work across multiple displays.
 
@@ -51,10 +66,10 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 
 ## Privacy and footprint
 
-- Accessibility is the only permission. Expat uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads what you type.
-- No network access, and nothing is collected.
-- It only does something when you use the mouse or a window changes, so it uses no processor time while you are not doing anything.
-- Small: under 1 MB of program per processor type.
+- Accessibility is the only permission Expat asks for up front. It uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads what you type. The Volume Mixer asks for System Audio Recording when you first change a volume; the sound is passed through and never recorded. Keep Awake asks for an administrator only if you turn on the closed lid option.
+- It goes online for two things: a daily check of GitHub for a new version, which you can switch off, and speed tests you start. Nothing about you is sent or collected.
+- It uses no processor time while you are not doing anything. The Network and System figures are only read while you can see them, unless you put them in the menu bar.
+- Small: a download of under 3 MB.
 - No third-party dependencies.
 
 ## Limitations
@@ -62,6 +77,7 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 - Java apps such as IntelliJ IDEA move to the front when they get focus. Hover Focus only activates them, so click inside before typing.
 - Hover Focus uses undocumented window server functions to focus without raising, the same approach as AutoRaise and yabai. If a macOS update removes them, hovered windows come to the front instead.
 - Because of those functions, Expat cannot be published on the Mac App Store.
+- Temperatures and power are read from sensors Apple does not document. A value a Mac does not have shows as not available.
 - The Taskbar lists the windows of the desktop you are looking at. macOS gives other apps no way to reserve screen space, so Expat shortens windows that reach under the bar instead.
 
 ## Build it yourself
@@ -80,7 +96,9 @@ This produces `build/Expat.app` and `build/Expat.dmg`, universal for arm64 and x
 | --- | --- |
 | `./build.sh` | Release build and DMG |
 | `./build.sh dev` | Development build with its own settings, for testing |
-| `./test.sh` | Unit tests, offscreen drawing of the Taskbar, and a check that every utility builds without the others |
+| `./test.sh` | Unit tests, offscreen drawing of the Taskbar and menu bar items, and a check that every utility builds without the others |
+| `./headless.sh` | End-to-end checks that do not touch the mouse, keyboard or focus |
+| `./Tools/make_signing_cert.sh` | Creates the certificate releases are signed with, once |
 | `./e2e.sh` | End-to-end tests. They take over the mouse and need Accessibility access in the terminal |
 | `./Tools/make_icns.sh` | Rebuild the app icon from `Resources/AppIcon.png` |
 

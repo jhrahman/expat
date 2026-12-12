@@ -12,6 +12,14 @@ Expat brings a few handy Windows habits to your Mac. This guide shows you how to
 - [Dock Click](#dock-click)
 - [Scrolling](#scrolling)
 - [Taskbar](#taskbar)
+- [Quit on Close](#quit-on-close)
+- [Keep Awake](#keep-awake)
+- [Volume Mixer](#volume-mixer)
+- [Color Picker](#color-picker)
+- [Cleaner](#cleaner)
+- [Network](#network)
+- [System](#system)
+- [Uninstaller](#uninstaller)
 - [General settings](#general-settings)
 - [Common questions](#common-questions)
 - [Updating Expat](#updating-expat)
@@ -31,7 +39,7 @@ You need a Mac running macOS 13 or newer.
 
 **macOS won't open it?** Expat isn't checked by Apple, so your Mac may block it the first time. Go to **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
 
-Once it's running, you'll see the Expat icon in the menu bar at the top of your screen. Click it to turn features on or off, or to open **Settings**.
+Once it's running, you'll see the Expat icon in the menu bar at the top of your screen. Click it for a panel with a tile for each feature: click a tile to switch it on or off, or its small button for its settings. The **Network** and **System** tabs show live figures. Right-click the icon for a short menu with **Settings** and **Quit**.
 
 You can use any feature on its own or all of them together.
 
@@ -184,6 +192,136 @@ If you use more than one screen, this gives each screen without the Dock its own
 | Keep windows above the bar | Shortens windows that reach under it |
 | Excluded apps | Leaves some apps off the bar |
 
+## Quit on Close
+
+**Off until you turn it on.**
+
+On Windows, closing a program's last window closes the program. This does the same for the apps you pick.
+
+1. Switch it on.
+2. Click **Add app** and choose the apps that should quit. Or choose **All but chosen** and list the ones that should stay.
+
+**What to expect**
+
+- The app quits a moment after its last window closes.
+- A minimized window, a window on another desktop or in full screen, or an app hidden with Command H keeps it running.
+- If there is unsaved work, the app asks you as usual.
+- Finder, the Dock and Expat never quit.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Which apps quit | Only the apps you list, or every app except those |
+| Wait before quitting | Time to open another window before the app quits |
+
+## Keep Awake
+
+**Off until you turn it on.**
+
+Stops your Mac going to sleep, for a download, a long build or a presentation.
+
+Switch it on with its tile in the panel. A row under the tiles says what it is doing, and its clock button changes how long.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Keep awake | **Until off**, **For a time**, or **Only while** something is happening |
+| How long | 15 minutes to 5 hours. Keep Awake switches itself off afterwards |
+| While plugged in, while an external display is connected, while these apps are open | With **Only while**: any one is enough |
+| Keep the screen on too | Turn off to let the screen sleep while the Mac keeps working |
+| Also with the lid closed | Asks for an administrator password each time it starts. Sleeping is allowed again when you switch it off or quit Expat. A closed Mac can get hot, so don't put it in a bag |
+| Pause on low battery | Lets the Mac sleep at 20% on battery |
+
+## Volume Mixer
+
+**Off until you turn it on. Needs macOS 14.2 or newer.**
+
+Turns one app down, or up past its usual maximum, without changing the others.
+
+Switch it on, open the panel and go to the **Mixer** tab. Move an app's slider. The first time, macOS asks you to allow Expat to record system audio: that is how it takes an app's sound and plays it back at your volume. Nothing is recorded or saved.
+
+- The speaker button mutes one app.
+- The star makes an app a favorite, listed first. In the settings you can reorder favorites.
+- At 100% an app is left completely alone.
+- Boosting a loud sound far past 100% can distort it.
+
+## Color Picker
+
+Open the panel and click **Pick color**, then click anywhere on screen. The color is copied, and kept in the row of recent colors. Click one to copy it again. Press Escape to cancel.
+
+In the settings, choose whether colors are copied as HEX, RGB, HSL or SwiftUI code.
+
+## Cleaner
+
+Frees space taken by files your Mac can do without.
+
+1. Open the panel and click **Clean up**.
+2. Click **Scan**. Nothing is removed by scanning.
+3. Look through what was found. Caches, logs and developer files are ticked. Leftovers of removed apps are not: check them first.
+4. Click **Move to Trash**, then empty the Trash to free the space.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| What to look for | Switch each kind on or off |
+| Keep what was used recently | Leaves caches and logs changed within this time |
+| Delete caches and logs for good | Frees space at once, without the Trash |
+| Clean on a schedule | Daily, weekly or monthly, while Expat is running. Caches, logs and developer files only |
+
+Caches of apps that are open and of macOS itself are never touched.
+
+## Network
+
+The **Network** tab of the panel shows what is coming in and going out right now, how much since Expat started, and your Mac's address on your network.
+
+**Speed test** measures your connection with Apple's own test. It takes about twenty seconds and uses a fair amount of data.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Units | MB/s, like file sizes, or Mb/s, like internet plans |
+| Refresh every | How often the figures change |
+| Record graphs while closed | Keeps the graphs going when the panel is shut |
+| Show in the menu bar | A separate item next to Expat's icon with your traffic |
+| Shows, Style, Icons, Color, Compact | How that item looks. The preview changes as you choose |
+
+## System
+
+The **System** tab shows how busy your Mac is: processor, graphics and memory, temperatures, power draw, battery health and the apps using the most energy.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Temperature | Celsius or Fahrenheit |
+| Refresh every | How often the figures change |
+| Show in the menu bar | A separate item next to Expat's icon with the figures you choose |
+| Style, Marks, Color by load, Compact | How that item looks |
+| Figures | What the item shows, and in which order |
+| Cards in the panel | What the System tab shows |
+
+A Mac without a battery or fan says so.
+
+## Uninstaller
+
+Dragging an app to the Trash leaves its files behind. This removes them too.
+
+1. Open the panel and click **Uninstall an app…**.
+2. Drop an app on the box, or pick one from the list.
+3. Look through the files. Ticked ones carry the app's identifier. Ones that only share its name are not ticked, so check them.
+4. Click **Move to Trash**.
+
+**What to expect**
+
+- Nothing is deleted. You can put it all back from the Trash until you empty it.
+- An open app is quit first.
+- Apple's apps and Expat itself cannot be removed here.
+- Some items need an administrator, or macOS may ask you to allow Expat to change other apps. Those are listed so you can remove them in Finder.
+
 ## General settings
 
 | Setting | What it means |
@@ -192,6 +330,8 @@ If you use more than one screen, this gives each screen without the Dock its own
 | Start hidden at login | Starts quietly, without opening the settings window |
 | Show Dock icon | Shows Expat in the Dock |
 | Show menu bar icon | Shows Expat in the menu bar |
+| Check now | Looks for a newer version |
+| Check for updates daily | Looks once a day. Installing is always up to you |
 
 Hid both icons? Just open Expat from Applications again and the settings window comes back.
 
@@ -207,7 +347,7 @@ Your Mac sometimes forgets the permission when an app is updated. In the Accessi
 No. Expat is small and only does something when you move or click the mouse.
 
 **Does it collect anything about me?**
-No. Expat never connects to the internet.
+No. Expat goes online only to ask GitHub whether there is a newer version, which you can switch off, and to run speed tests you start. Nothing about you is sent.
 
 **A window came to the front when I didn't want it to.**
 Check that **Bring hovered window to front** is off. Some apps, like IntelliJ IDEA, may still move forward on their own.
@@ -220,7 +360,11 @@ That happens when another window was covering it. Click the icon once more and i
 
 ## Updating Expat
 
-1. Click the menu bar icon and choose **Quit Expat**.
+When there is a new version, the panel says so. Click it, read what changed, and choose **Update now**. Expat downloads it, checks it, and restarts.
+
+**Coming from 0.4.0 or earlier?** Do it by hand this once:
+
+1. Right-click the menu bar icon and choose **Quit Expat**.
 2. Download the new version and drag it into Applications, replacing the old one.
 3. Open Expat.
 4. In the Accessibility list, select Expat, click **-** to remove it, then add it again.
@@ -240,7 +384,7 @@ Expat is the new name for HoverFocus. Your settings come with you.
 ## Removing Expat
 
 1. In **Settings**, turn off **Launch at Login**.
-2. Click the menu bar icon and choose **Quit Expat**.
+2. Right-click the menu bar icon and choose **Quit Expat**.
 3. Move Expat from Applications to the Trash.
 4. In the Accessibility list, remove Expat.
 

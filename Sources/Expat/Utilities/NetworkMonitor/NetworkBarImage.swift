@@ -1,0 +1,69 @@
+import Cocoa
+
+/// The menu bar picture of the traffic. Pure drawing, with a fixed width for each style, so neighbouring
+/// icons do not shift as the numbers change.
+enum NetworkBarImage {
+    static let height: CGFloat = 22
+    static let graphSamples = 20
+
+    /// The room kept for a value: enough for the widest one there is.
+    static func valueWidth(_ font: NSFont) -> CGFloat {
+        ["99.9 MB/s", "99.9 Mb/s", "99.9 GB/s", "999 MB/s", "999 Mb/s"].map { ReadoutDrawing.width($0, font) }.max()!
+    }
+
+    static func make(_ style: NetworkBarStyle, down: String, up: String, downHistory: [Double], upHistory: [Double]) -> NSImage {
+        // Monochrome images are templates: macOS colors them to suit the menu bar.
+        let template = !style.colored
+        let ink: NSColor = template ? .black : .labelColor
+        let downColor = template ? ink : style.downColor.color
+        let upColor = template ? ink : style.upColor.color
+
+        var lines: [(value: String, color: NSColor, symbol: String?)] = []
+        if style.show != .up { lines.append((down, downColor, style.icons.symbol(down: true))) }
+        if style.show != .down { lines.append((up, upColor, style.icons.symbol(down: false))) }
+
+        let side = style.layout == .side
+        let two = lines.count == 2 && !side
+        let font = ReadoutDrawing.font(two ? (style.compact ? 8 : 9) : (style.compact ? 10 : 12))
+        let icon: CGFloat = style.icons == .none ? 0 : (two ? (style.compact ? 7 : 8) : (style.compact ? 9 : 11))
+        let gap: CGFloat = icon > 0 ? 2 : 0
+        let value = valueWidth(font)
+        let column = icon + gap + value
+        let text: CGFloat = style.layout == .graph ? 0 : side ? column * CGFloat(lines.count) + CGFloat(lines.count - 1) * 6 : column
+        let graph: CGFloat = style.layout == .graph || style.layout == .graphValues ? (style.compact ? 26 : 36) : 0
+        let width = graph + (graph > 0 && text > 0 ? 4 : 0) + text
+
+        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
+            if graph > 0 {
+                let rect = NSRect(x: 0, y: 4, width: graph, height: height - 8)
+                // Both directions share the scale, so they can be compared.
+                let shown = (style.show != .up ? Array(downHistory.suffix(graphSamples)) : [])
+                    + (style.show != .down ? Array(upHistory.suffix(graphSamples)) : [])
+                let top = max(shown.max() ?? 0, 100_000)
+                ink.withAlphaComponent(0.25).setFill()
+                NSRect(x: 0, y: rect.minY - 1, width: graph, height: 0.5).fill()
+                if style.show != .up {
+                    ReadoutDrawing.graph(downHistory, capacity: graphSamples, ceiling: top, color: downColor, fill: true, in: rect)
+                }
+                if style.show != .down {
+                    ReadoutDrawing.graph(upHistory, capacity: graphSamples, ceiling: top, color: upColor, fill: false, in: rect)
+                }
+            }
+            guard text > 0 else { return true }
+            var x = width - text
+            for (i, line) in lines.enumerated() {
+                let midY = two ? (i == 0 ? height * 0.73 : height * 0.27) : height / 2
+                if let symbol = line.symbol {
+                    let size = style.icons == .dots ? icon * 0.7 : icon
+                    ReadoutDrawing.symbol(symbol, size: size, color: line.color,
+                                          in: NSRect(x: x, y: midY - size / 2, width: icon, height: size))
+                }
+                ReadoutDrawing.text(line.value, font: font, color: ink, right: x + column, midY: midY)
+                if side { x += column + 6 }
+            }
+            return true
+        }
+        image.isTemplate = template
+        return image
+    }
+}

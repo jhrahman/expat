@@ -6,5 +6,13 @@ enum Registry {
         DockClickUtility(),
         ScrollingUtility(),
         TaskbarUtility(),
+        QuitOnCloseUtility(),
+        KeepAwakeUtility(),
+        VolumeMixerUtility(),
+        NetworkMonitorUtility(),
+        SystemMonitorUtility(),
+        ColorPickerUtility(),
+        CleanerUtility(),
+        UninstallerUtility(),
     ]
 }

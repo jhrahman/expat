@@ -2,9 +2,10 @@ import SwiftUI
 
 /// The settings window: a sidebar built from the registry, and the selected tab.
 struct SettingsView: View {
-    static let general = "general"
+    static let general = SettingsRouter.general
 
-    @State var selection: String
+    @ObservedObject private var router = SettingsRouter.shared
+    private var selection: String { router.selection }
     @StateObject private var toast = Toast()
 
     var body: some View {
@@ -14,7 +15,7 @@ struct SettingsView: View {
         }
         // Flexible height, so the content also fills the strip under the transparent title bar.
         .frame(width: 710)
-        .frame(minHeight: 448, idealHeight: 580, maxHeight: .infinity)
+        .frame(minHeight: 448, idealHeight: 620, maxHeight: .infinity)
         .background(Theme.window)
         .environmentObject(toast)
         .ignoresSafeArea()
@@ -28,13 +29,21 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 6)
             .padding(.bottom, 12)
-            SidebarRow(name: "General", icon: "utility-general", selected: selection == Self.general) { selection = Self.general }
-            Text("UTILITIES").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                .padding(.horizontal, 8).padding(.top, 10)
-            ForEach(Registry.utilities, id: \.id) { utility in
-                UtilityRow(utility: utility, power: utility.power, selected: selection == utility.id) { selection = utility.id }
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 4) {
+                    SidebarRow(name: "General", icon: "utility-general", selected: selection == Self.general) { router.selection = Self.general }
+                    ForEach(UtilityGroup.allCases, id: \.self) { group in
+                        let members = Registry.utilities.filter { $0.group == group }
+                        if !members.isEmpty {
+                            Text(group.title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                                .padding(.horizontal, 8).padding(.top, 10)
+                            ForEach(members, id: \.id) { utility in
+                                UtilityRow(utility: utility, power: utility.power, selected: selection == utility.id) { router.selection = utility.id }
+                            }
+                        }
+                    }
+                }
             }
-            Spacer()
         }
         .padding(8)
         .padding(.top, 30)
@@ -79,13 +88,14 @@ private struct SidebarRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(nsImage: Theme.image(icon)).resizable().frame(width: 24, height: 24)
+                Image(nsImage: Theme.image(icon)).resizable().frame(width: 20, height: 20)
                 Text(name).lineLimit(1).fixedSize()
                 Spacer(minLength: 0)
                 if let state { Text(state).font(.caption).opacity(0.7) }
             }
             .foregroundStyle(selected ? Color.white : Color.primary)
-            .padding(6)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
             .background(selected ? Theme.selection : .clear)
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())

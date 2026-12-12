@@ -26,6 +26,9 @@ struct AXWindow {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.3)
         guard let windows: [AXUIElement] = attribute(app, kAXWindowsAttribute) else { return nil }
+        // While the screen is locked an app answers with itself in place of its windows, which is no
+        // answer at all: taken at its word, it would seem to have none.
+        if windows.contains(where: { attribute($0, kAXRoleAttribute) == kAXApplicationRole }) { return nil }
         return windows.compactMap { element in SkyLight.windowID(of: element).map { AXWindow(element: element, id: $0, app: app) } }
     }
 
