@@ -6,8 +6,6 @@ struct PanelView: View {
     static let width: CGFloat = 340
 
     @State var selection: String
-    /// The tallest the panel may be; anything more scrolls.
-    var limit: CGFloat = .infinity
     /// Told how tall the panel wants to be, as that changes.
     var onHeight: ((CGFloat) -> Void)?
     @ObservedObject private var permission = AccessibilityPermission.shared
@@ -28,7 +26,7 @@ struct PanelView: View {
                     Color.clear.preference(key: PanelHeight.self, value: space.size.height)
                 })
             }
-            .onPreferenceChange(PanelHeight.self) { onHeight(min($0, limit)) }
+            .onPreferenceChange(PanelHeight.self) { onHeight($0) }
             // Drawn as active, though Expat is not the active app while the panel is open.
             .environment(\.controlActiveState, .key)
         } else {

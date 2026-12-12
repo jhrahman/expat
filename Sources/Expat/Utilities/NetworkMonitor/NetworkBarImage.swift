@@ -13,10 +13,11 @@ enum NetworkBarImage {
 
     static func make(_ style: NetworkBarStyle, down: String, up: String, downHistory: [Double], upHistory: [Double]) -> NSImage {
         // Monochrome images are templates: macOS colors them to suit the menu bar.
-        let template = !style.colored
+        let template = !style.colored && style.font.textColor == nil
         let ink: NSColor = template ? .black : .labelColor
-        let downColor = template ? ink : style.downColor.color
-        let upColor = template ? ink : style.upColor.color
+        let words = style.font.textColor ?? ink
+        let downColor = style.colored ? style.downColor.color : words
+        let upColor = style.colored ? style.upColor.color : words
 
         var lines: [(value: String, color: NSColor, symbol: String?)] = []
         if style.show != .up { lines.append((down, downColor, style.icons.symbol(down: true))) }
@@ -24,7 +25,9 @@ enum NetworkBarImage {
 
         let side = style.layout == .side
         let two = lines.count == 2 && !side
-        let font = ReadoutDrawing.font(two ? (style.compact ? 8 : 9) : (style.compact ? 10 : 12))
+        // Two lines have half the height each.
+        let points = CGFloat(style.font.size) - (style.compact ? 1.5 : 0)
+        let font = style.font.font(two ? min(max(points * 0.75, 7), 11) : points)
         let icon: CGFloat = style.icons == .none ? 0 : (two ? (style.compact ? 7 : 8) : (style.compact ? 9 : 11))
         let gap: CGFloat = icon > 0 ? 2 : 0
         let value = valueWidth(font)
@@ -58,7 +61,7 @@ enum NetworkBarImage {
                     ReadoutDrawing.symbol(symbol, size: size, color: line.color,
                                           in: NSRect(x: x, y: midY - size / 2, width: icon, height: size))
                 }
-                ReadoutDrawing.text(line.value, font: font, color: ink, right: x + column, midY: midY)
+                ReadoutDrawing.text(line.value, font: font, color: words, right: x + column, midY: midY)
                 if side { x += column + 6 }
             }
             return true

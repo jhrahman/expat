@@ -94,11 +94,15 @@ struct UninstallerView: View {
             Card {
                 SettingRow("Files", model.otherCopy ? "Another copy of this app is installed and uses the same files, so only this copy goes"
                            : model.leftovers.isEmpty ? "No other files were found"
-                           : "Ticked items carry the app's identifier") { EmptyView() }
+                           : "Ticked items are certainly the app's. Read the others before ticking them.") { EmptyView() }
                 ForEach(model.leftovers) { item in
                     Divider()
                     row(item)
                 }
+            }
+            ForEach(model.notes, id: \.self) { note in
+                Label(note, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack {
                 Text("The app and \(model.chosen.count) item\(model.chosen.count == 1 ? "" : "s"), "
@@ -122,11 +126,11 @@ struct UninstallerView: View {
                 get: { model.chosen.contains(item.id) },
                 set: { if $0 { model.chosen.insert(item.id) } else { model.chosen.remove(item.id) } }))
                 .labelsHidden()
-                .disabled(item.needsAdmin)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                Text(item.kind + (item.needsAdmin ? " · needs an administrator" : item.match == .name ? " · same name only, check it" : ""))
-                    .font(.caption).foregroundStyle(item.match == .name || item.needsAdmin ? .orange : .secondary)
+                Text("\(item.confidence.label) · \(item.kind) · \(item.reason)" + (item.needsAdmin ? " · asks for a password" : ""))
+                    .font(.caption).foregroundStyle(item.confidence == .certain && !item.needsAdmin ? Color.secondary : Color.orange)
+                    .lineLimit(2)
             }
             Spacer()
             Text(ByteCountFormatter.string(fromByteCount: item.size, countStyle: .file)).font(.caption).monospacedDigit()

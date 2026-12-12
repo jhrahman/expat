@@ -37,9 +37,16 @@ final class MixerModel: ObservableObject {
     /// Core Audio can hold a call for a long time, as while macOS asks for permission.
     private let builder = DispatchQueue(label: "expat.mixer", qos: .userInitiated)
     private var building: Set<String> = []
+    /// Taps of apps back at 100%, kept a few seconds so a moving slider does not rebuild them.
+    private var releasing: [String: DispatchWorkItem] = [:]
+
+    private var gainObserver: NSObjectProtocol?
 
     init(settings: MixerSettings = .shared) {
         self.settings = settings
+        gainObserver = NotificationCenter.default.addObserver(forName: OutputGain.changed, object: nil, queue: .main) { [weak self] _ in
+            self?.apply()
+        }
     }
 
     func start() {
@@ -51,6 +58,7 @@ final class MixerModel: ObservableObject {
     func stop() {
         guard running else { return }
         running = false
+        settings.flush()
         update()
     }
 
@@ -126,14 +134,29 @@ final class MixerModel: ObservableObject {
         guard #available(macOS 14.2, *) else { return }
         var wanted: [String: MixerApp] = [:]
         if running {
-            for app in apps where MixerRules.needsTap(volume: settings.volume(of: app.id), muted: settings.muted.contains(app.id)) {
+            for app in apps where MixerRules.needsTap(volume: settings.volume(of: app.id), muted: settings.muted.contains(app.id),
+                                                       loudness: settings.loudness.contains(app.id)) {
                 wanted[app.id] = app
             }
         }
         for (id, tap) in taps where wanted[id] == nil {
-            (tap as? AudioTap)?.invalidate()
-            taps[id] = nil
+            guard let tap = tap as? AudioTap else { continue }
+            if !running || !apps.contains(where: { $0.id == id }) {
+                release(id, tap)
+            } else {
+                // Back at 100%: pass the sound through unchanged for a few seconds, then let go.
+                tap.gain = 1
+                tap.loudness = false
+                guard releasing[id] == nil else { continue }
+                let item = DispatchWorkItem { [weak self] in
+                    guard let self, let tap = self.taps[id] as? AudioTap else { return }
+                    self.release(id, tap)
+                }
+                releasing[id] = item
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.idle, execute: item)
+            }
         }
+        for id in wanted.keys { releasing.removeValue(forKey: id)?.cancel() }
         guard !wanted.isEmpty else { return }
         permission = AudioPermission.status
         // Without it a tap hears nothing, and would leave the app silent.
@@ -141,23 +164,36 @@ final class MixerModel: ObservableObject {
         guard let device = AudioSystem.outputDevice?.uid else { return }
         problem = nil
         for (id, app) in wanted {
+            // Also scaled by any level set for an output macOS cannot turn down.
             let gain = MixerRules.gain(volume: settings.volume(of: id), muted: settings.muted.contains(id), boost: settings.boost)
+                * OutputGain.value
+            let loud = settings.loudness.contains(id) && !settings.muted.contains(id)
             if let tap = taps[id] as? AudioTap, tap.processes == app.objects, tap.outputUID == device {
                 tap.gain = gain
+                tap.loudness = loud
                 continue
             }
             (taps[id] as? AudioTap)?.invalidate()
             taps[id] = nil
-            build(app, on: device, gain: gain)
+            build(app, on: device, gain: gain, loudness: loud)
         }
     }
 
+    static var idle = 5.0
+
     @available(macOS 14.2, *)
-    private func build(_ app: MixerApp, on device: String, gain: Float) {
+    private func release(_ id: String, _ tap: AudioTap) {
+        releasing.removeValue(forKey: id)?.cancel()
+        taps[id] = nil
+        tap.fadeOut(on: builder)
+    }
+
+    @available(macOS 14.2, *)
+    private func build(_ app: MixerApp, on device: String, gain: Float, loudness: Bool) {
         guard !building.contains(app.id) else { return }
         building.insert(app.id)
         builder.async {
-            let tap = AudioTap(processes: app.objects, outputUID: device, gain: gain)
+            let tap = AudioTap(processes: app.objects, outputUID: device, gain: gain, loudness: loudness)
             DispatchQueue.main.async {
                 self.building.remove(app.id)
                 guard let tap else {

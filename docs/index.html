@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expat: your Windows habits, at home on Mac</title>
-<meta name="description" content="Expat is a small, free Mac menu bar app that brings back Windows habits: hover to focus, drag to maximize, Dock click to minimize, smooth scrolling and a taskbar on every screen.">
+<meta name="description" content="Expat is a small, free Mac menu bar app that brings back Windows habits: hover to focus, drag to maximize, Dock click to minimize, a taskbar on every screen and more. With tools for monitors, app volumes, cleaning and uninstalling.">
 <meta property="og:title" content="Expat">
 <meta property="og:description" content="Your Windows habits, at home on Mac.">
 <meta property="og:image" content="https://jhrahman.github.io/expat/assets/icon.png">
@@ -201,10 +201,12 @@ section.block { padding-top: clamp(80px, 11vw, 140px); }
 
 /* Tools: grouped list on one side, one tool at a time on the other. It holds as many as are added. */
 .tools { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 40px; align-items: start; }
-.picker { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 4px; }
-.picker h4 { font: 700 14px Figtree, sans-serif; color: var(--ink-2); margin: 18px 0 6px 12px; }
+.picker { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 2px; }
+/* The list is taller than some windows, so the open tool stays beside whichever name was picked. */
+.panels { position: sticky; top: 92px; }
+.picker h4 { font: 700 14px Figtree, sans-serif; color: var(--ink-2); margin: 14px 0 4px 12px; }
 .picker h4:first-child { margin-top: 0; }
-.picker button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border-radius: 14px; font-weight: 600; transition: background-color .25s ease, color .25s ease; }
+.picker button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 12px; border-radius: 14px; font-weight: 600; transition: background-color .25s ease, color .25s ease; }
 .picker button:hover { background: var(--accent-soft); }
 .picker button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .tool { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 3vw, 40px); align-items: center; padding: clamp(22px, 3vw, 36px); background: var(--paper); border-radius: 26px; margin-bottom: 16px; }
@@ -243,6 +245,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
 
 @media (max-width: 900px) {
   .tools { grid-template-columns: 1fr; }
+  .panels { position: static; }
   .picker { position: static; flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }
   .picker h4 { display: none; }
   .picker button { white-space: nowrap; border: 1px solid var(--line); }
@@ -267,6 +270,15 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   <symbol id="i-dock" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18M15 8l-3 3-3-3"/></symbol>
   <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
   <symbol id="i-bar" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/></symbol>
+  <symbol id="i-quit" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-awake" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
+  <symbol id="i-display" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-mixer" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></symbol>
+  <symbol id="i-system" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-color" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9M3 21v-3l9-9m3-3 3.4-3.4a2.1 2.1 0 0 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></symbol>
+  <symbol id="i-clean" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06L2.36 12.48a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4M2 6h4M2 10h4M2 14h4M2 18h4M21.4 5.6a2.1 2.1 0 1 0-3-3L13 8v3h3z"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
@@ -379,7 +391,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   <section class="block" id="tools">
     <div class="wrap">
       <h2>What's in the box</h2>
-      <p class="sub">Take what you miss and leave the rest. No tool needs another one switched on.</p>
+      <p class="sub">Windows habits first, then a few tools your Mac could use. Take what you want and leave the rest; none of them needs another one switched on.</p>
       <div class="tools">
         <div class="picker" role="tablist" aria-label="Tools" aria-orientation="vertical"></div>
         <div class="panels">
@@ -392,7 +404,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Delay, outline, restoring size</dd></div></dl>
               <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#window-snap">Read how it works</a>
             </div>
-            <figure><img class="only-light" src="assets/shots/snap-light.png" alt="Window Snap settings" width="1000" height="845" loading="lazy"><img class="only-dark" src="assets/shots/snap-dark.png" alt="Window Snap settings" width="1000" height="845" loading="lazy"></figure>
+            <figure><img class="only-light" src="assets/shots/snap-light.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/snap-dark.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"></figure>
           </article>
 
           <article class="tool" id="taskbar" data-group="Windows" data-name="Taskbar" data-icon="i-bar">
@@ -403,7 +415,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Shape, position, background, labels</dd></div></dl>
               <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#taskbar">Read how it works</a>
             </div>
-            <figure><img class="only-light" src="assets/shots/taskbar-light.png" alt="Taskbar settings" width="1000" height="845" loading="lazy"><img class="only-dark" src="assets/shots/taskbar-dark.png" alt="Taskbar settings" width="1000" height="845" loading="lazy"></figure>
+            <figure><img class="only-light" src="assets/shots/taskbar-light.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/taskbar-dark.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"></figure>
           </article>
 
           <article class="tool" id="dock" data-group="Windows" data-name="Dock Click" data-icon="i-dock">
@@ -414,7 +426,18 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which screens, one window or all, excluded apps</dd></div></dl>
               <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#dock-click">Read how it works</a>
             </div>
-            <figure><img class="only-light" src="assets/shots/dock-light.png" alt="Dock Click settings" width="1000" height="845" loading="lazy"><img class="only-dark" src="assets/shots/dock-dark.png" alt="Dock Click settings" width="1000" height="845" loading="lazy"></figure>
+            <figure><img class="only-light" src="assets/shots/dock-light.png" alt="Dock Click settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/dock-dark.png" alt="Dock Click settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="quit" data-group="Windows" data-name="Quit on Close" data-icon="i-quit">
+            <div>
+              <h3>Quit on Close</h3>
+              <p class="habit-line">Close the last window and the app quits.</p>
+              <p>Choose which apps do this. A minimized or hidden window keeps the app running, and unsaved work is still asked about.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which apps, how long to wait</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#quit-on-close">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/quitOnClose-light.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/quitOnClose-dark.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"></figure>
           </article>
 
           <article class="tool" id="hover" data-group="Mouse" data-name="Hover Focus" data-icon="i-hover">
@@ -425,7 +448,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Delay, waiting for the pointer to stop, raising</dd></div></dl>
               <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#hover-focus">Read how it works</a>
             </div>
-            <figure><img class="only-light" src="assets/shots/hover-light.png" alt="Hover Focus settings" width="1000" height="845" loading="lazy"><img class="only-dark" src="assets/shots/hover-dark.png" alt="Hover Focus settings" width="1000" height="845" loading="lazy"></figure>
+            <figure><img class="only-light" src="assets/shots/hover-light.png" alt="Hover Focus settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/hover-dark.png" alt="Hover Focus settings" width="1000" height="901" loading="lazy"></figure>
           </article>
 
           <article class="tool" id="scrolling" data-group="Mouse" data-name="Scrolling" data-icon="i-scroll">
@@ -436,7 +459,95 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Step, speed, duration, keys, excluded apps</dd></div></dl>
               <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#scrolling">Read how it works</a>
             </div>
-            <figure><img class="only-light" src="assets/shots/scroll-light.png" alt="Scrolling settings" width="1000" height="845" loading="lazy"><img class="only-dark" src="assets/shots/scroll-dark.png" alt="Scrolling settings" width="1000" height="845" loading="lazy"></figure>
+            <figure><img class="only-light" src="assets/shots/scroll-light.png" alt="Scrolling settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/scroll-dark.png" alt="Scrolling settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="displays" data-group="Screen and sound" data-name="Displays" data-icon="i-display">
+            <div>
+              <h3>Displays</h3>
+              <p class="habit-line">Brightness, sound and sharper text for your monitor.</p>
+              <p>HiDPI smooths text on a low resolution monitor where macOS has a sharp mode for it, though it cannot add pixels. Brightness, monitor volume, resolution and arrangement are in the same place.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>HiDPI, size, brightness keys, contrast, names</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#displays">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/displays-light.png" alt="Displays settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/displays-dark.png" alt="Displays settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="mixer" data-group="Screen and sound" data-name="Volume Mixer" data-icon="i-mixer">
+            <div>
+              <h3>Volume Mixer</h3>
+              <p class="habit-line">A volume for every app.</p>
+              <p>Turn one down, or up to 400% with a limiter that keeps loud parts clean. Needs macOS 14.2 and permission to record system audio; nothing is recorded.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Boost, loudness, favorites</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#volume-mixer">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/mixer-light.png" alt="Volume Mixer settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/mixer-dark.png" alt="Volume Mixer settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="color" data-group="Screen and sound" data-name="Color Picker" data-icon="i-color">
+            <div>
+              <h3>Color Picker</h3>
+              <p class="habit-line">Point at any color and copy it.</p>
+              <p>Click anywhere on screen. The color is copied and kept with your recent ones.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>HEX, RGB, HSL or SwiftUI</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#color-picker">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/colorPicker-light.png" alt="Color Picker settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/colorPicker-dark.png" alt="Color Picker settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="awake" data-group="Your Mac" data-name="Keep Awake" data-icon="i-awake">
+            <div>
+              <h3>Keep Awake</h3>
+              <p class="habit-line">No sleeping in the middle of a download.</p>
+              <p>Keep your Mac awake until you say, for a set time, or while an app, power or a display is there. The closed lid option asks for an administrator password.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Time or conditions, screen, lid, battery</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#keep-awake">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/keepAwake-light.png" alt="Keep Awake settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/keepAwake-dark.png" alt="Keep Awake settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="network" data-group="Your Mac" data-name="Network" data-icon="i-network">
+            <div>
+              <h3>Network</h3>
+              <p class="habit-line">See what is coming in and going out.</p>
+              <p>Live traffic, session totals, your local address and a speed test. It can also sit in the menu bar.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Units, menu bar style, font and color</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#network">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/network-light.png" alt="Network settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/network-dark.png" alt="Network settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="system" data-group="Your Mac" data-name="System" data-icon="i-system">
+            <div>
+              <h3>System</h3>
+              <p class="habit-line">A task manager you can leave in the menu bar.</p>
+              <p>Processor, graphics, memory, temperatures, power and battery health, with graphs and the apps using the most energy.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Figures, order, style, font and color</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#system">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/system-light.png" alt="System settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/system-dark.png" alt="System settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="cleaner" data-group="Your Mac" data-name="Cleaner" data-icon="i-clean">
+            <div>
+              <h3>Cleaner</h3>
+              <p class="habit-line">Space back from files your Mac can do without.</p>
+              <p>Scan, look through what was found, then move it to the Trash. Files in use are left alone.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>What to look for, age, schedule</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#cleaner">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/cleaner-light.png" alt="Cleaner settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/cleaner-dark.png" alt="Cleaner settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+
+          <article class="tool" id="uninstaller" data-group="Your Mac" data-name="Uninstaller" data-icon="i-trash">
+            <div>
+              <h3>Uninstaller</h3>
+              <p class="habit-line">Remove an app and what it leaves behind.</p>
+              <p>Each file says why it was found. Everything goes to the Trash, so you can put it back.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Which files go, one by one</dd></div></dl>
+              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#uninstaller">Read how it works</a>
+            </div>
+            <figure><img class="only-light" src="assets/shots/uninstaller-light.png" alt="Uninstaller settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/uninstaller-dark.png" alt="Uninstaller settings" width="1000" height="901" loading="lazy"></figure>
           </article>
 
         </div>
@@ -451,8 +562,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         <ol class="steps">
           <li><b>Open the download</b><span>Open Expat.dmg and drag Expat into Applications.</span></li>
           <li><b>Start it</b><span>Apple has not notarized the app. If your Mac blocks it, open System Settings, then Privacy &amp; Security, and click Open Anyway.</span></li>
-          <li><b>Allow Accessibility</b><span>In Privacy &amp; Security, then Accessibility, switch Expat on. It is the only permission it asks for.</span></li>
-          <li><b>Switch on your habits</b><span>Hover Focus starts on. Everything else waits for you.</span></li>
+          <li><b>Allow Accessibility</b><span>In Privacy &amp; Security, then Accessibility, switch Expat on. Only the Volume Mixer and a closed lid ask for anything more.</span></li>
+          <li><b>Switch on your habits</b><span>Hover Focus starts on. The other habits wait for you, and new versions install from inside the app.</span></li>
         </ol>
       </div>
       <div>
@@ -460,7 +571,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         <ul class="facts">
           <li><svg class="icon"><use href="#i-offline"/></svg><div><b>No accounts, no tracking</b><span>Nothing is collected. It only goes online to look for updates and to run speed tests you start.</span></div></li>
           <li><svg class="icon"><use href="#i-shield"/></svg><div><b>It never reads what you type</b><span>Accessibility is used to work with windows and scrolling.</span></div></li>
-          <li><svg class="icon"><use href="#i-feather"/></svg><div><b>It does not weigh your Mac down</b><span>Under 3 MB to download, with no processor use while you are idle.</span></div></li>
+          <li><svg class="icon"><use href="#i-feather"/></svg><div><b>It does not weigh your Mac down</b><span>Under 4 MB to download, with no processor use while you are idle, unless you put live figures in the menu bar.</span></div></li>
           <li><svg class="icon"><use href="#i-toggle"/></svg><div><b>It does not lock you in</b><span>Open source under the MIT license. Switch off or delete it whenever you like.</span></div></li>
         </ul>
       </div>
@@ -608,7 +719,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
     if (chip) chip.classList.add('done');
     done[habit] = true;
     hint.textContent = text;
-    if (Object.keys(done).length === 5) hint.textContent = 'That is all five. Expat does the same on your Mac.';
+    if (Object.keys(done).length === 5) hint.textContent = 'That is all five on this desk. Expat does the same on your Mac, and there is more below.';
   }
 
   /* Minimize into the icon, and back out of it. */

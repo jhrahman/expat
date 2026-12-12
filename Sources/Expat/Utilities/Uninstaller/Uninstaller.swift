@@ -13,8 +13,9 @@ struct Leftover: Identifiable, Equatable {
     /// The Library folder it is in, such as "Caches".
     let kind: String
     let size: Int64
-    let match: UninstallRules.Match
-    /// Owned by the system: Expat cannot move it.
+    let confidence: UninstallRules.Confidence
+    let reason: String
+    /// Owned by the system: moving it takes an administrator.
     let needsAdmin: Bool
 }
 
@@ -33,6 +34,25 @@ struct Uninstaller {
         process.standardError = FileHandle.nullDevice
         if (try? process.run()) != nil { process.waitUntilExit() }
     }
+
+    /// What the app says about itself; tests give their own.
+    var facts: (InstalledApp) -> UninstallRules.App = AppFacts.read
+    /// Paths its installer recorded.
+    var receipts: (InstalledApp) -> [String] = AppFacts.installed(by:)
+    /// Moves items only an administrator may move, asking for the password once. False if refused.
+    var authorize: (String) -> Bool = { script in
+        let escaped = script.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        process.arguments = ["-e", "do shell script \"\(escaped)\" with prompt "
+                             + "\"Expat needs an administrator to move these files to the Trash.\" with administrator privileges"]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    }
+    var userTrash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
 
     private static let userKinds = [
         "Application Support", "Caches", "Preferences", "Preferences/ByHost", "Containers", "Group Containers",
@@ -77,27 +97,34 @@ struct Uninstaller {
         allApps().contains { $0.bundleID == app.bundleID && $0.url.standardizedFileURL != app.url.standardizedFileURL }
     }
 
-    /// The app's files, identifier matches first. Takes a while for large folders.
+    /// The app's files, the surest first. Takes a while for large folders.
     func leftovers(of app: InstalledApp) -> [Leftover] {
-        guard canRemove(app) else { return [] }
-        guard !hasOtherCopy(app) else { return [] }
-        let others = allApps().map(\.bundleID).filter { $0 != app.bundleID }
+        guard canRemove(app), !hasOtherCopy(app) else { return [] }
+        let others = allApps().filter { $0.bundleID != app.bundleID }.map {
+            UninstallRules.Other(bundleID: $0.bundleID, groups: facts($0).groups)
+        }
+        let mine = facts(app)
+        let recorded = Set(receipts(app))
         var found: [Leftover] = []
         for (library, kinds) in [(userLibrary, Self.userKinds), (systemLibrary, Self.systemKinds)] {
             for kind in kinds {
                 for url in Self.contents(library.appendingPathComponent(kind)) {
-                    var match = UninstallRules.match(url.lastPathComponent, bundleID: app.bundleID, appName: app.name,
-                                                     others: others, shared: kind == "Group Containers",
-                                                     byName: Self.namedKinds.contains(kind))
-                    // A helper that starts a program inside the app is the app's, whatever it is called.
-                    if match == nil && kind.hasPrefix("Launch") && Self.launches(url, inside: app.url) { match = .identifier }
+                    var match = UninstallRules.match(url.lastPathComponent, app: mine, others: others,
+                                                     shared: kind == "Group Containers", byName: Self.namedKinds.contains(kind))
+                    // A job that starts a program inside the app is the app's, whatever it is called.
+                    if kind.hasPrefix("Launch") && Self.launches(url, inside: app.url) {
+                        match = .init(confidence: .certain, reason: "Starts a program inside the app")
+                    }
+                    if recorded.contains(url.path) && (match == nil || match!.confidence > .likely) {
+                        match = .init(confidence: .likely, reason: "Recorded by the app's installer")
+                    }
                     guard let match else { continue }
-                    found.append(Leftover(url: url, kind: kind, size: Self.size(of: url), match: match,
-                                          needsAdmin: !Self.canMove(url)))
+                    found.append(Leftover(url: url, kind: kind, size: Self.size(of: url), confidence: match.confidence,
+                                          reason: match.reason, needsAdmin: !Self.canMove(url)))
                 }
             }
         }
-        return found.sorted { ($0.match == .name ? 1 : 0, -$0.size) < ($1.match == .name ? 1 : 0, -$1.size) }
+        return found.sorted { ($0.confidence.rawValue, -$0.size) < ($1.confidence.rawValue, -$1.size) }
     }
 
     private static func launches(_ plist: URL, inside app: URL) -> Bool {
@@ -159,7 +186,22 @@ struct Uninstaller {
         move(app.url)
         // If the app could not go, its files stay with it.
         guard outcome.failed.isEmpty else { return outcome }
-        chosen.forEach { move($0.url) }
+        chosen.filter { !$0.needsAdmin }.forEach { move($0.url) }
+        moveAsAdministrator(chosen.filter(\.needsAdmin).map(\.url), into: &outcome)
         return outcome
+    }
+
+    /// One script for all of them: a folder of their own in the Trash, so nothing there is overwritten.
+    private func moveAsAdministrator(_ urls: [URL], into outcome: inout Outcome) {
+        let allowed = urls.filter(isRemovable)
+        outcome.failed += urls.filter { !isRemovable($0) }
+        guard !allowed.isEmpty else { return }
+        let quote = { (text: String) in "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        let holding = userTrash.appendingPathComponent("Removed by Expat \(UUID().uuidString.prefix(8))")
+        var script = "/bin/mkdir -p \(quote(holding.path))"
+        for (index, url) in allowed.enumerated() {
+            script += " && /bin/mkdir \(quote(holding.path + "/\(index)")) && /bin/mv -n \(quote(url.path)) \(quote(holding.path + "/\(index)/"))"
+        }
+        if authorize(script) { outcome.moved += allowed } else { outcome.failed += allowed }
     }
 }

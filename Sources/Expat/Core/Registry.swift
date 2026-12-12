@@ -8,6 +8,7 @@ enum Registry {
         TaskbarUtility(),
         QuitOnCloseUtility(),
         KeepAwakeUtility(),
+        DisplaysUtility(),
         VolumeMixerUtility(),
         NetworkMonitorUtility(),
         SystemMonitorUtility(),

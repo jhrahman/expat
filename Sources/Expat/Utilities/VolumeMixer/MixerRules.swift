@@ -1,23 +1,36 @@
 import Foundation
 
 enum MixerRules {
-    static let boostLimit = 2.0
+    /// 400%, +12 dB.
+    static let boostLimit = 4.0
+    /// Where 100% sits on a slider that also boosts.
+    static let unity = 0.667
+    /// Moving within this of 100% lands on it.
+    static let detent = 0.02
 
     /// At full volume and not muted, an app is left completely alone.
-    static func needsTap(volume: Double, muted: Bool) -> Bool { muted || abs(volume - 1) > 0.005 }
+    static func needsTap(volume: Double, muted: Bool, loudness: Bool) -> Bool { muted || loudness || abs(volume - 1) > 0.005 }
 
     /// The gain to apply.
     static func gain(volume: Double, muted: Bool, boost: Bool) -> Float {
         muted ? 0 : Float(min(max(volume, 0), boost ? boostLimit : 1))
     }
 
-    /// Louder than full is folded back smoothly near the top instead of being clipped off.
-    static func limited(_ sample: Float) -> Float {
-        let knee: Float = 0.8
-        let size = abs(sample)
-        guard size > knee else { return sample }
-        let folded = knee + (1 - knee) * tanhf((size - knee) / (1 - knee))
-        return sample < 0 ? -folded : folded
+    /// A slider position (0 to 1) as a volume, the way ears hear it: below 100% on a cubic curve, above
+    /// it in even steps of decibels up to +12 dB.
+    static func volume(at position: Double, boost: Bool) -> Double {
+        let full = boost ? unity : 1
+        let p = min(max(position, 0), 1)
+        if abs(p - full) < detent { return 1 }
+        if p < full { return pow(p / full, 3) }
+        return pow(10, (p - full) / (1 - full) * 12.041 / 20)
+    }
+
+    static func position(of volume: Double, boost: Bool) -> Double {
+        let full = boost ? unity : 1
+        let v = min(max(volume, 0), boost ? boostLimit : 1)
+        if v <= 1 { return pow(v, 1.0 / 3) * full }
+        return full + log10(v) * 20 / 12.041 * (1 - full)
     }
 
     struct Listed: Equatable {

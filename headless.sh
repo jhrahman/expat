@@ -32,7 +32,7 @@ done
 swiftc -D DEV -swift-version 5 -target $(uname -m)-apple-macos13.0 -o $OUT/harness Tests/headless/*.swift \
   Sources/Expat/{Core,DesignSystem}/*.swift~*/Registry.swift \
   Sources/Expat/App/Updates/{UpdateRules,UpdateInstaller,Updater}.swift \
-  Sources/Expat/Utilities/{QuitOnClose,NetworkMonitor,SystemMonitor,Uninstaller,ColorPicker,KeepAwake,Cleaner,VolumeMixer}/*.swift
+  Sources/Expat/Utilities/{QuitOnClose,NetworkMonitor,SystemMonitor,Uninstaller,ColorPicker,KeepAwake,Cleaner,VolumeMixer,Displays}/*.swift
 $OUT/harness $OUT "$1"
 [[ -z $1 ]] || exit 0
 
@@ -45,7 +45,7 @@ echo "-- Whole app"
 crashes() { find ~/Library/Logs/DiagnosticReports -maxdepth 1 -name 'ExpatDev-*' 2>/dev/null | wc -l | tr -d ' '; }
 before=$(crashes)
 "$APP" --hidden -enabled NO -windowSnap.enabled NO -dockClick.enabled NO -scrolling.enabled NO \
-  -taskbar.enabled NO -quitOnClose.enabled YES -keepAwake.enabled NO -mixer.enabled YES &
+  -taskbar.enabled NO -quitOnClose.enabled YES -keepAwake.enabled NO -mixer.enabled YES -displays.enabled YES &
 pid=$!
 trap 'kill $pid 2>/dev/null || true' EXIT
 sleep 8

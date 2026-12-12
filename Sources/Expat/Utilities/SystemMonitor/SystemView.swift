@@ -39,6 +39,8 @@ struct SystemView: View {
                 picker("Marks", $settings.config.bar.marks, SystemBarStyle.Marks.allCases) { $0.label }
                     .disabled(settings.config.bar.layout == .labelValue)
                 Divider()
+                ReadoutFontRows(font: $settings.config.bar.font)
+                Divider()
                 SettingRow("Color by load", "Off follows the menu bar, black or white") {
                     SwitchControl("Color by load", isOn: $settings.config.bar.colored)
                 }

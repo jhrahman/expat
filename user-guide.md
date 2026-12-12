@@ -14,6 +14,7 @@ Expat brings a few handy Windows habits to your Mac. This guide shows you how to
 - [Taskbar](#taskbar)
 - [Quit on Close](#quit-on-close)
 - [Keep Awake](#keep-awake)
+- [Displays](#displays)
 - [Volume Mixer](#volume-mixer)
 - [Color Picker](#color-picker)
 - [Cleaner](#cleaner)
@@ -234,6 +235,47 @@ Switch it on with its tile in the panel. A row under the tiles says what it is d
 | Also with the lid closed | Asks for an administrator password each time it starts. Sleeping is allowed again when you switch it off or quit Expat. A closed Mac can get hot, so don't put it in a bag |
 | Pause on low battery | Lets the Mac sleep at 20% on battery |
 
+## Displays
+
+Open the panel and go to the **Displays** tab. Each screen has its brightness and a resolution slider, and monitors have a **HiDPI** switch.
+
+**Sharper text on a low resolution monitor**
+
+On monitors below 4K, such as 1080p or 1440p ones, text can look thin and rough next to a MacBook screen. **HiDPI** draws the screen with twice the pixels and scales it down, which smooths it. The monitor still has the same number of pixels, so it will not look like a Retina screen.
+
+1. Switch **HiDPI** on. It applies at once. The screen's signal does not change, so it cannot go black.
+2. Drag the **resolution slider**: left makes everything bigger, right gives more room. With HiDPI on, every size is sharp.
+3. Switch HiDPI off to compare, or to go back to the screen's own pixels.
+
+If the switch is greyed out, macOS has no sharp mode for that screen.
+
+**Clearer text** (in the Displays settings, **Apply**) goes further: it makes dark text a little heavier and switches off the graphics chip's dithering. **Reset** puts them back. Your monitor's own menu may also have a sharpness setting.
+
+**What to expect**
+
+- The menu bar panel moves with the screen when the size changes, and the pointer stays on it.
+- Resolutions without HiDPI, arrangement, rotation and input changes go back by themselves unless you press **Keep**.
+- Quitting Expat undoes dimming, contrast and the dithering switch. The resolution you chose stays, as if set in System Settings.
+
+**Brightness and sound**
+
+Many monitors let Expat change their brightness and speaker volume over the cable. If yours does not answer, Expat darkens the picture instead, and passes the monitor's sound through itself to set its volume (macOS asks for System Audio Recording). **Control the monitor anyway**, in the settings, sends commands to a silent monitor in case it obeys them.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Name | A name of your own, to tell monitors apart |
+| Brightness, Contrast, Sharpness, Speaker volume | What your monitor lets Expat change |
+| Make main, Mirror, Position, Rotation | How your screens are arranged |
+| Color profile, Input | The monitor's colors and which connector it shows |
+| Brightness keys | Change the screen under the pointer, or all screens, in whole, half or quarter steps |
+| Volume keys | Control the monitor when sound goes to it |
+| Extra dimming | The bottom of the slider darkens below the monitor's minimum. Never to black |
+| Text weight | How heavy macOS draws text. Apps pick it up when reopened |
+| Text contrast | Darker or lighter midtones, which changes how heavy text looks |
+| GPU dithering | The graphics chip's flicker that fakes extra shades; off can look steadier |
+
 ## Volume Mixer
 
 **Off until you turn it on. Needs macOS 14.2 or newer.**
@@ -243,9 +285,10 @@ Turns one app down, or up past its usual maximum, without changing the others.
 Switch it on, open the panel and go to the **Mixer** tab. Move an app's slider. The first time, macOS asks you to allow Expat to record system audio: that is how it takes an app's sound and plays it back at your volume. Nothing is recorded or saved.
 
 - The speaker button mutes one app.
+- The waveform button turns on loudness: quiet sound such as soft voices is lifted, loud sound stays as it is.
 - The star makes an app a favorite, listed first. In the settings you can reorder favorites.
 - At 100% an app is left completely alone.
-- Boosting a loud sound far past 100% can distort it.
+- Boost goes to 400%. A limiter keeps loud parts clean, but your speakers have a limit: turn the Mac's own volume up first.
 
 ## Color Picker
 
@@ -271,7 +314,7 @@ Frees space taken by files your Mac can do without.
 | Delete caches and logs for good | Frees space at once, without the Trash |
 | Clean on a schedule | Daily, weekly or monthly, while Expat is running. Caches, logs and developer files only |
 
-Caches of apps that are open and of macOS itself are never touched.
+Anything a running program is using is left alone, as are password managers, downloaded models, virtual machines and shared package stores. Only files older than your setting are cleared, folders stay, and each run is written to `Library/Logs/Expat Cleaner.log`. Items marked **Check first** are never ticked for you; the eye button hides one for good.
 
 ## Network
 
@@ -287,6 +330,8 @@ The **Network** tab of the panel shows what is coming in and going out right now
 | Refresh every | How often the figures change |
 | Record graphs while closed | Keeps the graphs going when the panel is shut |
 | Show in the menu bar | A separate item next to Expat's icon with your traffic |
+| Font, size, weight, italic, text color | The item's lettering |
+| Interface, Smooth the figures | Which connection is measured, and whether numbers are steadied |
 | Shows, Style, Icons, Color, Compact | How that item looks. The preview changes as you choose |
 
 ## System
@@ -300,6 +345,7 @@ The **System** tab shows how busy your Mac is: processor, graphics and memory, t
 | Temperature | Celsius or Fahrenheit |
 | Refresh every | How often the figures change |
 | Show in the menu bar | A separate item next to Expat's icon with the figures you choose |
+| Font, size, weight, italic, text color | The item's lettering |
 | Style, Marks, Color by load, Compact | How that item looks |
 | Figures | What the item shows, and in which order |
 | Cards in the panel | What the System tab shows |
@@ -312,7 +358,7 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 
 1. Open the panel and click **Uninstall an app…**.
 2. Drop an app on the box, or pick one from the list.
-3. Look through the files. Ticked ones carry the app's identifier. Ones that only share its name are not ticked, so check them.
+3. Look through the files. Each says why it was found. Ticked ones are certainly the app's; read the rest before ticking them.
 4. Click **Move to Trash**.
 
 **What to expect**
@@ -320,7 +366,7 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 - Nothing is deleted. You can put it all back from the Trash until you empty it.
 - An open app is quit first.
 - Apple's apps and Expat itself cannot be removed here.
-- Some items need an administrator, or macOS may ask you to allow Expat to change other apps. Those are listed so you can remove them in Finder.
+- Items owned by the system ask for your password before they go to the Trash. macOS may also ask you to allow Expat to change other apps.
 
 ## General settings
 

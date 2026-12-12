@@ -33,6 +33,14 @@ func quitSuite() {
         probe.end()
         return skip("quit on close: the screen is locked, so windows cannot be closed")
     }
+    // An installed Expat from before 0.4.1's last build would quit the probes itself.
+    let installed = UserDefaults(suiteName: "com.hoverfocus.app")
+    let interferes = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.hoverfocus.app").isEmpty
+        && installed?.bool(forKey: "quitOnClose.enabled") == true && installed?.string(forKey: "quitOnClose.mode") == "allExcept"
+        && ProcessInfo.processInfo.environment["EXPAT_OLD_INSTALL"] != "no"
+    func stays(_ condition: @autoclosure () -> Bool, _ what: String) {
+        if interferes { skip("\(what): the installed Expat is set to quit every app") } else { check(condition(), what) }
+    }
     let settings = QuitSettings(defaults: testDefaults)
     settings.config.chosen = ["com.hoverfocus.probe.quita"]
     settings.config.delay = 0.5
@@ -56,11 +64,11 @@ func quitSuite() {
     }
     run("ProbeQuitB") { p in
         p.close("Main")
-        check(p.stays, "an app that is not chosen stays")
+        stays(p.stays, "an app that is not chosen stays")
     }
     run("ProbeQuitA", ["two"]) { p in
         p.close("Second")
-        check(p.stays, "another window keeps the app running")
+        stays(p.stays, "another window keeps the app running")
         p.close("Main")
         check(p.quit, "closing that one too quits it")
     }
@@ -68,11 +76,11 @@ func quitSuite() {
         p.windows.first { $0.title == "Second" }?.setMinimized(true)
         pause(1.5)
         p.close("Main")
-        check(p.stays, "a minimized window keeps the app running")
+        stays(p.stays, "a minimized window keeps the app running")
     }
     run("ProbeQuitA", ["dialog"]) { p in
         p.close("Main")
-        check(p.stays, "an open dialog keeps the app running")
+        stays(p.stays, "an open dialog keeps the app running")
     }
     run("ProbeQuitA", ["keep"]) { p in
         p.close("Main")
@@ -80,7 +88,7 @@ func quitSuite() {
     }
     run("ProbeQuitA") { p in
         kill(p.pid, SIGUSR1)
-        check(p.stays, "hiding an app does not quit it")
+        stays(p.stays, "hiding an app does not quit it")
     }
     run("ProbeQuitA", ["hide-on-close"]) { p in
         p.close("Main")
@@ -96,14 +104,14 @@ func quitSuite() {
     }
     run("ProbeQuitB") { p in
         p.close("Main")
-        check(p.stays, "all but chosen: a listed app stays")
+        stays(p.stays, "all but chosen: a listed app stays")
     }
 
     watcher.stop()
     settings.config.mode = .chosen
     run("ProbeQuitA") { p in
         p.close("Main")
-        check(p.stays, "switched off, nothing quits")
+        stays(p.stays, "switched off, nothing quits")
     }
     check(!tookFocus && (front == nil || NSWorkspace.shared.frontmostApplication?.processIdentifier == front
                          || NSWorkspace.shared.frontmostApplication?.bundleIdentifier?.hasPrefix("com.hoverfocus.probe.") == false),

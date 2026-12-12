@@ -2,13 +2,28 @@ import Foundation
 
 func networkSuite() {
     print("-- Network")
-    let fast = NetworkReader.counters(), full = NetworkReader.fullCounters()
-    check(!fast.isEmpty && !full.isEmpty, "interface counters are readable (\(full.keys.sorted().joined(separator: ", ")))")
-    check(full.allSatisfy { name, total in
-        guard let cut = fast[name] else { return true }
-        // The fast reading is the full one cut to 32 bits, give or take rounding and what passed between.
-        return NetworkRules.passed(from: cut.down, to: total.down % (1 << 32)) < 50_000_000
-    }, "both readings agree")
+    let counters = NetworkReader.counters()
+    check(!counters.isEmpty, "interface counters are readable (\(NetworkReader.interfaces().joined(separator: ", ")))")
+    // Against netstat, the system's own tool.
+    let netstat = Process()
+    let pipe = Pipe()
+    netstat.executableURL = URL(fileURLWithPath: "/usr/sbin/netstat")
+    netstat.arguments = ["-ib"]
+    netstat.standardOutput = pipe
+    try! netstat.run()
+    let text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    netstat.waitUntilExit()
+    let after = NetworkReader.counters()
+    var exact = true, compared = 0
+    for line in text.split(separator: "\n") where line.contains("<Link#") {
+        let fields = line.split(separator: " ")
+        guard fields.count >= 10, let before = counters[String(fields[0])], let later = after[String(fields[0])],
+              let down = UInt64(fields[fields.count - 5]), let up = UInt64(fields[fields.count - 2]) else { continue }
+        compared += 1
+        // netstat ran between the two readings, so its figures lie between them.
+        if !(before.down...later.down).contains(down) || !(before.up...later.up).contains(up) { exact = false }
+    }
+    check(compared > 0 && exact, "the counters agree with netstat to the byte (\(compared) interfaces)")
     guard let address = NetworkReader.address() else { return skip("network: this Mac is not connected") }
     check(address.ip.split(separator: ".").count == 4, "local IP address found on \(address.interface)")
 

@@ -26,6 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let i = CommandLine.arguments.firstIndex(of: "--render"), i + 1 < CommandLine.arguments.count {
             RenderMode.run(into: CommandLine.arguments[i + 1])
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--shots"), i + 1 < CommandLine.arguments.count {
+            RenderMode.shots(into: CommandLine.arguments[i + 1])
+        }
         #else
         if MoveToApplications.offerIfNeeded() { return }
         #endif
@@ -90,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.showSettings()
         }
         SettingsRouter.shared.closePanel = { [weak self] in self?.panel.close() }
+        SettingsRouter.shared.holdPointer = { [weak self] in self?.panel.holdPointer() }
         SettingsRouter.shared.showPanel = { [weak self] tab, anchor in self?.panel.toggle(tab: tab, under: anchor) }
         settingsChanged()
     }

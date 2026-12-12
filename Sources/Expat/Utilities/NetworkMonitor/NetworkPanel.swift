@@ -47,6 +47,11 @@ struct NetworkPanel: View {
             Label(title, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(Color(nsColor: tint.color))
             Text(NetworkRules.rate(value, bits: settings.config.bits)).font(.title3.weight(.semibold)).monospacedDigit()
             // A floor, so that a few kilobytes do not look like a flood.
+            if let peak = history.max(), !history.isEmpty {
+                Text("Peak \(NetworkRules.rate(peak, bits: settings.config.bits)) · Average "
+                     + NetworkRules.rate(history.reduce(0, +) / Double(history.count), bits: settings.config.bits))
+                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
             Sparkline(values: history, capacity: NetworkModel.capacity, ceiling: max(history.max() ?? 0, 100_000),
                       color: Color(nsColor: tint.color)).frame(height: 34)
         }

@@ -5,6 +5,8 @@ struct CleanerConfig: Equatable {
     var days = 7
     var permanently = false
     var schedule = CleanerRules.Schedule.off
+    /// Names never to be offered.
+    var excluded: [String] = []
 }
 
 final class CleanerSettings: ObservableObject {
@@ -20,7 +22,7 @@ final class CleanerSettings: ObservableObject {
             guard config != oldValue else { return }
             let values: [String: Any] = [
                 "categories": config.categories.map(\.rawValue).sorted(), "days": config.days,
-                "permanently": config.permanently, "schedule": config.schedule.rawValue,
+                "permanently": config.permanently, "schedule": config.schedule.rawValue, "excluded": config.excluded,
             ]
             values.forEach { defaults.set($0.value, forKey: "cleaner.\($0.key)") }
             onChange?()
@@ -49,6 +51,7 @@ final class CleanerSettings: ObservableObject {
             config.days = defaults.integer(forKey: "cleaner.days")
         }
         config.permanently = defaults.bool(forKey: "cleaner.permanently")
+        config.excluded = defaults.stringArray(forKey: "cleaner.excluded") ?? []
         if let schedule = defaults.string(forKey: "cleaner.schedule").flatMap(CleanerRules.Schedule.init) { config.schedule = schedule }
         self.config = config
     }

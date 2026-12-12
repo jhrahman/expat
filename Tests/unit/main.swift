@@ -268,6 +268,7 @@ check(TaskbarRules.movedUp(under.offsetBy(dx: -2000, dy: 0), bar: strip) == nil,
 
 newerRules()
 toolRules()
+displayRules()
 
 defaults.removePersistentDomain(forName: domain)
 exit(failures == 0 ? 0 : 1)

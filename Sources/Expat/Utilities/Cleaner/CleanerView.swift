@@ -41,8 +41,8 @@ struct CleanerView: View {
                 }
             case .done(let outcome):
                 SettingRow("Cleared \(size(outcome.freed))",
-                           outcome.failed > 0 ? "\(outcome.failed) items are in use or protected, and were left"
-                                              : "\(outcome.count) items") {
+                           outcome.busy > 0 ? "\(outcome.count) items. \(outcome.busy) came into use and were left."
+                           : outcome.failed > 0 ? "\(outcome.failed) items are protected, and were left" : "\(outcome.count) items") {
                     Button("Done") { model.reset() }
                 }
             }
@@ -55,6 +55,14 @@ struct CleanerView: View {
     }
 
     private var results: some View {
+        VStack(spacing: 12) {
+            Text("Ticked items are rebuilt by their apps. The rest are worth a look first. Anything a running program is using is not listed: quit an app to clear its cache.")
+                .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            categories
+        }
+    }
+
+    private var categories: some View {
         ForEach(CleanerRules.Category.allCases) { category in
             let items = model.found.filter { $0.category == category }
             if !items.isEmpty { card(category, items) }
@@ -104,11 +112,16 @@ struct CleanerView: View {
                 .labelsHidden()
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.url.lastPathComponent).font(.callout).lineLimit(1).truncationMode(.middle)
-                Text((item.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text((item.safety == .review ? "Check first · " : "")
+                     + (item.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
+                    .font(.caption2).foregroundStyle(item.safety == .review ? .orange : .secondary).lineLimit(1)
             }
             Spacer()
             Text(size(item.size)).font(.caption).monospacedDigit()
+            Button { model.exclude(item) } label: { Image(systemName: "eye.slash") }
+                .buttonStyle(.borderless)
+                .help("Never offer this")
+                .accessibilityLabel("Never offer \(item.url.lastPathComponent)")
             Button { NSWorkspace.shared.activateFileViewerSelecting([item.url]) } label: { Image(systemName: "magnifyingglass") }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Show \(item.url.lastPathComponent) in Finder")
@@ -148,6 +161,18 @@ struct CleanerView: View {
                     ForEach(CleanerRules.Schedule.allCases) { Text($0.label).tag($0) }
                 }
                 .labelsHidden().controlSize(.small).fixedSize()
+            }
+            kept
+        }
+    }
+
+    private var kept: some View {
+        Group {
+            if !settings.config.excluded.isEmpty {
+                Divider()
+                SettingRow("Never offered", "\(settings.config.excluded.count) items you hid") {
+                    Button("Offer them again") { settings.config.excluded = [] }
+                }
             }
         }
     }

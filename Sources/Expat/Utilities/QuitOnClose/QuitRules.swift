@@ -16,8 +16,10 @@ enum QuitRules {
 
     static func isTarget(_ bundleID: String?, mode: Mode, apps: [String], probesOnly: Bool) -> Bool {
         guard let bundleID, !protected.contains(bundleID) else { return false }
-        // Test builds act on their own probe apps only, so a test run never quits one of the user's.
-        if probesOnly && !bundleID.hasPrefix("com.hoverfocus.probe.") { return false }
+        // Test builds act on their own probe apps only, so a test run never quits one of the user's. And an
+        // installed Expat leaves them to the test.
+        let probe = bundleID.hasPrefix("com.hoverfocus.probe.")
+        if probesOnly != probe { return false }
         return mode == .chosen ? apps.contains(bundleID) : !apps.contains(bundleID)
     }
 

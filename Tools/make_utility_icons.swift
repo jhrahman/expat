@@ -135,3 +135,15 @@ icon("\(root)/Cleaner/utility-cleaner.png") {
     grey.setFill()
     star(45, 16, 8).fill()
 }
+// A monitor with a sun.
+icon("\(root)/Displays/utility-display.png") {
+    grey.setFill()
+    box(10, 19, 44, 32, 6).fill()
+    box(26, 11, 12, 9, 2).fill()
+    box(20, 9, 24, 4, 2).fill()
+    glow(NSBezierPath(ovalIn: NSRect(x: 26, y: 29, width: 12, height: 12)))
+    for k in 0..<8 {
+        let a = CGFloat(k) * .pi / 4
+        glow(line([(32 + cos(a) * 9, 35 + sin(a) * 9), (32 + cos(a) * 12, 35 + sin(a) * 12)]), stroke: 2)
+    }
+}

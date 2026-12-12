@@ -47,7 +47,26 @@ struct SwitchControl: View {
         _isOn = isOn
     }
 
+    #if DEV
+    /// Screenshots are taken offscreen, where macOS draws every switch grey, so on and off look alike.
+    static var drawnForShots = false
+    #endif
+
     var body: some View {
+        #if DEV
+        if Self.drawnForShots {
+            Capsule().fill(isOn ? Theme.accent : Color.secondary.opacity(0.3))
+                .frame(width: 38, height: 22)
+                .overlay(Circle().fill(.white).padding(2).shadow(radius: 1), alignment: isOn ? .trailing : .leading)
+        } else {
+            toggle
+        }
+        #else
+        toggle
+        #endif
+    }
+
+    private var toggle: some View {
         Toggle(title, isOn: $isOn).toggleStyle(.switch).labelsHidden().tint(Theme.accent)
     }
 }

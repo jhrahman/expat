@@ -100,3 +100,47 @@ func systemReadoutChecks() {
         sheet(samples, dark: dark, to: out.appendingPathComponent("readout-system-\(dark ? "dark" : "light").png"))
     }
 }
+
+func fontChecks() {
+    var steady = true, fits = true, round = true
+    var samples: [NSImage] = []
+    let families = ReadoutFont.designs + ["Helvetica Neue", "Menlo"]
+    for family in families {
+        for weight in ReadoutFont.Weight.allCases {
+            for italic in [false, true] {
+                for size in [8.0, 12, 16] {
+                    var font = ReadoutFont()
+                    (font.family, font.weight, font.italic, font.size) = (family, weight, italic, size)
+                    if ReadoutFont(stored: font.stored) != font { round = false }
+                    // Figures of one width, so the item never jitters.
+                    let f = font.font(12)
+                    if abs(ReadoutDrawing.width("111.1", f) - ReadoutDrawing.width("888.8", f)) > 1.5 { steady = false }
+                    for style in [NetworkBarStyle(font: font), NetworkBarStyle(layout: .side, font: font)] {
+                        let a = NetworkBarImage.make(style, down: "1.1 MB/s", up: "1 KB/s", downHistory: [], upHistory: [])
+                        let b = NetworkBarImage.make(style, down: "99.9 MB/s", up: "888 KB/s", downHistory: [], upHistory: [])
+                        if a.size != b.size || a.size.height > 22 { steady = false }
+                    }
+                    // The tallest glyphs stay within the bar.
+                    let line = font.font(CGFloat(size))
+                    if line.capHeight + abs(line.descender) > 20 { fits = false; print("tall", family, weight, italic, size, line.fontName, line.pointSize, line.capHeight, line.descender) }
+                    if size == 12 && weight == .medium {
+                        var system = SystemBarStyle(font: font)
+                        system.metrics = [.cpu, .memory]
+                        samples.append(NetworkBarImage.make(NetworkBarStyle(font: font), down: "12.4 MB/s", up: "830 KB/s",
+                                                            downHistory: [], upHistory: []))
+                        samples.append(SystemBarImage.make(system, readings: [.init(metric: .cpu, text: "27%", fraction: 0.27, history: []),
+                                                                             .init(metric: .memory, text: "64%", fraction: 0.64, history: [])]))
+                    }
+                }
+            }
+        }
+    }
+    check(round, "every font choice is kept")
+    check(steady, "items keep their width in every font, weight, slant and size")
+    check(fits, "every size fits the menu bar")
+    var red = ReadoutFont()
+    red.color = "#FF0000"
+    check(red.textColor != nil && !NetworkBarImage.make(NetworkBarStyle(colored: false, font: red), down: "1 KB/s", up: "1 KB/s",
+                                                        downHistory: [], upHistory: []).isTemplate, "a chosen text color is used")
+    sheet(samples, dark: true, to: out.appendingPathComponent("readout-fonts.png"))
+}

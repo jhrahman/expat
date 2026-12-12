@@ -3,49 +3,39 @@ import SystemConfiguration
 
 /// Reads the network counters and addresses. Nothing here sends anything.
 enum NetworkReader {
-    /// Fast, but 32 bits only: for live rates.
-    static func counters() -> [String: NetworkRules.Bytes] {
-        var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
-        var length = 0
-        guard sysctl(&mib, 6, nil, &length, nil, 0) == 0 else { return [:] }
-        var buffer = [UInt8](repeating: 0, count: length)
-        guard sysctl(&mib, 6, &buffer, &length, nil, 0) == 0 else { return [:] }
+    /// The interfaces worth listing: physical ones and VPN tunnels that are up.
+    static func interfaces() -> [String] {
+        var list: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0 else { return [] }
+        defer { freeifaddrs(list) }
+        var found: Set<String> = []
+        var next = list
+        while let entry = next?.pointee {
+            next = entry.ifa_next
+            let name = String(cString: entry.ifa_name)
+            let flags = Int32(entry.ifa_flags)
+            guard flags & IFF_UP != 0, flags & IFF_RUNNING != 0, name.hasPrefix("en") || name.hasPrefix("utun") else { continue }
+            found.insert(name)
+        }
+        return found.sorted()
+    }
+
+    /// Full 64-bit byte counters, straight from the kernel's interface table. With no names given, every
+    /// physical interface, so traffic through a VPN is not counted twice.
+    static func counters(_ only: String = "") -> [String: NetworkRules.Bytes] {
         var found: [String: NetworkRules.Bytes] = [:]
-        buffer.withUnsafeBytes { raw in
-            var offset = 0
-            // Every message starts with its length, a version and a type; only interface ones are this long.
-            while offset + 4 <= length {
-                let size = Int(raw.loadUnaligned(fromByteOffset: offset, as: UInt16.self))
-                guard size > 0 else { break }
-                if raw[offset + 3] == UInt8(RTM_IFINFO2), offset + MemoryLayout<if_msghdr2>.size <= length {
-                    let message = raw.loadUnaligned(fromByteOffset: offset, as: if_msghdr2.self)
-                    var name = [CChar](repeating: 0, count: Int(IF_NAMESIZE))
-                    if if_indextoname(UInt32(message.ifm_index), &name) != nil {
-                        let interface = String(cString: name)
-                        // Physical interfaces only, so VPN traffic is not counted twice.
-                        if interface.hasPrefix("en") {
-                            found[interface] = .init(down: message.ifm_data.ifi_ibytes, up: message.ifm_data.ifi_obytes)
-                        }
-                    }
-                }
-                offset += size
+        for name in interfaces() where only.isEmpty ? name.hasPrefix("en") : name == only {
+            let index = if_nametoindex(name)
+            guard index != 0 else { continue }
+            // CTL_NET, PF_LINK, generic link data, one interface, its general statistics.
+            var mib: [Int32] = [CTL_NET, PF_LINK, 0, 2, Int32(index), 1]
+            var data = ifmibdata()
+            var length = MemoryLayout<ifmibdata>.size
+            if sysctl(&mib, 6, &data, &length, nil, 0) == 0 {
+                found[name] = .init(down: data.ifmd_data.ifi_ibytes, up: data.ifmd_data.ifi_obytes)
             }
         }
         return found
-    }
-
-    /// Complete counters, from netstat: for totals. Blocks briefly, so keep it off the main thread.
-    static func fullCounters() -> [String: NetworkRules.Bytes] {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: "/usr/sbin/netstat")
-        process.arguments = ["-ib"]
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else { return [:] }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        return NetworkRules.counters(netstat: String(decoding: data, as: UTF8.self))
     }
 
     /// The interface the Mac reaches the internet through, and its IPv4 address.

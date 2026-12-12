@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) Taskbar (a window bar on each screen without the Dock), Quit on Close and Keep Awake, plus six tools: Network, System, Volume Mixer, Color Picker, Cleaner and Uninstaller, and in-app updates. Swift, SwiftUI for the settings window and menu bar panel, AppKit and the Accessibility API for window control. No third-party dependencies. Network access only for the update check (GitHub) and speed tests the user starts.
+Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) Taskbar (a window bar on each screen without the Dock), Quit on Close and Keep Awake, plus seven tools: Network, System, Volume Mixer, Displays, Color Picker, Cleaner and Uninstaller, and in-app updates. Swift, SwiftUI for the settings window and menu bar panel, AppKit and the Accessibility API for window control. No third-party dependencies. Network access only for the update check (GitHub) and speed tests the user starts.
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
@@ -20,6 +20,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ./build.sh dev             # only build/dev/Expat Dev.app (com.hoverfocus.app.dev), for testing
 ./test.sh                  # unit tests and offscreen drawing of the Taskbar and menu bar items; no permissions or mouse needed
 ./headless.sh              # services against fixtures and probes, UI rendered offscreen, smoke test; run after every change
+./displays-live.sh         # live checks on the external monitor; records and restores the screens
 ./Tools/make_signing_cert.sh  # once, run by the owner: the certificate releases are signed with
 ./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
 # Icon masters are in Expat-icons/ (local, ignored). The app carries 64 px copies of the tab icons.
@@ -46,7 +47,7 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 | --- | --- |
 | `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `MenuPanel` and `PanelView`, `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications`, `RenderMode` (dev only) |
 | `App/Updates/` | `UpdateRules` (pure), `UpdateInstaller` (verify and swap), `Updater` (daily check), `UpdatesView` |
-| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `SettingsRouter` (open a settings tab or the panel), `Log` (opt-in) |
+| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `SettingsRouter` (open a settings tab or the panel), `AudioTap`, `AudioDSP` (look-ahead limiter), `AudioSystem`, `AudioPermission`, `AudioOutput`, `OutputGain`, `Log` (opt-in) |
 | `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), `Panel`, `Graphs`, `MenuBarReadout` (a utility's own menu bar item), `OnScreen` (run only while visible), brand icons |
 | `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
 | `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
@@ -55,6 +56,7 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 | `Utilities/QuitOnClose/` | `QuitRules` (pure), `QuitWatcher` (on the `expat.quit` queue), settings and view |
 | `Utilities/NetworkMonitor/` | `NetworkRules` (pure), `NetworkReader`, `NetworkModel`, `NetworkBarImage`, panel, settings and view |
 | `Utilities/SystemMonitor/` | `SystemRules` (pure), `SMC`, `SystemReader`, `SystemModel`, `SystemBarImage`, panel, settings and view |
+| `Utilities/Displays/` | `DisplayRules` (pure: DDC, keys, dimming, modes), `DisplayHardware` (protocol; tests fake it), `SystemDisplays`, `DisplayModel` (HiDPI, confirm or revert), keys, overlays, `MonitorSound`, `TextWeight`, views |
 | `Utilities/KeepAwake/` | `KeepAwakeRules` (pure), `KeepAwake` (power assertions), `LidGuard` (`pmset` as administrator with a watcher that restores it), settings and views |
 | `Utilities/VolumeMixer/` | `MixerRules` (pure), `AudioSystem`, `AudioPermission`, `AudioTap` (process tap plus private aggregate device), `MixerModel`, views. Needs macOS 14.2 |
 | `Utilities/ColorPicker/` | `ColorRules` (pure), `ColorPickerModel` (`NSColorSampler`), settings and views |
@@ -115,6 +117,8 @@ The private calls are looked up at runtime. If a symbol is missing, `SkyLight.is
 
 ## Testing
 
+Display changes: the MacBook's own screen is only ever read. Live changes go to the external monitor through `./displays-live.sh`, only while the Mac is idle. Never send input switching, power or reset commands to it.
+
 After every change run `./test.sh` and `./headless.sh`, and look at the renders in `build/headless/render` and `build/render`. Do not move the pointer, type or take focus while the owner is using the Mac. Run `./e2e.sh` only when the owner says they are away. Report what the headless tests cannot cover (real clicks and the pointer behaviours) as untested.
 
 Test on the real machine, which has an external 1920x1080 main display and a MacBook display to its left.
@@ -141,12 +145,22 @@ Do not click inside the user's real apps. The only exception is a click the user
 
 ## Behaviours verified for 0.4.1
 
+- A DDC read (`IOAVServiceReadI2C`) can block for ever. Every call runs through `DisplayRules.within`.
+- The owner's monitor (about 22 inch, 1920x1080) answers no DDC reads, with or without BetterDisplay, and reports the wrong physical size (60 x 34 cm). Displays code must work for any monitor and never rely on the reported size.
+- The public calls cannot select a hidden sharp mode again (error 1000); the window server's call can. Provisional changes are `.forAppOnly` and undone with `CGRestorePermanentDisplayConfiguration`. Never use `.forSession` in tests or diagnostics.
+- HiDPI uses the window server's own mode list (`CGSGetNumberOfDisplayModes`, `CGSGetDisplayModeDescriptionOfLength`, `CGSConfigureDisplayMode`), which holds sharp modes the public list hides. Switching keeps the monitor's signal (`DPTimingModeId`) unchanged.
+- Do not use a virtual display mirrored by the monitor for HiDPI: it was tried, and the owner could not use the mouse normally with it.
+- After a resolution change the menu bar and anything hung from it move; `MenuPanel.follow` puts the panel back and keeps the pointer on it.
+- `BetterDisplay set -displayID=N -hiDPI=on|off` and `-resolution=WxH` work from the command line, and are the guard's last resort.
+- `IFMIB_IFDATA` gives full 64-bit interface counters to an ordinary process.
+- IOReport "Energy Model" and performance states read without root; cores are listed efficiency first.
+
 - Interface byte counters read by an ordinary process (`NET_RT_IFLIST2`) are cut to 32 bits and rounded; `netstat -ib` has the full ones.
 - `networkQuality -c` can report `error_code` -1200 next to good figures.
 - SMC temperatures (`Tp`/`Te`, `Tg`, `TB`) and power (`PSTR`) read without root on an M5.
 - `AppleSmartBattery` `Temperature` is in tenths of a kelvin.
 - Mouse movement goes to the active app only, so a global monitor hears nothing while Expat is active. The menu bar panel is a non-activating `NSPanel` for that reason; never call `NSApp.activate` for it.
-- Memory (dev build): about 12 MB idle, 15 MB with both menu bar items, about 30 to 36 MB after the panel or settings window has been used (0.4.0: 11 MB idle, 28 MB after its settings window). Both monitor items together cost 1 to 2% of one core. Views load other apps' icons through `AppIconImage`.
+- Memory (dev build): about 14 MB idle, 16 MB with both menu bar items, about 30 to 36 MB after the panel or settings window has been used (0.4.0: 11 MB idle, 28 MB after its settings window). Both monitor items together cost 1 to 2% of one core. Views load other apps' icons through `AppIconImage`.
 - While the screen is locked, `AXWindows` returns the application element instead of windows. `AXWindow.listed` reports that as not answering.
 - `kAudioProcessPropertyIsRunningOutput` sends no change notifications; `IsRunning` does.
 - Process taps need "System Audio Recording". `AudioDeviceStart` on a tapped device blocks until macOS's prompt is answered, so build taps off the main thread. A tool run from the terminal is attributed to VS Code and raises that prompt for it: do not create taps in tests unless the permission is already granted.
@@ -173,6 +187,8 @@ Do not click inside the user's real apps. The only exception is a click the user
 `docs/index.html` is the product page, served by GitHub Pages from `main` at https://jhrahman.github.io/expat/. One static file with inline CSS, SVG and script, no build step, no third-party requests (fonts and images are in `docs/assets/`). Colors follow the app icon: neutral and graphite grounds with the icon's blue as the accent, in a light and a dark theme. The owner rejected both a blue-filled page and a warm red and brown one.
 
 The top of the page is a practice desk the visitor can use. The tool section builds its grouped list from the `<article class="tool">` blocks, so a new utility is one block (`data-group`, `data-name`, `data-icon`) plus light and dark screenshots of its tab in `docs/assets/shots/`. Update the page when a utility is added, and publish a release the page can honestly describe. Same writing rules as the other docs.
+
+Retake the screenshots with `./build.sh dev`, then `"build/dev/Expat Dev.app/Contents/MacOS/ExpatDev" --shots <folder>` with `-<switch key> YES` for every utility, and scale them to 1000x901. They are drawn offscreen with demo data; a page that lists what is installed needs a `fill()` like the Uninstaller's, so no real apps are published.
 
 The `impeccable` design skill is installed in `.claude/skills/` (ignored by git). Run its engine with `IMPECCABLE_HOME="$PWD/.claude/impeccable-home"`; its telemetry is off. `PRODUCT.md` and `DESIGN.md` are local notes for it.
 

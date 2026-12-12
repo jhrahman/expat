@@ -30,6 +30,15 @@ enum AudioSystem {
         return list
     }
 
+    /// Core Audio's object for a process.
+    static func process(of pid: pid_t) -> AudioObjectID? {
+        var address = address(0x6964_3270) // 'id2p', translate a process ID
+        var pid = pid, object = AudioObjectID(0), size = UInt32(MemoryLayout<AudioObjectID>.size)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, UInt32(MemoryLayout<pid_t>.size), &pid, &size, &object) == noErr,
+              object != 0 else { return nil }
+        return object
+    }
+
     /// Where sound goes now.
     static var outputDevice: (uid: String, name: String)? {
         guard let device = number(object, kAudioHardwarePropertyDefaultOutputDevice),

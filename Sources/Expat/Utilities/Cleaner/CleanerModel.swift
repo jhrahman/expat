@@ -38,7 +38,23 @@ final class CleanerModel: ObservableObject {
             }
         }
         cleaner.installed = ids
-        cleaner.running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        // Every process counts, not only those with a Dock icon: helpers and background tools keep caches too.
+        var running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        var bundles: [String: String?] = [:]
+        for program in OpenFiles.current().programs {
+            guard let range = program.range(of: ".app/") else { continue }
+            let path = String(program[..<range.lowerBound]) + ".app"
+            if bundles[path] == nil { bundles[path] = .some(Bundle(path: path)?.bundleIdentifier) }
+            if let id = bundles[path] ?? nil { running.insert(id) }
+        }
+        // Background jobs that are set up to start: their files are theirs even while they are not running.
+        for folder in [cleaner.home.appendingPathComponent("Library/LaunchAgents").path, "/Library/LaunchAgents", "/Library/LaunchDaemons"] {
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? [] where name.hasSuffix(".plist") {
+                if let label = NSDictionary(contentsOfFile: "\(folder)/\(name)")?["Label"] as? String { running.insert(label) }
+            }
+        }
+        cleaner.running = running
+        cleaner.openPaths = { OpenFiles.current().paths }
         cleaner.isKnown = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }
         return cleaner
     }
@@ -47,12 +63,13 @@ final class CleanerModel: ObservableObject {
         guard step != .scanning, step != .cleaning else { return }
         step = .scanning
         let config = settings.config
-        let cleaner = make()
+        var cleaner = make()
+        cleaner.excluded = Set(config.excluded)
         queue.async {
             let found = cleaner.scan(config.categories, olderThan: config.days)
             DispatchQueue.main.async {
                 self.found = found
-                self.chosen = Set(found.filter(\.category.isRoutine).map(\.id))
+                self.chosen = Set(found.filter { $0.safety == .safe }.map(\.id))
                 self.step = .review
             }
         }
@@ -73,6 +90,13 @@ final class CleanerModel: ObservableObject {
                 self.step = .done(outcome)
             }
         }
+    }
+
+    /// Takes an item off the list for good.
+    func exclude(_ item: Junk) {
+        settings.config.excluded.append(item.url.lastPathComponent)
+        found.removeAll { $0.url.lastPathComponent == item.url.lastPathComponent }
+        chosen = chosen.filter { id in found.contains { $0.id == id } }
     }
 
     func reset() {
@@ -119,9 +143,11 @@ final class CleanerModel: ObservableObject {
         guard CleanerRules.isDue(last: settings.lastRun, schedule: config.schedule, now: now),
               step != .scanning, step != .cleaning else { return }
         settings.lastRun = now
-        let cleaner = make()
+        var cleaner = make()
+        cleaner.excluded = Set(config.excluded)
         queue.async {
-            let found = cleaner.scan(config.categories.filter(\.isRoutine), olderThan: config.days)
+            // Unattended, only what needs no judgement.
+            let found = cleaner.scan(config.categories.filter(\.isRoutine), olderThan: config.days).filter { $0.safety == .safe }
             let outcome = cleaner.clean(found, permanently: config.permanently)
             DispatchQueue.main.async { self.note(outcome, permanently: config.permanently) }
         }

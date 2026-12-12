@@ -12,18 +12,54 @@ struct SystemPanel: View {
     var body: some View {
         VStack(spacing: 8) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                if cards.contains(.cpu) { gauge("Processor", .cpu) { cores } }
+                if cards.contains(.cpu) {
+                    gauge("Processor", .cpu) {
+                        cores
+                        Text("User \(SystemRules.percent(now.user)) · System \(SystemRules.percent(now.system))")
+                            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        ForEach(now.chip?.clusters ?? [], id: \.name) { cluster in
+                            Text("\(cluster.name) \(SystemRules.percent(cluster.active))"
+                                 + (cluster.ghz.map { String(format: " · %.1f GHz", $0) } ?? ""))
+                                .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        if let load = now.load.first {
+                            Text(String(format: "Load %.2f", load)).font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 if cards.contains(.gpu) { gauge("Graphics", .gpu) { EmptyView() } }
                 if cards.contains(.memory) {
                     gauge("Memory", .memory) {
                         Text("\(size(now.memoryUsed)) of \(size(now.memoryTotal)) · \(pressure)")
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        ForEach([("App", now.uses.app), ("Wired", now.uses.wired), ("Compressed", now.uses.compressed),
+                                 ("Cached", now.uses.cached), ("Swap", now.uses.swap)], id: \.0) { name, bytes in
+                            HStack {
+                                Text(name)
+                                Spacer()
+                                Text(size(bytes)).monospacedDigit()
+                            }
+                            .font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 if cards.contains(.power) {
                     gauge("Power", .power) {
                         Text(now.battery.map { $0.charging ? "Charging" : $0.plugged ? "Plugged in" : "On battery" } ?? "Plugged in")
                             .font(.caption).foregroundStyle(.secondary)
+                        if let chip = now.chip {
+                            ForEach([("Processor", chip.cpuWatts), ("Graphics", chip.gpuWatts), ("Neural engine", chip.neuralWatts),
+                                     ("Memory", chip.memoryWatts)], id: \.0) { name, watts in
+                                if let watts {
+                                    HStack {
+                                        Text(name)
+                                        Spacer()
+                                        Text(String(format: "%.2f W", watts)).monospacedDigit()
+                                    }
+                                    .font(.caption2).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -54,11 +90,12 @@ struct SystemPanel: View {
     /// One small bar for each core.
     private var cores: some View {
         HStack(spacing: 2) {
-            ForEach(Array(now.cores.enumerated()), id: \.offset) { _, load in
+            ForEach(Array(now.cores.enumerated()), id: \.offset) { offset, load in
                 GeometryReader { space in
                     ZStack(alignment: .bottom) {
                         RoundedRectangle(cornerRadius: 1.5).fill(Color.primary.opacity(0.1))
-                        RoundedRectangle(cornerRadius: 1.5).fill(Theme.accent)
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(now.clusterOfCore.indices.contains(offset) && now.clusterOfCore[offset] == "E" ? Color.teal : Theme.accent)
                             .frame(height: max(1, space.size.height * load))
                     }
                 }
@@ -79,6 +116,7 @@ struct SystemPanel: View {
     private var temperatures: some View {
         HStack {
             figure("Processor", now.temperatures.cpu)
+            figure("Hottest", now.temperatures.hottest)
             figure("Graphics", now.temperatures.gpu)
             figure("Battery", now.temperatures.battery)
             VStack(spacing: 1) {

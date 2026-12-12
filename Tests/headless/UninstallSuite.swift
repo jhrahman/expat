@@ -29,6 +29,8 @@ private struct Fake {
         u.userLibrary = library
         u.systemLibrary = system
         u.appFolders = [apps]
+        u.userTrash = bin
+        u.receipts = { _ in [] }
         u.trash = { url in
             try files.createDirectory(at: bin, withIntermediateDirectories: true)
             try files.moveItem(at: url, to: bin.appendingPathComponent(UUID().uuidString + "-" + url.lastPathComponent))
@@ -68,21 +70,47 @@ func uninstallSuite() {
         <array><string>\(program)</string></array></dict></plist>
         """)
 
+    // A helper packed inside, and a container the app's signature would name.
+    let helper = fake.apps.appendingPathComponent("Widget.app/Contents/Library/LoginItems/Agent.app/Contents")
+    try! files.createDirectory(at: helper, withIntermediateDirectories: true)
+    (["CFBundleIdentifier": "io.widgetco.agent"] as NSDictionary).write(to: helper.appendingPathComponent("Info.plist"), atomically: true)
+    fake.add("home/Library/Preferences/io.widgetco.agent.plist")
+    fake.add("home/Library/Group Containers/ABCDE.shared/file")
+    fake.add("home/Library/Group Containers/ABCDE.suite/file")
+    fake.app("Gadget", "com.other.gadget")
+    fake.add("home/Library/Application Support/Recorded Thing/file")
+
     var uninstaller = fake.uninstaller
+    uninstaller.facts = { app in
+        var found = AppFacts.read(app)
+        if app.name == "Widget" { found.groups = ["ABCDE.shared", "ABCDE.suite"] }
+        if app.name == "Gadget" { found.groups = ["ABCDE.suite"] }
+        return found
+    }
+    let recorded = fake.library.appendingPathComponent("Application Support/Recorded Thing").path
+    uninstaller.receipts = { $0.name == "Widget" ? [recorded] : [] }
     var unloaded: [URL] = []
     uninstaller.unload = { unloaded.append($0) }
 
     let apps = uninstaller.apps()
-    check(apps.map(\.name).sorted() == ["Widget", "Widget Beta"], "apps are listed, Apple's left out")
+    check(apps.map(\.name).sorted() == ["Gadget", "Widget", "Widget Beta"], "apps are listed, Apple's left out")
     let widget = apps.first { $0.name == "Widget" }!
     let found = uninstaller.leftovers(of: widget)
     let paths = Set(found.map { $0.url.standardizedFileURL.path.replacingOccurrences(of: fake.root.standardizedFileURL.path + "/", with: "") })
-    let expected = Set(theirs.map { $0.hasSuffix("/file") ? String($0.dropLast(5)) : $0 } + ["home/Library/LaunchAgents/io.widgetco.helper.plist"])
+    // The bare name is not offered while a sister app of the same maker is installed.
+    let named = "home/Library/Application Support/Widget/file"
+    let expected = Set(theirs.filter { $0 != named }.map { $0.hasSuffix("/file") ? String($0.dropLast(5)) : $0 }
+        + ["home/Library/LaunchAgents/io.widgetco.helper.plist", "home/Library/Preferences/io.widgetco.agent.plist",
+           "home/Library/Group Containers/ABCDE.shared", "home/Library/Application Support/Recorded Thing"])
     check(paths == expected, "finds the app's files and its helper, and nothing else (\(paths.count) of \(expected.count))")
     if paths != expected {
         print("      missing: \(expected.subtracting(paths))\n      extra: \(paths.subtracting(expected))")
     }
-    check(found.filter { $0.match == .name }.map(\.url.lastPathComponent) == ["Widget"], "a folder with only the name is marked, so it is not ticked")
+    func confidence(_ name: String) -> UninstallRules.Confidence? { found.first { $0.url.lastPathComponent == name }?.confidence }
+    check(confidence("com.example.widget.plist") == .certain && confidence("io.widgetco.agent.plist") == .certain
+          && confidence("ABCDE.shared") == .certain, "its identifier, its helpers and its own shared container are certain")
+    check(confidence("Recorded Thing") == .likely, "what only its installer mentions is likely, not ticked")
+    check(!found.contains { $0.url.lastPathComponent == "ABCDE.suite" }, "a container another app also uses stays")
     check(found.allSatisfy { $0.size > 0 }, "with their sizes")
 
     let apple = Uninstaller.app(at: fake.apps.appendingPathComponent("Notes.app"))!
@@ -92,8 +120,8 @@ func uninstallSuite() {
                                               bundleID: "com.hoverfocus.app")), "and so is Expat itself")
 
     let outside = Leftover(url: fake.root.appendingPathComponent("home/Library"), kind: "Caches", size: 0,
-                           match: .identifier, needsAdmin: false)
-    let chosen = found.filter { $0.match == .identifier }
+                           confidence: .certain, reason: "", needsAdmin: false)
+    let chosen = found.filter { $0.confidence == .certain }
     let outcome = uninstaller.remove(widget, with: chosen + [outside])
     check(outcome.failed == [outside.url] && fake.exists("home/Library"), "a folder outside the scanned places is never moved")
     check(outcome.moved.count == chosen.count + 1 && !fake.exists("Applications/Widget.app")
@@ -101,6 +129,31 @@ func uninstallSuite() {
     check((notTheirs + ["home/Library/Application Support/Widget/file", "Applications/Widget Beta.app"]).allSatisfy(fake.exists),
           "everything else stays")
     check(unloaded.map(\.lastPathComponent) == ["io.widgetco.helper.plist"], "its launch agent is unloaded first")
+
+    // The name alone, with no sister app: offered as possible.
+    fake.app("Solo", "net.solo.app")
+    fake.add("home/Library/Application Support/Solo/file")
+    let solo = Uninstaller.app(at: fake.apps.appendingPathComponent("Solo.app"))!
+    check(uninstaller.leftovers(of: solo).first?.confidence == .possible, "a name alone is only possible")
+
+    // Administrator items, moved by one script that never overwrites.
+    fake.add("Library/LaunchDaemons/net.solo.app.plist")
+    let daemon = fake.system.appendingPathComponent("LaunchDaemons/net.solo.app.plist")
+    var scripts: [String] = []
+    uninstaller.authorize = { script in
+        scripts.append(script)
+        let shell = Process()
+        shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+        shell.arguments = ["-c", script]
+        try! shell.run()
+        shell.waitUntilExit()
+        return shell.terminationStatus == 0
+    }
+    let admin = Leftover(url: daemon, kind: "LaunchDaemons", size: 1, confidence: .certain, reason: "", needsAdmin: true)
+    let removed = uninstaller.remove(solo, with: [admin])
+    check(scripts.count == 1 && removed.failed.isEmpty && !fake.exists("Library/LaunchDaemons/net.solo.app.plist")
+          && (files.subpaths(atPath: fake.bin.path) ?? []).contains { $0.hasSuffix("0/net.solo.app.plist") },
+          "administrator items go to the Trash after one password")
 
     fake.app("Twice", "com.example.twice")
     fake.app("Twice 2", "com.example.twice")

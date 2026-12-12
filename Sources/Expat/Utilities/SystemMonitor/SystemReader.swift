@@ -11,9 +11,29 @@ struct Battery: Equatable {
 }
 
 struct Temperatures: Equatable {
+    /// Averages of the sensors of each part, and the hottest of the processor's.
     var cpu: Double?
     var gpu: Double?
     var battery: Double?
+    var hottest: Double?
+}
+
+/// Memory as Activity Monitor divides it, in bytes.
+struct MemoryUse: Equatable {
+    var app: UInt64 = 0
+    var wired: UInt64 = 0
+    var compressed: UInt64 = 0
+    var cached: UInt64 = 0
+    var swap: UInt64 = 0
+    var total: UInt64 = 0
+    var used: UInt64 { app + wired + compressed }
+}
+
+/// One core's ticks since start.
+struct CoreTicks {
+    let user: UInt32
+    let system: UInt32
+    let idle: UInt32
 }
 
 /// Reads the state of this Mac. Nothing needs more than an ordinary user's rights.
@@ -22,8 +42,15 @@ final class SystemReader {
     /// Which temperature keys this Mac has, found once.
     private var sensors: (cpu: [String], gpu: [String], battery: [String])?
 
-    /// Busy and idle ticks of each core since start.
-    func cores() -> [(busy: UInt32, idle: UInt32)] {
+    /// "E" or "P" for each core, in the order they are listed.
+    lazy var clusterOfCore: [String] = (0..<ProcessInfo.processInfo.processorCount).map { core in
+        let entry = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/cpus/cpu\(core)")
+        defer { if entry != 0 { IOObjectRelease(entry) } }
+        let data = entry == 0 ? nil : IORegistryEntryCreateCFProperty(entry, "cluster-type" as CFString, nil, 0)?.takeRetainedValue() as? Data
+        return data.map { String(decoding: $0.prefix(1), as: UTF8.self) } ?? ""
+    }
+
+    func cores() -> [CoreTicks] {
         var count: natural_t = 0
         var info: processor_info_array_t?
         var size: mach_msg_type_number_t = 0
@@ -35,12 +62,13 @@ final class SystemReader {
         }
         return (0..<Int(count)).map { core in
             let ticks = { (state: Int32) in UInt32(bitPattern: info[core * Int(CPU_STATE_MAX) + Int(state)]) }
-            return (ticks(CPU_STATE_USER) &+ ticks(CPU_STATE_SYSTEM) &+ ticks(CPU_STATE_NICE), ticks(CPU_STATE_IDLE))
+            return CoreTicks(user: ticks(CPU_STATE_USER) &+ ticks(CPU_STATE_NICE), system: ticks(CPU_STATE_SYSTEM),
+                             idle: ticks(CPU_STATE_IDLE))
         }
     }
 
-    /// Bytes in use as Activity Monitor counts them: apps, wired and compressed.
-    func memory() -> (used: UInt64, total: UInt64) {
+    /// Counted as Activity Monitor counts: apps, wired and compressed are in use; cached files are not.
+    func memory() -> MemoryUse {
         var stats = vm_statistics64()
         var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.stride / MemoryLayout<integer_t>.stride)
         let host = mach_host_self()
@@ -48,11 +76,25 @@ final class SystemReader {
         let result = withUnsafeMutablePointer(to: &stats) {
             $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { host_statistics64(host, HOST_VM_INFO64, $0, &count) }
         }
-        let total = ProcessInfo.processInfo.physicalMemory
-        guard result == KERN_SUCCESS else { return (0, total) }
-        let apps = UInt64(stats.internal_page_count) - min(UInt64(stats.internal_page_count), UInt64(stats.purgeable_count))
-        let pages = apps + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)
-        return (pages * UInt64(sysconf(_SC_PAGESIZE)), total)
+        var use = MemoryUse()
+        use.total = ProcessInfo.processInfo.physicalMemory
+        guard result == KERN_SUCCESS else { return use }
+        let page = UInt64(sysconf(_SC_PAGESIZE))
+        let purgeable = UInt64(stats.purgeable_count)
+        use.app = (UInt64(stats.internal_page_count) - min(UInt64(stats.internal_page_count), purgeable)) * page
+        use.wired = UInt64(stats.wire_count) * page
+        use.compressed = UInt64(stats.compressor_page_count) * page
+        use.cached = (UInt64(stats.external_page_count) + purgeable) * page
+        var swap = xsw_usage()
+        var size = MemoryLayout<xsw_usage>.size
+        if sysctlbyname("vm.swapusage", &swap, &size, nil, 0) == 0 { use.swap = swap.xsu_used }
+        return use
+    }
+
+    /// The average number of processes wanting a core, over 1, 5 and 15 minutes.
+    func loadAverage() -> [Double] {
+        var values = [Double](repeating: 0, count: 3)
+        return getloadavg(&values, 3) == 3 ? values : []
     }
 
     /// The kernel's own verdict: 1 normal, 2 warning, 4 critical.
@@ -92,8 +134,9 @@ final class SystemReader {
                        battery: keys.filter { $0.hasPrefix("TB") && $0.hasSuffix("T") })
         }
         let average = { (keys: [String]) in SystemRules.average(keys.compactMap(smc.value)) }
-        return Temperatures(cpu: average(sensors!.cpu), gpu: all ? average(sensors!.gpu) : nil,
-                            battery: all ? average(sensors!.battery) : nil)
+        let processor = sensors!.cpu.compactMap(smc.value).filter { $0 > 5 && $0 < 130 }
+        return Temperatures(cpu: SystemRules.average(processor), gpu: all ? average(sensors!.gpu) : nil,
+                            battery: all ? average(sensors!.battery) : nil, hottest: processor.max())
     }
 
     /// Watts used by the whole Mac.

@@ -12,8 +12,9 @@ func newerRules() {
     check(QuitRules.protected.allSatisfy { !QuitRules.isTarget($0, mode: .allExcept, apps: [], probesOnly: false) },
           "Finder, the Dock and Expat never quit")
     check(!QuitRules.isTarget("com.example.a", mode: .chosen, apps: listed, probesOnly: true)
-          && QuitRules.isTarget("com.hoverfocus.probe.a", mode: .allExcept, apps: [], probesOnly: true),
-          "a test build only quits probes")
+          && QuitRules.isTarget("com.hoverfocus.probe.a", mode: .allExcept, apps: [], probesOnly: true)
+          && !QuitRules.isTarget("com.hoverfocus.probe.a", mode: .allExcept, apps: [], probesOnly: false),
+          "a test build only quits probes, and an installed one never does")
     let size = CGSize(width: 600, height: 400)
     func elsewhere(_ spaces: [UInt64]?, layer: Int = 0, onScreen: Bool = false, _ visible: Set<UInt64>? = [1]) -> Bool {
         QuitRules.hasOtherWindow([.init(layer: layer, alpha: 1, size: size, onScreen: onScreen, spaces: spaces)], visible: visible)
@@ -44,20 +45,12 @@ func newerRules() {
           "drafts, previews and unverifiable downloads are not offered")
 
     // Network
-    check(NetworkRules.passed(from: 100, to: 250) == 150 && NetworkRules.passed(from: (1 << 32) - 100, to: 50) == 150
-          && NetworkRules.passed(from: 5000, to: 10) == 0, "counters that wrap are followed, reset ones count nothing")
+    check(NetworkRules.passed(from: 100, to: 250) == 150 && NetworkRules.passed(from: 1 << 40, to: (1 << 40) + 7) == 7
+          && NetworkRules.passed(from: 5000, to: 10) == 0, "traffic is counted from 64-bit counters, reset ones count nothing")
+    check(NetworkRules.smoothed(10, after: nil) == 10 && NetworkRules.smoothed(10, after: 0) == 4, "smoothing weighs in the last figure")
     let session = NetworkRules.session(now: ["en0": .init(down: 900, up: 50), "en1": .init(down: 10, up: 10), "en2": .init(down: 7, up: 7)],
                                        baseline: ["en0": .init(down: 100, up: 20), "en1": .init(down: 500, up: 0)])
     check(session == .init(down: 810, up: 40), "session totals are counted from the start, per interface")
-    let netstat = """
-        Name Mtu Network Address Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll
-        lo0 16384 <Link#1> 10 0 111 10 0 111 0
-        en0 1500 <Link#14> aa:bb:cc:dd:ee:ff 5 0 106866323512 4 0 15237234069 0
-        en0 1500 192.168.1 192.168.1.2 5 - 106866323512 4 - 15237234069 -
-        utun0 1380 <Link#20> 0 0 0 1 0 80 0
-        """
-    check(NetworkRules.counters(netstat: netstat) == ["en0": .init(down: 106_866_323_512, up: 15_237_234_069)],
-          "complete counters are read from netstat, for real interfaces only")
     check(NetworkRules.rate(0, bits: false) == "0 KB/s" && NetworkRules.rate(830_000, bits: false) == "830 KB/s"
           && NetworkRules.rate(999_700, bits: false) == "1.0 MB/s" && NetworkRules.rate(12_400_000, bits: false) == "12.4 MB/s"
           && NetworkRules.rate(2_000_000, bits: true) == "16.0 Mb/s", "rates read in bytes or bits")
@@ -91,17 +84,22 @@ func newerRules() {
           == [.init(name: "A", path: "/A.app", cpu: 1, watts: 2)], "energy users are summed per app over the interval")
 
     // Uninstaller
-    func match(_ file: String, shared: Bool = false, byName: Bool = false) -> UninstallRules.Match? {
-        UninstallRules.match(file, bundleID: "com.x.app", appName: "App", others: ["com.x.app.beta"], shared: shared, byName: byName)
+    let app = UninstallRules.App(bundleID: "com.x.app", name: "App", parts: ["com.x.app.helper", "io.other.part"],
+                                 groups: ["TEAM.shared"], team: "TEAM")
+    let others = [UninstallRules.Other(bundleID: "com.x.app.beta", groups: ["TEAM.both"])]
+    func match(_ file: String, shared: Bool = false, byName: Bool = false) -> UninstallRules.Confidence? {
+        UninstallRules.match(file, app: app, others: others, shared: shared, byName: byName)?.confidence
     }
-    check(match("com.x.app") == .identifier && match("com.x.app.plist") == .identifier && match("com.x.app.savedState") == .identifier
-          && match("TEAM.com.x.app", shared: true) == .identifier && match("group.com.x.app.shared", shared: true) == .identifier,
-          "files with the app's identifier are its own")
-    check(match("com.x.apple") == nil && match("com.x.app.beta.plist") == nil && match("TEAM.com.x.app") == nil,
-          "look-alikes and another app's files are not")
-    check(match("App", byName: true) == .name && match("App") == nil && match("Apps", byName: true) == nil,
-          "a matching name alone is only a suggestion")
-    check(UninstallRules.match("com.anything", bundleID: "com", appName: "", others: []) == nil, "a vague identifier matches nothing")
+    check(match("com.x.app") == .certain && match("com.x.app.plist") == .certain && match("com.x.app.savedState") == .certain
+          && match("io.other.part.plist") == .certain && match("TEAM.shared", shared: true) == .certain
+          && match("group.com.x.app.share", shared: true) == .certain, "identifier, helpers and signed containers are certain")
+    check(match("com.x.app.ABC.plist") == .likely, "a longer name is only likely")
+    check(match("com.x.apple") == nil && match("com.x.app.beta.plist") == nil && match("TEAM.com.x.app") == nil
+          && match("TEAM.both", shared: true) == nil, "look-alikes and another app's files are not offered")
+    check(match("App", byName: true) == nil && UninstallRules.match("App", app: app, others: [], byName: true)?.confidence == .possible
+          && match("App") == nil, "a name alone is only possible, and never with a sister app installed")
+    check(UninstallRules.match("com.anything", app: .init(bundleID: "com", name: ""), others: []) == nil,
+          "a vague identifier matches nothing")
     check(UninstallRules.isProtected(bundleID: "com.apple.Safari", path: "/Applications/Safari.app")
           && UninstallRules.isProtected(bundleID: "com.hoverfocus.app", path: "/Applications/Expat.app")
           && UninstallRules.isProtected(bundleID: "x.y", path: "/System/Applications/Y.app")
@@ -142,6 +140,11 @@ func toolRules() {
     check(CleanerRules.bundleID(of: "com.vendor.app.plist") == "com.vendor.app" && CleanerRules.bundleID(of: "Google") == nil
           && CleanerRules.bundleID(of: "my.file.txt") == nil && CleanerRules.bundleID(of: "com.vendor") == nil,
           "only items named like a bundle ID can be leftovers")
+    check(["com.apple.Safari", "com.1password.mac", "com.docker.docker", "huggingface", "uv", "com.hoverfocus.app", ".hidden"]
+            .allSatisfy { !CleanerRules.mayClearCache($0) } && CleanerRules.mayClearCache("com.louvre.viewer"),
+          "secrets, models and package stores are never offered")
+    check(CleanerRules.safety(of: "com.vendor.app") == .safe && CleanerRules.safety(of: "JetBrains") == .review
+          && CleanerRules.safety(of: "Some Folder") == .review, "only what an app will rebuild is ticked")
     check(!CleanerRules.isOrphan("com.vendor.helper", installed: ["com.vendor.app"])
           && !CleanerRules.isOrphan("com.other.app.helper", installed: ["com.other.app"])
           && !CleanerRules.isOrphan("com.apple.x", installed: []) && CleanerRules.isOrphan("com.gone.app", installed: ["com.vendor.app"]),
@@ -154,17 +157,156 @@ func toolRules() {
           "the Cleaner never runs on its own, or deletes for good, unless asked")
 
     // Volume Mixer
-    check(!MixerRules.needsTap(volume: 1, muted: false) && MixerRules.needsTap(volume: 1, muted: true)
-          && MixerRules.needsTap(volume: 0.5, muted: false), "only changed apps are touched")
-    check(MixerRules.gain(volume: 1.7, muted: false, boost: true) == 1.7 && MixerRules.gain(volume: 1.7, muted: false, boost: false) == 1
+    check(!MixerRules.needsTap(volume: 1, muted: false, loudness: false) && MixerRules.needsTap(volume: 1, muted: true, loudness: false)
+          && MixerRules.needsTap(volume: 1, muted: false, loudness: true)
+          && MixerRules.needsTap(volume: 0.5, muted: false, loudness: false), "only changed apps are touched")
+    check(MixerRules.gain(volume: 3, muted: false, boost: true) == 3 && MixerRules.gain(volume: 3, muted: false, boost: false) == 1
           && MixerRules.gain(volume: 0.5, muted: true, boost: true) == 0, "boost and mute set the gain")
-    check(MixerRules.limited(0.5) == 0.5 && MixerRules.limited(1.6) <= 1 && MixerRules.limited(1.6) > 0.9
-          && MixerRules.limited(-1.6) == -MixerRules.limited(1.6), "boosted sound is folded back, never clipped past full")
+    check([true, false].allSatisfy { boost in
+        [0.0, 0.1, 0.5, 1.0].allSatisfy { abs(MixerRules.volume(at: MixerRules.position(of: $0, boost: boost), boost: boost) - $0) < 0.001 }
+    } && abs(MixerRules.volume(at: MixerRules.position(of: 2.5, boost: true), boost: true) - 2.5) < 0.001,
+          "slider positions and volumes agree")
+    check(abs(MixerRules.volume(at: 1, boost: true) - 4) < 0.001 && MixerRules.volume(at: MixerRules.unity + 0.01, boost: true) == 1
+          && MixerRules.volume(at: 0.99, boost: false) == 1 && MixerRules.volume(at: 0.5, boost: false) == 0.125,
+          "the slider tops out at 400%, catches at 100% and follows loudness as heard")
     let order = MixerRules.ordered([.init(id: "a", name: "Zed", playing: true), .init(id: "b", name: "Alpha", playing: false),
                                     .init(id: "c", name: "Mail", playing: false)], pinned: ["c"])
     check(order.map(\.id) == ["c", "a", "b"], "favorites first, then what is playing")
     let mixer = MixerSettings(defaults: defaults)
     mixer.set(volume: 0.4, of: "a")
-    mixer.set(volume: 0.99, of: "b")
-    check(mixer.volumes == ["a": 0.4] && !mixer.power.isOn, "volumes near 100% snap back to untouched")
+    mixer.set(volume: 0.999, of: "b")
+    check(mixer.volumes == ["a": 0.4] && !mixer.power.isOn, "a volume of 100% leaves no trace")
+    mixer.flush()
+    check(MixerSettings(defaults: defaults).volumes == ["a": 0.4], "and volumes are saved")
+    soundProcessing()
+}
+
+/// The sound processing, measured on made signals. Nothing is played.
+func soundProcessing() {
+    let rate = 48_000.0
+    /// Runs a signal through, returning what comes out once the look-ahead has filled.
+    func run(_ input: [Float], gain: Float, start: Float? = nil, loudness: Bool = false) -> [Float] {
+        let dsp = AudioDSP(sampleRate: rate, gain: start ?? gain)
+        dsp.target = gain
+        dsp.loudness = loudness
+        return input.map { sample in
+            var l = sample, r = sample
+            dsp.process(&l, &r)
+            return l
+        }
+    }
+    func sine(_ amplitude: Float, seconds: Double = 1, hz: Double = 1000) -> [Float] {
+        (0..<Int(rate * seconds)).map { amplitude * Float(sin(2 * .pi * hz * Double($0) / rate)) }
+    }
+    /// The share of a settled signal that is not the 1 kHz tone it went in as.
+    func distortion(_ out: [Float]) -> Double {
+        let part = Array(out.suffix(4800))
+        var s = 0.0, c = 0.0
+        for (i, x) in part.enumerated() {
+            s += Double(x) * sin(2 * .pi * 1000 * Double(i) / rate)
+            c += Double(x) * cos(2 * .pi * 1000 * Double(i) / rate)
+        }
+        s *= 2 / Double(part.count)
+        c *= 2 / Double(part.count)
+        var total = 0.0, rest = 0.0
+        for (i, x) in part.enumerated() {
+            let tone = s * sin(2 * .pi * 1000 * Double(i) / rate) + c * cos(2 * .pi * 1000 * Double(i) / rate)
+            total += Double(x * x)
+            rest += (Double(x) - tone) * (Double(x) - tone)
+        }
+        return (rest / total).squareRoot()
+    }
+    func peak(_ x: [Float]) -> Float { x.map(abs).max() ?? 0 }
+    let delay = AudioDSP(sampleRate: rate, gain: 1).delay
+
+    let half = run(sine(0.8), gain: 0.5)
+    check(zip(half.dropFirst(delay), sine(0.8)).allSatisfy { abs($0 - $1 * 0.5) < 0.000_01 },
+          "turning down changes the level and nothing else, \(Int(Double(delay) / rate * 1000)) ms later")
+    let boosted = run(sine(0.2), gain: 4)
+    check(abs(peak(boosted) - 0.8) < 0.001 && distortion(boosted) < 0.000_1, "quiet sound boosted 12 dB stays clean")
+    let limited = run(sine(0.9), gain: 4)
+    check(peak(limited) <= AudioDSP.ceiling && peak(Array(limited.suffix(4800))) > 0.94,
+          "loud sound boosted 12 dB stays under full scale")
+    check(distortion(limited) < 0.01, String(format: "and clean: %.3f%% distortion, where the old curve gave over 10%%",
+                                             distortion(limited) * 100))
+    var burst = sine(0.05, seconds: 0.2)
+    burst += sine(1, seconds: 0.1)
+    burst += sine(0.05, seconds: 0.5)
+    let caught = run(burst, gain: 4)
+    check(peak(caught) <= AudioDSP.ceiling, "a sudden loud sound never gets past")
+    check(abs(peak(Array(caught.suffix(2400))) - 0.2) < 0.01, "and the level comes back afterwards")
+    let tone = sine(0.2)
+    let moved = run(tone, gain: 1, start: 0)
+    let jumps = zip(moved.dropFirst(), moved).map { abs($0 - $1) }.max()!
+    check(jumps < 0.2 * 2 * .pi * 1000 / Float(rate) * 1.05 && abs(peak(Array(moved.suffix(480))) - 0.2) < 0.001,
+          "a change of level slides, with no click")
+    check(peak(run(sine(0.02), gain: 1, loudness: true)) > 0.05 && peak(Array(run(sine(0.8), gain: 1, loudness: true).suffix(4800))) < 0.9,
+          "loudness lifts quiet sound and leaves loud sound where it is")
+}
+
+func displayRules() {
+    let started = Date()
+    check(DisplayRules.within(0.1) { Thread.sleep(forTimeInterval: 5); return 1 } == nil && -started.timeIntervalSinceNow < 1
+          && DisplayRules.within(1) { 7 } == 7, "a monitor call that never returns is given up on")
+    check(DisplayRules.tone(0, contrast: 1.2, dim: 1) == 0 && DisplayRules.tone(1, contrast: 1.2, dim: 1) == 1
+          && DisplayRules.tone(0.5, contrast: 1.2, dim: 1) < 0.45 && DisplayRules.tone(0.5, contrast: 0.85, dim: 1) > 0.54
+          && DisplayRules.tone(1, contrast: 1, dim: 0) == Float(DisplayRules.dimmingFloor)
+          && DisplayRules.tone(0.5, contrast: 9, dim: 1) == DisplayRules.tone(0.5, contrast: 1.35, dim: 1),
+          "text contrast bends the midtones, keeps black and white, and stays in range")
+    check(DisplayRules.getRequest(.brightness) == [0x82, 0x01, 0x10, 0x6E ^ 0x82 ^ 0x01 ^ 0x10], "a monitor is asked in DDC's words")
+    let set = DisplayRules.setRequest(.volume, 300)
+    check(Array(set.prefix(5)) == [0x84, 0x03, 0x62, 0x01, 0x2C] && set.reduce(0x6E ^ 0x51, ^) == 0, "and told with a checksum")
+    var reply: [UInt8] = [0x6E, 0x88, 0x02, 0x00, 0x10, 0x00, 0x00, 0x64, 0x00, 0x50]
+    reply.append(reply.reduce(0x50, ^))
+    check(DisplayRules.reply(reply, for: .brightness).map { $0.current == 80 && $0.max == 100 } == true, "its answer is read")
+    var bad = reply
+    bad[9] = 0x51
+    var unsupported = reply
+    unsupported[3] = 1
+    unsupported[10] = unsupported.prefix(10).reduce(0x50, ^)
+    check(DisplayRules.reply(bad, for: .brightness) == nil && DisplayRules.reply(reply, for: .contrast) == nil
+          && DisplayRules.reply(unsupported, for: .brightness) == nil && DisplayRules.reply([0, 1], for: .brightness) == nil,
+          "damaged, mistaken and unsupported answers are refused")
+
+    check(DisplayRules.stepped(0.5, up: true, .whole) == 0.5625 && DisplayRules.stepped(0.99, up: true, .whole) == 1
+          && DisplayRules.stepped(0, up: false, .quarter) == 0 && DisplayRules.stepped(0.503, up: false, .half) == 0.46875,
+          "keys move in sixteenths or finer, on the grid")
+    check(DisplayRules.level(0, hardware: false, extra: false).picture == DisplayRules.dimmingFloor
+          && DisplayRules.level(0, hardware: true, extra: true) == .init(hardware: 0, picture: DisplayRules.dimmingFloor)
+          && DisplayRules.level(0.25, hardware: true, extra: true) == .init(hardware: 0, picture: 1)
+          && DisplayRules.level(1, hardware: true, extra: true) == .init(hardware: 1, picture: 1)
+          && DisplayRules.level(0.4, hardware: true, extra: false) == .init(hardware: 0.4, picture: 1),
+          "dimming has a floor, below the monitor's minimum only when asked")
+    check(abs(DisplayRules.level(DisplayRules.position(hardware: 0.6, extra: true), hardware: true, extra: true).hardware! - 0.6) < 0.001,
+          "slider and monitor agree")
+    let down = DisplayRules.key(subtype: 8, data: 2 << 16 | 0x0A00)
+    check(down?.key == .brightnessUp && down?.down == true && DisplayRules.key(subtype: 8, data: 7 << 16 | 0x0B00)?.down == false
+          && DisplayRules.key(subtype: 8, data: 16 << 16) == nil && DisplayRules.key(subtype: 1, data: 2 << 16) == nil,
+          "brightness and volume keys are recognised, others are not")
+    let a = DisplayRules.Identity(vendor: 1, model: 2, serial: 9), b = DisplayRules.Identity(vendor: 1, model: 2, serial: 0)
+    check(DisplayRules.nameKey(a, among: [a, b], index: 0) == "1:2:9" && DisplayRules.nameKey(a, among: [a, a], index: 1) == "1:2:port1"
+          && DisplayRules.nameKey(b, among: [b], index: 0) == "1:2:port0", "names follow the serial when it tells monitors apart")
+    func mode(_ w: Int, _ scale: Int, _ hz: Double, _ id: Int32) -> DisplayRules.Mode {
+        .init(width: w, height: w * 9 / 16, pixelWidth: w * scale, pixelHeight: w * 9 / 16 * scale, refresh: hz, id: id)
+    }
+    let modes = [mode(1920, 1, 60, 1), mode(1920, 2, 60, 2), mode(1280, 1, 60, 3), mode(1920, 1, 50, 4)]
+    check(DisplayRules.sizes(modes, refresh: 60).map(\.id) == [2, 3], "one of each size, the sharp one")
+    check(DisplayRules.refreshRates(modes, size: modes[0]) == [60, 50], "and its refresh rates")
+    func screenMode(_ w: Int, _ h: Int, _ scale: Int, _ hz: Double = 60) -> DisplayRules.Mode {
+        .init(width: w, height: h, pixelWidth: w * scale, pixelHeight: h * scale, refresh: hz, id: Int32(w + scale))
+    }
+    let all = [screenMode(1920, 1080, 2), screenMode(1600, 900, 2), screenMode(1600, 900, 2, 75), screenMode(640, 360, 2),
+               screenMode(1280, 960, 2), screenMode(1920, 1080, 1), screenMode(1080, 1920, 2)]
+    check(DisplayRules.offered(all, sharp: true, shape: 16.0 / 9).map(\.width) == [1600, 1920]
+          && DisplayRules.offered(all, sharp: false, shape: 16.0 / 9).map(\.width) == [1920]
+          && DisplayRules.offered(all, sharp: true, shape: 9.0 / 16).map(\.width) == [1080],
+          "the slider offers sizes of the screen's shape, large enough to use")
+    check(DisplayRules.mode(all, width: 1600, height: 900, sharp: true, refresh: 75)?.refresh == 75
+          && DisplayRules.mode(all, width: 1600, height: 900, sharp: false, refresh: 60) == nil, "and picks the nearest refresh rate")
+    check(DisplayRules.origin(of: CGSize(width: 100, height: 100), beside: CGSize(width: 200, height: 200), .left) == CGPoint(x: -100, y: 50)
+          && DisplayRules.origins([1: CGPoint(x: 0, y: 0), 2: CGPoint(x: -100, y: 20)], makingMain: 2)
+             == [1: CGPoint(x: 100, y: -20), 2: .zero], "arrangement arithmetic")
+    let settings = DisplaySettings(defaults: defaults)
+    check(settings.power.isOn && !settings.keys && !settings.extraDimming && settings.contrast.isEmpty,
+          "Displays changes nothing until asked")
 }

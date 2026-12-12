@@ -21,12 +21,12 @@ final class NetworkModel: ObservableObject {
     @Published private(set) var speedTest = SpeedTest.idle
 
     private let settings: NetworkSettings
-    private let readings = DispatchQueue(label: "expat.network")
     private var running = false
     private var watchers = 0
     private var timer: DispatchSourceTimer?
     private var interval = 0.0
     private var previous: (counters: [String: NetworkRules.Bytes], time: TimeInterval)?
+    private var source = ""
     private var baseline: [String: NetworkRules.Bytes]?
     private var ticks = 0
     private var process: Process?
@@ -78,6 +78,16 @@ final class NetworkModel: ObservableObject {
     /// Starts, stops or re-times the timer, and shows or removes the menu bar item.
     func update() {
         let config = settings.config
+        // Another interface: totals and graphs start over for it.
+        if config.interface != source {
+            source = config.interface
+            previous = nil
+            downHistory = []
+            upHistory = []
+            baseline = nil
+            session = .init()
+            if running || watchers > 0 { takeBaseline() }
+        }
         readoutShown = running && config.barShown
         let wanted = watchers > 0 || (running && (config.barShown || config.keepHistory))
         if !wanted || config.interval != interval {
@@ -106,7 +116,7 @@ final class NetworkModel: ObservableObject {
     private func tick() {
         guard timer != nil else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        let counters = NetworkReader.counters()
+        let counters = NetworkReader.counters(settings.config.interface)
         defer { previous = (counters, now) }
         if let previous, now - previous.time > 0.2 {
             // Too long ago (the Mac slept): the average over that gap is not the current rate.
@@ -117,16 +127,20 @@ final class NetworkModel: ObservableObject {
                 total.down += NetworkRules.passed(from: old.down, to: value.down)
                 total.up += NetworkRules.passed(from: old.up, to: value.up)
             }
-            down = Double(total.down) / (now - previous.time)
-            up = Double(total.up) / (now - previous.time)
+            let rates = (Double(total.down) / (now - previous.time), Double(total.up) / (now - previous.time))
+            let smooth = settings.config.smooth && !downHistory.isEmpty
+            down = NetworkRules.smoothed(rates.0, after: smooth ? down : nil)
+            up = NetworkRules.smoothed(rates.1, after: smooth ? up : nil)
             downHistory = Array((downHistory + [down]).suffix(Self.capacity))
             upHistory = Array((upHistory + [up]).suffix(Self.capacity))
         } else if previous != nil {
             return
         }
         ticks += 1
-        if watchers > 0 && ticks % 5 == 0 {
+        if watchers > 0 {
             refreshTotals()
+        }
+        if watchers > 0 && ticks % 5 == 0 {
             refreshAddress()
         }
         if readoutShown { drawReadout() }
@@ -143,20 +157,12 @@ final class NetworkModel: ObservableObject {
     }
 
     private func takeBaseline() {
-        readings.async {
-            let counters = NetworkReader.fullCounters()
-            DispatchQueue.main.async { if self.baseline == nil { self.baseline = counters } }
-        }
+        if baseline == nil { baseline = NetworkReader.counters(settings.config.interface) }
     }
 
     private func refreshTotals() {
-        readings.async {
-            let counters = NetworkReader.fullCounters()
-            DispatchQueue.main.async {
-                guard let baseline = self.baseline else { return }
-                self.session = NetworkRules.session(now: counters, baseline: baseline)
-            }
-        }
+        guard let baseline else { return }
+        session = NetworkRules.session(now: NetworkReader.counters(settings.config.interface), baseline: baseline)
     }
 
     private func refreshAddress() {

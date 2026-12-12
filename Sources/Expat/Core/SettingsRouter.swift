@@ -10,6 +10,9 @@ final class SettingsRouter: ObservableObject {
     var open: (String?) -> Void = { _ in }
     /// Set by the app: closes the menu bar panel, before something that needs the screen.
     var closePanel: () -> Void = {}
+    /// Set by the app: something in the panel is about to change the screen under it, so the panel should
+    /// keep the pointer where it is on itself.
+    var holdPointer: () -> Void = {}
     /// Set by the app: opens the menu bar panel on a utility's tab, under the given menu bar button.
     var showPanel: (String, NSView?) -> Void = { _, _ in }
 }

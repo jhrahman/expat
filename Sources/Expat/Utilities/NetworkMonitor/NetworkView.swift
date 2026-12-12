@@ -23,6 +23,21 @@ struct NetworkView: View {
                     .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
                 }
                 Divider()
+                SettingRow("Interface", "All counts Wi-Fi and Ethernet once; pick a VPN tunnel to see only that") {
+                    Picker("Interface", selection: $settings.config.interface) {
+                        Text("All").tag("")
+                        ForEach(NetworkReader.interfaces(), id: \.self) { Text($0).tag($0) }
+                        if !settings.config.interface.isEmpty && !NetworkReader.interfaces().contains(settings.config.interface) {
+                            Text("\(settings.config.interface) (away)").tag(settings.config.interface)
+                        }
+                    }
+                    .labelsHidden().controlSize(.small).fixedSize()
+                }
+                Divider()
+                SettingRow("Smooth the figures", "Steadier numbers that follow a change a moment later") {
+                    SwitchControl("Smooth the figures", isOn: $settings.config.smooth)
+                }
+                Divider()
                 SettingRow("Record graphs while closed", "Otherwise they start when you open the panel") {
                     SwitchControl("Record graphs while closed", isOn: $settings.config.keepHistory)
                 }
@@ -39,6 +54,8 @@ struct NetworkView: View {
                 picker("Style", $settings.config.bar.layout, NetworkBarStyle.Layout.allCases) { $0.label }
                 Divider()
                 picker("Icons", $settings.config.bar.icons, NetworkBarStyle.Icons.allCases) { $0.label }
+                Divider()
+                ReadoutFontRows(font: $settings.config.bar.font)
                 Divider()
                 SettingRow("Color", "Off follows the menu bar, black or white") {
                     SwitchControl("Color", isOn: $settings.config.bar.colored)

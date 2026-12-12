@@ -22,22 +22,28 @@ private struct MixerRow: View {
                     Text(muted ? "Muted" : "\(Int((volume * 100).rounded()))%")
                         .font(.caption).monospacedDigit().foregroundStyle(volume > 1 && !muted ? Color.orange : .secondary)
                 }
-                Slider(value: Binding(get: { min(volume, limit) }, set: { settings.set(volume: $0, of: app.id) }),
-                       in: 0...limit)
+                // The slider moves the way ears hear, with a catch at 100%.
+                Slider(value: Binding(
+                    get: { MixerRules.position(of: volume, boost: settings.boost) },
+                    set: { settings.set(volume: MixerRules.volume(at: $0, boost: settings.boost), of: app.id) }), in: 0...1)
                     .controlSize(.small)
                     .tint(volume > 1 ? .orange : Theme.accent)
                     .accessibilityLabel("\(app.name) volume")
+                    .accessibilityValue("\(Int((volume * 100).rounded())) percent")
             }
             PanelButton(symbol: muted ? "speaker.slash.fill" : "speaker.wave.2.fill",
                         label: "\(muted ? "Unmute" : "Mute") \(app.name)") { settings.toggleMute(app.id) }
+            PanelButton(symbol: settings.loudness.contains(app.id) ? "waveform.badge.plus" : "waveform",
+                        label: "\(settings.loudness.contains(app.id) ? "Turn off" : "Turn on") loudness for \(app.name)") {
+                settings.toggleLoudness(app.id)
+            }
+            .opacity(settings.loudness.contains(app.id) ? 1 : 0.55)
             PanelButton(symbol: settings.pinned.contains(app.id) ? "star.fill" : "star",
                         label: "\(settings.pinned.contains(app.id) ? "Remove" : "Add") \(app.name) as a favorite") {
                 settings.togglePin(app.id)
             }
         }
     }
-
-    private var limit: Double { settings.boost ? MixerRules.boostLimit : 1 }
 }
 
 private struct PermissionNote: View {
@@ -106,13 +112,18 @@ struct MixerView: View {
                         }
                     }
                     Divider()
-                    SettingRow("Boost past 100%", "Up to 200% for quiet sound") {
+                    SettingRow("Boost past 100%", "Up to 400%, with a limiter that keeps peaks clean") {
                         SwitchControl("Boost past 100%", isOn: $settings.boost)
                     }
                     Divider()
                     SettingRow("Reset all volumes", "Every app back to 100% and unmuted") {
-                        Button("Reset") { settings.volumes = [:]; settings.muted = []; toast.show("Volumes reset") }
-                            .disabled(settings.volumes.isEmpty && settings.muted.isEmpty)
+                        Button("Reset") {
+                            settings.volumes = [:]
+                            settings.muted = []
+                            settings.loudness = []
+                            toast.show("Volumes reset")
+                        }
+                        .disabled(settings.volumes.isEmpty && settings.muted.isEmpty && settings.loudness.isEmpty)
                     }
                 }
                 Card {
@@ -134,11 +145,13 @@ struct MixerView: View {
                         Text("Apps appear here when they play sound.").foregroundStyle(.secondary).padding(12)
                     }
                 }
+                Text("The waveform button lifts quiet sound, such as soft voices, without making loud parts louder. Boost cannot go past what your speakers can play: turn the Mac's own volume up first.")
+                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 if let problem = model.problem { Text(problem).font(.caption).foregroundStyle(.orange) }
             }
         }
         .onScreen { model.watch($0) }
-        .onChange(of: settings.boost) { toast.show($0 ? "Boost allowed up to 200%" : "Volumes stop at 100%") }
+        .onChange(of: settings.boost) { toast.show($0 ? "Boost allowed up to 400%" : "Volumes stop at 100%") }
     }
 
     private var permissionText: String {

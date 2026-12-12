@@ -32,12 +32,15 @@ enum SystemBarImage {
     }
 
     static func make(_ style: SystemBarStyle, readings: [Reading]) -> NSImage {
-        let template = !style.colored
+        let template = !style.colored && style.font.textColor == nil
         let ink: NSColor = template ? .black : .labelColor
+        let plain = style.font.textColor ?? ink
         let compact = style.compact
-        let font = ReadoutDrawing.font(compact ? 10 : 12)
-        let small = ReadoutDrawing.font(compact ? 7 : 8)
-        let over = ReadoutDrawing.font(compact ? 9 : 10)
+        let points = CGFloat(style.font.size) - (compact ? 2 : 0)
+        let font = style.font.font(points)
+        // A label over a value share the bar's height.
+        let small = style.font.font(min(max(points * 0.66, 6.5), 9))
+        let over = style.font.font(min(max(points * 0.83, 8), 12))
         let gap: CGFloat = compact ? 5 : 8
         let gauge: CGFloat = style.layout == .bars ? (compact ? 4 : 6) : style.layout == .rings ? (compact ? 13 : 16)
             : style.layout == .graph ? (compact ? 18 : 26) : 0
@@ -68,13 +71,13 @@ enum SystemBarImage {
             }
             var x: CGFloat = 0
             for (reading, slot) in zip(readings, widths) {
-                let tint = template ? ink : color(reading.fraction ?? 0, of: reading.metric)
-                // Text stays in the menu bar's color until something needs attention.
-                let words = template || reading.fraction.map { SystemRules.level($0, of: reading.metric) == .normal } ?? true
-                    ? ink : tint
+                let tint = style.colored ? color(reading.fraction ?? 0, of: reading.metric) : plain
+                // Text keeps its own color until something needs attention.
+                let words = !style.colored || reading.fraction.map { SystemRules.level($0, of: reading.metric) == .normal } ?? true
+                    ? plain : tint
                 if style.layout == .labelValue {
                     let middle = x + slot / 2
-                    ReadoutDrawing.text(reading.metric.short, font: small, color: ink.withAlphaComponent(0.7),
+                    ReadoutDrawing.text(reading.metric.short, font: small, color: plain.withAlphaComponent(0.7),
                                         x: middle - ReadoutDrawing.width(reading.metric.short, small) / 2, midY: height * 0.76)
                     ReadoutDrawing.text(reading.text, font: over, color: words,
                                         x: middle - ReadoutDrawing.width(reading.text, over) / 2, midY: height * 0.3)

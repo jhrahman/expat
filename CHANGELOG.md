@@ -2,9 +2,9 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.4.1] - Unreleased
+## [0.4.1] - 2026-12-12
 
-Adds nine features and a new menu bar panel. Coming from 0.4.0, install this version by hand once and allow Accessibility again. After that Expat can update itself and keeps the permission.
+Adds ten features and a new menu bar panel. Coming from 0.4.0, install this version by hand once and allow Accessibility again. After that Expat can update itself and keeps the permission.
 
 ### Added
 
@@ -12,11 +12,14 @@ Adds nine features and a new menu bar panel. Coming from 0.4.0, install this ver
 - Uninstaller: remove an app with its caches, preferences and helpers. Everything is listed for review first and moved to the Trash, never deleted.
 - Network: live download and upload with graphs, session totals, your local IP address and a speed test using Apple's `networkQuality`.
 - System: processor, graphics, memory, temperatures, power, battery health, history graphs and the apps using the most energy.
-- Optional separate menu bar items for Network and System, with a choice of styles, icons, colors and size.
+- Optional separate menu bar items for Network and System, with a choice of styles, icons, colors, size, font, weight and italic.
+- Displays: brightness for every screen (over the cable where a monitor supports it, by darkening the picture otherwise), extra dimming, brightness keys in whole, half or quarter steps, monitor speaker volume and mute, resolution and refresh rate, main display, mirroring, arrangement, rotation, color profile and input. Changes go back by themselves unless kept.
+- HiDPI, in Displays: a switch that draws a low resolution monitor with twice the pixels for smoother text, and a resolution slider whose sizes are all sharp. Uses the screen's own sharp modes, with no virtual screen or mirroring.
+- Clearer text, in Displays: a text contrast slider, a GPU dithering switch and a one-click recommended setting.
 - Keep Awake (off by default): stops your Mac sleeping until switched off, for a set time, or while chosen apps are open, on power or with an external display. Optionally with the lid closed, which asks for an administrator password.
 - Color Picker: pick any color on screen and copy it as HEX, RGB, HSL or SwiftUI code, with recent colors.
 - Cleaner: clear app caches, logs, developer caches and what removed apps left behind, after review or on a schedule.
-- Volume Mixer (off by default, macOS 14.2 or newer): a volume for each app, up to 200%, with mute and favorites. No audio driver. Needs System Audio Recording permission.
+- Volume Mixer (off by default, macOS 14.2 or newer): a volume for each app, up to 400% with a look-ahead limiter and optional loudness, with mute and favorites. No audio driver. Needs System Audio Recording permission.
 - Updates: a daily check of GitHub for a newer version, which can be switched off, and installing it from Expat after verifying the download.
 
 ### Changed
@@ -121,6 +124,7 @@ First public release.
 - Hovering between windows of the same app, such as two Chrome windows on different displays, lets the first click through
 - Apps that move themselves to the front when focused (Java apps such as IntelliJ IDEA) no longer bury other windows. They are only activated
 
+[0.4.1]: https://github.com/jhrahman/expat/releases/tag/v0.4.1
 [0.4.0]: https://github.com/jhrahman/expat/releases/tag/v0.4.0
 [0.2.0]: https://github.com/jhrahman/expat/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jhrahman/expat/releases/tag/v0.1.0

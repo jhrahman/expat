@@ -43,6 +43,7 @@ struct NetworkBarStyle: Equatable {
     var downColor = ReadoutDrawing.Tint.blue
     var upColor = ReadoutDrawing.Tint.orange
     var compact = false
+    var font = ReadoutFont()
 }
 
 struct NetworkConfig: Equatable {
@@ -50,6 +51,9 @@ struct NetworkConfig: Equatable {
     /// Seconds between readings.
     var interval = 2.0
     var keepHistory = false
+    /// "" for every physical interface.
+    var interface = ""
+    var smooth = false
     var barShown = false
     var bar = NetworkBarStyle()
 }
@@ -67,9 +71,10 @@ final class NetworkSettings: ObservableObject {
             guard config != oldValue else { return }
             let values: [String: Any] = [
                 "bits": config.bits, "interval": config.interval, "keepHistory": config.keepHistory,
+                "interface": config.interface, "smooth": config.smooth,
                 "barShown": config.barShown, "show": config.bar.show.rawValue, "layout": config.bar.layout.rawValue,
                 "icons": config.bar.icons.rawValue, "colored": config.bar.colored, "downColor": config.bar.downColor.rawValue,
-                "upColor": config.bar.upColor.rawValue, "compact": config.bar.compact,
+                "upColor": config.bar.upColor.rawValue, "compact": config.bar.compact, "font": config.bar.font.stored,
             ]
             values.forEach { defaults.set($0.value, forKey: "network.\($0.key)") }
             onChange?()
@@ -88,9 +93,12 @@ final class NetworkSettings: ObservableObject {
         }
         flag("bits", &config.bits)
         flag("keepHistory", &config.keepHistory)
+        flag("smooth", &config.smooth)
+        config.interface = defaults.string(forKey: "network.interface") ?? ""
         flag("barShown", &config.barShown)
         flag("colored", &config.bar.colored)
         flag("compact", &config.bar.compact)
+        config.bar.font = ReadoutFont(stored: defaults.dictionary(forKey: "network.font"))
         read("show", &config.bar.show)
         read("layout", &config.bar.layout)
         read("icons", &config.bar.icons)

@@ -46,6 +46,7 @@ struct SystemBarStyle: Equatable {
     /// Blue, amber and red by load, or the menu bar's own black or white.
     var colored = true
     var compact = false
+    var font = ReadoutFont()
 }
 
 struct SystemConfig: Equatable {
@@ -72,7 +73,7 @@ final class SystemSettings: ObservableObject {
                 "cards": config.cards.map(\.rawValue).sorted(), "interval": config.interval, "fahrenheit": config.fahrenheit,
                 "keepHistory": config.keepHistory, "barShown": config.barShown, "metrics": config.bar.metrics.map(\.rawValue),
                 "layout": config.bar.layout.rawValue, "marks": config.bar.marks.rawValue,
-                "colored": config.bar.colored, "compact": config.bar.compact,
+                "colored": config.bar.colored, "compact": config.bar.compact, "font": config.bar.font.stored,
             ]
             values.forEach { defaults.set($0.value, forKey: "system.\($0.key)") }
             onChange?()
@@ -91,6 +92,7 @@ final class SystemSettings: ObservableObject {
         flag("barShown", &config.barShown)
         flag("colored", &config.bar.colored)
         flag("compact", &config.bar.compact)
+        config.bar.font = ReadoutFont(stored: defaults.dictionary(forKey: "system.font"))
         if let cards = defaults.stringArray(forKey: "system.cards") { config.cards = Set(cards.compactMap(SystemCard.init)) }
         if let metrics = defaults.stringArray(forKey: "system.metrics") {
             config.bar.metrics = metrics.compactMap(SystemRules.Metric.init)

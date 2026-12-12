@@ -39,11 +39,45 @@ enum CleanerRules {
         }
     }
 
-    /// Caches of macOS itself and of Expat are left alone.
-    static func mayClearCache(_ name: String) -> Bool {
+    enum Safety: Equatable {
+        /// Rebuilt by its owner with nothing lost: ticked.
+        case safe
+        /// Worth a look first: it may take long to rebuild, or hold something kept on purpose. Never ticked.
+        case review
+    }
+
+    /// Never offered, whatever the settings: macOS and Expat themselves, secrets, mail and pictures,
+    /// virtual machines, downloaded models, package stores that projects link into, and sample libraries.
+    static let protected = [
+        "com.apple.", "com.hoverfocus", "cloudkit", "familycircle", "passkit", "geoservices", "animoji",
+        "1password", "com.agilebits", "bitwarden", "keepass", "lastpass", "dashlane", "enpass", "keychain",
+        "docker", "com.utmapp", "parallels", "vmware", "orbstack", "virtualbox",
+        "huggingface", "ollama", "lm-studio", "lmstudio", "torch", "whisper",
+        "pnpm", "uv", "cargo", "gradle", "maven", "deno", "bun", "cocoapods", "org.swift",
+        "ableton", "native-instruments", "com.image-line", "splice",
+    ]
+
+    /// Kept unless asked for: rebuilding these takes long, or they hold downloads someone wants offline.
+    static let slowToRebuild = [
+        "jetbrains", "com.spotify", "google", "mozilla", "com.google.chrome", "com.microsoft.edge", "com.brave",
+        "com.adobe", "adobe", "steam", "com.valvesoftware", "com.blizzard", "final cut", "com.blackmagic",
+        "homebrew", "yarn", "npm", "go-build", "ms-playwright", "cypress", "electron",
+    ]
+
+    private static func matches(_ name: String, _ list: [String]) -> Bool {
         let lower = name.lowercased()
-        return !lower.hasPrefix("com.apple.") && !lower.hasPrefix("com.hoverfocus") && !lower.hasPrefix(".")
-            && !["cloudkit", "familycircle", "passkit", "geoservices", "animoji"].contains(lower)
+        return list.contains { entry in
+            // Short names must be the whole name, so that "uv" does not catch "louvre".
+            entry.count < 5 ? lower == entry : lower.contains(entry)
+        }
+    }
+
+    static func mayClearCache(_ name: String) -> Bool { !name.hasPrefix(".") && !matches(name, protected) }
+
+    /// Unknown names are for the user to judge; a bundle ID says an app owns it and will rebuild it.
+    static func safety(of name: String) -> Safety {
+        if matches(name, slowToRebuild) { return .review }
+        return bundleID(of: name) != nil || ["pip", "node-gyp", "typescript"].contains(name.lowercased()) ? .safe : .review
     }
 
     /// Untouched for at least `days`; 0 means any age.
@@ -69,7 +103,7 @@ enum CleanerRules {
     static func isOrphan(_ id: String, installed: Set<String>) -> Bool {
         let id = id.lowercased()
         // Apple's, Expat's, and the Swift toolchain's, which has no app to be found by.
-        if ["com.apple.", "com.hoverfocus", "org.swift."].contains(where: id.hasPrefix) { return false }
+        if matches(id, protected) { return false }
         let maker = { (value: String) in value.split(separator: ".").prefix(2).joined(separator: ".") }
         return !installed.contains { other in
             let other = other.lowercased()
