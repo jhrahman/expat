@@ -21,7 +21,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ./test.sh                  # unit tests and offscreen drawing of the Taskbar and menu bar items; no permissions or mouse needed
 ./headless.sh              # services against fixtures and probes, UI rendered offscreen, smoke test; run after every change
 ./displays-live.sh         # live checks on the external monitor; records and restores the screens
-./Tools/make_signing_cert.sh  # once, run by the owner: the certificate releases are signed with
+./Tools/make_signing_cert.sh  # once: the release certificate, in its own keychain in .signing/ (ignored, back it up)
 ./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
 # Icon masters are in Expat-icons/ (local, ignored). The app carries 64 px copies of the tab icons.
 ./Tools/make_icns.sh       # regenerates Resources/AppIcon.icns and AppIcon.png from Tools/make_icon.swift
@@ -179,7 +179,7 @@ Do not click inside the user's real apps. The only exception is a click the user
 
 - Work on `main` unless told otherwise. Commit only when asked. Every commit is authored as jhrahman, with no co-author or tool attribution lines.
 - `build/`, `App Versions/`, `Expat-handoff/`, `.DS_Store` and editor folders are ignored. Never commit the DMG or the built app. Publish `Expat.dmg` as a GitHub Release asset with exactly that name (the README links to it), and attach `HoverFocus.dmg` too so links from 0.1.0 keep working.
-- Releasing: bump `VERSION` in `build.sh`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached. The release asset must be named `Expat.dmg` and signed with the "Expat Release" certificate, or the updater refuses it.
+- Releasing: bump `VERSION` in `build.sh`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached. The release asset must be named `Expat.dmg` and signed with the "Expat Release" certificate in `.signing/`, or the updater refuses it. Signing needs no password. Never recreate that certificate: everyone would have to grant Accessibility again.
 - Do not commit personal data: home-folder paths, email addresses, tokens or certificates. Scan before committing.
 
 ## Website

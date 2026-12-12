@@ -20,3 +20,6 @@ Expat-icons/
 PRODUCT.md
 DESIGN.md
 .impeccable/
+
+# The release signing keychain and its password: never commit
+.signing/

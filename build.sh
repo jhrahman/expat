@@ -45,17 +45,26 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>NSAudioCaptureUsageDescription</key><string>Expat plays an app's sound back at the volume you choose. Nothing is recorded.</string>
 </dict></plist>
 PL
-# A certificate that stays the same keeps the Accessibility grant across updates (see
-# Tools/make_signing_cert.sh). Without it, and for dev builds, the signature is ad-hoc.
-IDENTITY=-
-if [[ $1 != dev ]]; then
-  if security find-identity -p codesigning | grep -q '"Expat Release"'; then
-    IDENTITY="Expat Release"
-  else
-    echo "warning: no \"Expat Release\" certificate, signing ad-hoc. Updates will drop the Accessibility grant."
-  fi
+# A certificate that stays the same keeps the Accessibility grant across updates. It lives in its own keychain
+# in .signing/ (see Tools/make_signing_cert.sh), so signing never asks for a password.
+# Without it, and for dev builds, the signature is ad-hoc.
+KEYCHAIN=$PWD/.signing/release.keychain-db
+if [[ $1 != dev && -f $KEYCHAIN ]]; then
+  security unlock-keychain -p "$(<.signing/password)" $KEYCHAIN
+  # codesign only finds identities in listed keychains, so this one is listed just while signing.
+  listed=("${(@f)$(security list-keychains -d user | sed 's/^ *"//; s/"$//')}")
+  [[ -n $listed[1] ]] || { echo "error: could not read the keychain list"; exit 1; }
+  trap 'security list-keychains -d user -s "${listed[@]}"' EXIT INT TERM
+  security list-keychains -d user -s "${listed[@]}" $KEYCHAIN
+  # By fingerprint: a certificate of the same name elsewhere would make the name ambiguous.
+  HASH=$(security find-certificate -c "Expat Release" -Z $KEYCHAIN | awk '/SHA-1/ { print $NF }')
+  codesign --force --sign $HASH --keychain $KEYCHAIN "$APP"
+  security list-keychains -d user -s "${listed[@]}"
+  trap - EXIT INT TERM
+else
+  [[ $1 == dev ]] || echo "warning: no release certificate in .signing/, signing ad-hoc. Updates will drop the Accessibility grant."
+  codesign --force --sign - "$APP"
 fi
-codesign --force --sign "$IDENTITY" "$APP"
 if [[ $1 == dev ]]; then echo "Built $APP"; exit 0; fi
 mkdir build/dmg && cp -R $APP build/dmg/ && ln -s /Applications build/dmg/Applications
 hdiutil create -quiet -volname Expat -srcfolder build/dmg -ov -format UDZO build/Expat.dmg
