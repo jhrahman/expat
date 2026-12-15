@@ -9,6 +9,7 @@ struct PanelView: View {
     /// Told how tall the panel wants to be, as that changes.
     var onHeight: ((CGFloat) -> Void)?
     @ObservedObject private var permission = AccessibilityPermission.shared
+    @ObservedObject private var appSettings = AppSettings.shared
     /// Bumped when a utility is switched, so tabs come and go.
     @State private var generation = 0
 
@@ -56,10 +57,27 @@ struct PanelView: View {
             Image(nsImage: Theme.image("expat-icon")).resizable().frame(width: 24, height: 24)
             Text("Expat").font(.headline)
             Spacer()
+            PanelButton(symbol: appearanceSymbol, label: "Appearance: \(appSettings.appearance.label). Click for \(nextAppearance.label)") {
+                appSettings.appearance = nextAppearance
+            }
             PanelButton(symbol: "gearshape.fill", label: "Settings") {
                 SettingsRouter.shared.open(shown == Self.controls ? nil : shown)
             }
             PanelButton(symbol: "power", label: "Quit Expat") { NSApp.terminate(nil) }
+        }
+    }
+
+    /// System, then Light, then Dark, and round again.
+    private var nextAppearance: AppSettings.Appearance {
+        let all = AppSettings.Appearance.allCases
+        return all[((all.firstIndex(of: appSettings.appearance) ?? 0) + 1) % all.count]
+    }
+
+    private var appearanceSymbol: String {
+        switch appSettings.appearance {
+        case .system: return "circle.lefthalf.filled"
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
         }
     }
 

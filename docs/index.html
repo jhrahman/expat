@@ -122,106 +122,263 @@ header nav a:hover { background: var(--accent-soft); }
 header.stuck .get.small { opacity: 1; visibility: visible; transform: none; }
 
 .hero { text-align: center; padding-top: clamp(28px, 4vw, 48px); }
-.hero h1 { font-size: clamp(33px, 5.4vw, 68px); margin-inline: auto; }
+.hero h1 { font-size: clamp(32px, 4.4vw, 58px); margin-inline: auto; }
 .hero h1 span { display: inline-block; }
-.hero p.lead { color: var(--ink-2); font-size: clamp(17px, 1.5vw, 19px); max-width: 62ch; margin: 14px auto 22px; text-wrap: balance; }
-.hero .fine { color: var(--ink-2); font-size: 14.5px; margin-top: 14px; }
+.hero p.lead { color: var(--ink-2); font-size: clamp(16px, 1.4vw, 18px); max-width: 62ch; margin: 10px auto 18px; text-wrap: balance; }
+.hero .fine { color: var(--ink-2); font-size: 14px; margin-top: 10px; }
 .hero .fine + .fine { margin-top: 4px; }
 
-/* The desk: drawn at a fixed size and scaled to fit, so the demo behaves the same everywhere. */
-.stage { margin-top: clamp(28px, 3vw, 38px); }
-/* Short screens get a smaller desk, so the Dock and taskbar you are asked to click are in view. */
-.fit { position: relative; width: 100%; max-width: max(700px, calc((100vh - 470px) * 1.933)); margin-inline: auto; aspect-ratio: 1160 / 600; }
-.desk { position: absolute; left: 0; top: 0; width: 1160px; height: 600px; transform-origin: 0 0; text-align: left; -webkit-user-select: none; user-select: none; font-size: 13px; }
-.monitor { position: absolute; background: var(--frame); border-radius: 20px; padding: 13px; box-shadow: 0 34px 44px -26px var(--shadow); }
-.monitor.one { left: 0; top: 0; width: 778px; height: 498px; }
-.monitor.two { left: 812px; top: 82px; width: 348px; height: 416px; }
-.monitor::after { content: ""; position: absolute; left: 50%; top: 100%; width: 96px; height: 44px; margin-left: -48px; background: var(--frame); clip-path: path("M26 0h44l6 36h14a6 6 0 0 1 6 6v2H0v-2a6 6 0 0 1 6-6h14z"); }
-.wood { position: absolute; left: -40px; right: -40px; top: 540px; height: 60px; background: linear-gradient(var(--wood-edge), var(--wood) 14px); border-radius: 8px; }
-.screen { position: relative; width: 100%; height: 100%; border-radius: 9px; overflow: hidden; background: radial-gradient(120% 90% at 15% 0%, var(--paper-a), transparent 60%), linear-gradient(155deg, var(--paper-b), var(--paper-c)); touch-action: manipulation; }
-.menubar { position: absolute; left: 0; right: 0; top: 0; height: 24px; display: flex; gap: 16px; align-items: center; padding: 0 12px; background: rgba(18, 22, 32, .62); color: #f4f6fa; font-weight: 600; font-size: 12px; }
-.win { position: absolute; background: var(--win); color: var(--win-ink); border-radius: 11px; overflow: hidden; box-shadow: 0 10px 22px -12px var(--shadow); transform-origin: 0 0; transition: box-shadow .25s ease, opacity .35s ease, transform .5s cubic-bezier(.55, 0, .15, 1); }
-.win.smooth { transition: left .4s cubic-bezier(.16, 1, .3, 1), top .4s cubic-bezier(.16, 1, .3, 1), width .4s cubic-bezier(.16, 1, .3, 1), height .4s cubic-bezier(.16, 1, .3, 1), box-shadow .25s ease, opacity .35s ease, transform .5s cubic-bezier(.55, 0, .15, 1); }
-.win.focus { box-shadow: 0 22px 36px -14px var(--shadow), 0 0 0 2px var(--accent); }
-.win.away { opacity: 0; pointer-events: none; }
-.bar-top { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 11px; background: var(--win-head); cursor: grab; touch-action: none; }
-.bar-top:active { cursor: grabbing; }
-.bar-top i { width: 10px; height: 10px; border-radius: 50%; background: var(--win-line); transition: background-color .25s ease; }
-.focus .bar-top i:nth-child(1) { background: #ee6a5f; } .focus .bar-top i:nth-child(2) { background: #f5bd4f; } .focus .bar-top i:nth-child(3) { background: #61c454; }
-.bar-top b { margin-left: 8px; font-weight: 700; font-size: 12.5px; }
-.body { position: absolute; inset: 30px 0 0; overflow: hidden; padding: 12px 14px; }
-.row { height: 10px; border-radius: 5px; background: var(--win-line); margin-bottom: 11px; }
-.card-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
-.card-row u { width: 38px; height: 38px; border-radius: 9px; background: var(--accent-soft); flex: none; }
-.card-row div { flex: 1; } .card-row .row { margin-bottom: 7px; }
-.ghost { position: absolute; border-radius: 12px; border: 2px solid #ffffff; background: rgba(255, 255, 255, .24); opacity: 0; transform: scale(.94); transition: opacity .2s ease, transform .3s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
-.ghost.show { opacity: 1; transform: none; }
-.dock, .taskbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: flex; gap: 10px; align-items: flex-end; padding: 8px 10px; height: 56px; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .3); z-index: 40; }
-.app { position: relative; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #ffffff; transform-origin: 50% 100%; transition: transform .18s cubic-bezier(.16, 1, .3, 1); box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .5); }
-.app .icon { width: 22px; height: 22px; }
-.app::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 4px; background: #ffffff; transition: width .25s ease, margin .25s ease, opacity .25s ease; }
-.app.away::after { opacity: 0; } .app.on::after { width: 14px; margin-left: -7px; }
-.app:hover { transform: translateY(-4px) scale(1.18); }
-.app.hop { animation: hop .38s cubic-bezier(.3, 0, .3, 1); }
-@keyframes hop { 45% { transform: translateY(-9px) scale(1.08); } }
-/* Demo apps in the icon's materials: its blue pane, and its graphite and frosted greys. */
-.a-notes { background: linear-gradient(160deg, #8fd8ff, #2268ec); } .a-web { background: linear-gradient(160deg, #5c6270, #23262e); } .a-files { background: linear-gradient(160deg, #a9afbb, #6b7280); }
-.a-chat { background: linear-gradient(160deg, #5c6270, #23262e); } .a-music { background: linear-gradient(160deg, #8fd8ff, #2268ec); }
-/* A lamp over the second screen: dark by day, lit at night, and it switches the theme. */
-.lamp { position: absolute; left: 936px; top: -34px; width: 100px; height: 108px; padding: 0; z-index: 5; }
-.lamp svg { width: 100%; height: 100%; overflow: visible; }
-.lamp .cord { stroke: var(--frame); stroke-width: 3; }
-.lamp .shade { fill: var(--wood-edge); transition: fill .4s ease; }
-.lamp .bulb { fill: var(--win-head); transition: fill .4s ease; }
-.lamp .beam { opacity: 0; transition: opacity .6s ease; pointer-events: none; }
-[data-theme="dark"] .lamp .bulb { fill: #d6f1ff; }
-[data-theme="dark"] .lamp .beam { opacity: 1; }
-.lamp:hover .shade { filter: brightness(1.12); }
-.tall .lamp { left: 640px; top: 520px; }
-.cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; z-index: 60; opacity: 0; pointer-events: none; transition: transform .75s cubic-bezier(.6, 0, .2, 1), opacity .25s ease; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
-.cursor.show { opacity: 1; }
-.cursor path { fill: #fff; stroke: #101215; stroke-width: 1.6; stroke-linejoin: round; }
+/* ---- The story: text on one side, a working Mac on the other. ---- */
+.story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(28px, 3vw, 44px); align-items: stretch; }
+.mac-col { grid-column: 2; grid-row: 1; position: relative; }
+.chapters { grid-column: 1; grid-row: 1; }
+.mac-wrap { position: sticky; top: 84px; }
+.mac-fit { position: relative; width: 100%; aspect-ratio: 960 / 640; margin-inline: auto; }
+.mac-fit.compact { aspect-ratio: 520 / 540; }
+.mac-note { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13.5px; color: var(--ink-2); min-height: 2.4em; }
+.mac-note b { color: var(--ink); font-weight: 700; }
+.no-js .mac-col { display: none; }
+.no-js .story { grid-template-columns: 1fr; }
+.no-js .chapters { grid-column: 1; }
 
-.habits { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
-.habit { display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px 10px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-weight: 600; font-size: 15px; transition: transform .25s cubic-bezier(.16, 1, .3, 1), border-color .25s ease, background-color .25s ease; }
-.habit:hover { transform: translateY(-2px); border-color: var(--accent); }
-.habit.done, .habit.playing { background: var(--accent-soft); border-color: var(--accent); }
-.habit .tick { display: none; color: var(--accent); } .habit.done .tick { display: block; } .habit.done .glyph { display: none; }
-.hint { text-align: center; color: var(--ink-2); font-size: 14.5px; margin-top: 14px; min-height: 1.6em; }
-.no-js .stage { display: none; }
-/* On a phone the second screen goes under the first, so both stay big enough to touch. */
-.fit.tall { aspect-ratio: 778 / 1010; max-width: none; }
-.tall .desk { width: 778px; height: 1010px; }
-.tall .monitor.two { left: 128px; top: 560px; width: 522px; height: 416px; }
-.tall .monitor.one::after { display: none; }
-.tall .wood { top: 1018px; left: 0; right: 0; display: none; }
+.chapters h3.group { font: 700 14px Figtree, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding-top: clamp(40px, 8vh, 90px); }
+.chapter { min-height: min(74svh, 640px); padding: clamp(28px, 6svh, 64px) 0; display: flex; flex-direction: column; justify-content: center; scroll-margin-top: 90px; transition: opacity .4s ease; }
+.js .chapter { opacity: .42; } .js .chapter.now { opacity: 1; }
+.chapter#meet { justify-content: flex-start; min-height: min(60svh, 520px); padding-top: 18px; }
+.chapter h2 { font-size: clamp(28px, 3.2vw, 42px); margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.chapter h2 .icon { width: 30px; height: 30px; color: var(--accent); }
+.chapter .habit-line { font-weight: 700; font-size: 19px; line-height: 1.4; margin-bottom: 10px; }
+.chapter p { color: var(--ink-2); max-width: 54ch; }
+.chapter dl { margin-top: 18px; font-size: 15px; border-top: 1px solid var(--line); max-width: 54ch; }
+.chapter dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.chapter dt { color: var(--ink-2); } .chapter dd { font-weight: 600; text-align: right; }
+.chapter .links { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-top: 18px; }
+.chapter a { font-weight: 700; color: var(--link); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.try { display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px 10px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15.5px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.try:hover { transform: translateY(-2px); } .try.playing { opacity: .7; }
+.try .icon { width: 18px; height: 18px; }
+.chapter figure.fallback { display: none; margin-top: 20px; }
+.no-js .chapter figure.fallback { display: block; }
+.chapter figure img { width: 100%; height: auto; display: block; filter: drop-shadow(0 22px 26px var(--shadow)); }
+.no-js .try { display: none; }
+.only-dark { display: none !important; } [data-theme="dark"] .only-dark { display: block !important; } [data-theme="dark"] .only-light { display: none !important; }
+
+/* ---- The Mac: drawn at a fixed size and scaled to its frame, so it behaves the same everywhere. ---- */
+.mac { --m-win: #f5f1e8; --m-card: #fffdf8; --m-side: #eae4d7; --m-ink: #1c1c1e; --m-ink2: #6c6c72; --m-line: rgba(28, 28, 30, .11); --m-acc: #2f7fee; --m-sel: #2563c9; --m-glass: rgba(247, 243, 235, .82); --m-field: #ebe5d9; --m-bar: rgba(247, 243, 235, .72);
+  position: absolute; left: 0; top: 0; width: 960px; height: 640px; transform-origin: 0 0; overflow: hidden; border-radius: 16px; color: var(--m-ink); text-align: left; font: 400 13px/1.35 -apple-system, "SF Pro Text", system-ui, Figtree, sans-serif; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; background: #222; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 40px 60px -30px var(--shadow); touch-action: manipulation; }
+.mac.compact { width: 520px; height: 540px; font-size: 13.5px; border-radius: 22px; }
+.mac[data-look="dark"] { --m-win: #1b1c1e; --m-card: #27292c; --m-side: #232426; --m-ink: #f2f2f4; --m-ink2: #9d9da6; --m-line: rgba(255, 255, 255, .1); --m-glass: rgba(34, 35, 38, .82); --m-field: #161718; --m-bar: rgba(24, 25, 28, .66); }
+.mac button { font: inherit; color: inherit; }
+.mac :focus-visible { outline: 2px solid var(--m-acc); outline-offset: 2px; border-radius: 6px; }
+.mac .wall { position: absolute; inset: 0; background: radial-gradient(120% 90% at 15% 0%, var(--paper-a), transparent 60%), linear-gradient(155deg, var(--paper-b), var(--paper-c)); transition: filter .6s ease; }
+.mac[data-look="dark"] .wall { filter: brightness(.72) saturate(1.05); }
+.mac .tint { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; mix-blend-mode: multiply; background: #f3b36b; z-index: 5; }
+
+/* Menu bar */
+.mb { position: absolute; left: 0; right: 0; top: 0; height: 28px; display: flex; align-items: center; gap: 4px; padding: 0 10px; background: var(--m-bar); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); font-weight: 600; font-size: 12.5px; z-index: 50; }
+.mb .it { padding: 3px 8px; border-radius: 5px; white-space: nowrap; }
+.mb .sp { flex: 1; }
+.mb .app-name { font-weight: 800; }
+.mb .status { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; font-size: 10.5px; font-weight: 600; line-height: 1.05; }
+.mb .status.open { background: rgba(127, 127, 127, .3); }
+.mb .status img { width: 17px; height: 17px; display: block; }
+.mb .plate { border-radius: 5px; padding: 2px 6px; display: grid; gap: 0; text-align: right; }
+.mb .plate i { font-style: normal; display: block; }
+.mb .plate .dn { color: #5aa2ff; } .mb .plate .up { color: #ff9f3d; }
+.mb .gauge { display: flex; gap: 6px; align-items: center; } .mb .gauge b { font-weight: 700; }
+.mac.compact .mb .menus, .mac.compact .mb .gauge { display: none; }
+
+/* Windows */
+.mac .win { position: absolute; background: var(--m-win); color: var(--m-ink); border-radius: 11px; overflow: hidden; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .55), 0 0 0 1px var(--m-line); transform-origin: 0 0; transition: box-shadow .25s ease, opacity .35s ease, transform .5s cubic-bezier(.55, 0, .15, 1); }
+.mac .win.smooth { transition: left .4s cubic-bezier(.16, 1, .3, 1), top .4s cubic-bezier(.16, 1, .3, 1), width .4s cubic-bezier(.16, 1, .3, 1), height .4s cubic-bezier(.16, 1, .3, 1), box-shadow .25s ease, opacity .35s ease, transform .5s cubic-bezier(.55, 0, .15, 1); }
+.mac .win.focus { box-shadow: 0 22px 38px -14px rgba(0, 0, 0, .6), 0 0 0 2px var(--m-acc); }
+.mac .win.away { opacity: 0; pointer-events: none; }
+.mac .win.gone { display: none; }
+.mac .bar-top { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 11px; background: var(--m-side); cursor: grab; touch-action: none; }
+.mac .bar-top:active { cursor: grabbing; }
+.mac .bar-top i { width: 11px; height: 11px; border-radius: 50%; background: var(--m-line); transition: background-color .25s ease; border: 0; padding: 0; cursor: pointer; }
+.mac .focus .bar-top i:nth-child(1) { background: #ee6a5f; } .mac .focus .bar-top i:nth-child(2) { background: #f5bd4f; } .mac .focus .bar-top i:nth-child(3) { background: #61c454; }
+.mac .bar-top b { margin-left: 6px; font-weight: 700; font-size: 12.5px; }
+.mac .win .body { position: absolute; inset: 30px 0 0; overflow: hidden; padding: 12px 14px; }
+.mac .row { height: 10px; border-radius: 5px; background: var(--m-line); margin-bottom: 11px; }
+.mac .card-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.mac .card-row u { width: 38px; height: 38px; border-radius: 9px; background: color-mix(in srgb, var(--m-acc) 22%, transparent); flex: none; }
+.mac .card-row div { flex: 1; } .mac .card-row .row { margin-bottom: 7px; }
+.mac .swatches { display: flex; gap: 8px; margin: 4px 0 12px; } .mac .swatches s { flex: 1; height: 46px; border-radius: 8px; }
+.mac .ghost { position: absolute; border-radius: 12px; border: 2px solid #fff; background: rgba(255, 255, 255, .24); opacity: 0; transform: scale(.94); transition: opacity .2s ease, transform .3s cubic-bezier(.16, 1, .3, 1); pointer-events: none; z-index: 20; }
+.mac .ghost.show { opacity: 1; transform: none; }
+
+/* Dock and taskbar */
+.mac .dock, .mac .taskbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: flex; gap: 10px; align-items: flex-end; padding: 8px 10px; height: 60px; border-radius: 18px; background: rgba(240, 244, 252, .26); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .32); z-index: 40; transition: opacity .35s ease, transform .45s cubic-bezier(.16, 1, .3, 1); }
+.mac .dock .sep { width: 1px; align-self: stretch; margin: 3px 2px; background: rgba(255, 255, 255, .4); }
+.mac .taskbar { left: 10px; right: 10px; transform: none; bottom: 8px; height: 46px; border-radius: 12px; align-items: center; padding: 5px 8px; background: var(--m-glass); border-color: var(--m-line); opacity: 0; pointer-events: none; transform: translateY(20px); }
+.mac.taskbar-on .taskbar { opacity: 1; pointer-events: auto; transform: none; }
+.mac.taskbar-on .dock { opacity: 0; pointer-events: none; transform: translate(-50%, 24px); }
+.mac .taskbar .tb { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 6px; border-radius: 9px; background: color-mix(in srgb, var(--m-ink) 7%, transparent); font-weight: 600; font-size: 12.5px; min-width: 0; transition: background-color .2s ease; }
+.mac .taskbar .tb.on { background: color-mix(in srgb, var(--m-acc) 28%, transparent); box-shadow: inset 0 -2px 0 var(--m-acc); }
+.mac .taskbar .tb.away { opacity: .55; }
+.mac .taskbar .tb img, .mac .app img { width: 24px; height: 24px; }
+.mac .app { position: relative; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: #fff; transform-origin: 50% 100%; transition: transform .18s cubic-bezier(.16, 1, .3, 1); box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .5); }
+.mac .app svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mac .app::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 4px; background: #fff; transition: opacity .25s ease; }
+.mac .app.off::after { opacity: 0; }
+.mac .app:hover { transform: translateY(-4px) scale(1.15); }
+.mac .app.hop { animation: hop .38s cubic-bezier(.3, 0, .3, 1); }
+@keyframes hop { 45% { transform: translateY(-9px) scale(1.08); } }
+.mac .a-notes { background: linear-gradient(160deg, #ffe48a, #e8a317); } .mac .a-web { background: linear-gradient(160deg, #8fd8ff, #2268ec); }
+.mac .a-chat { background: linear-gradient(160deg, #5ee0a0, #17995f); } .mac .a-gh { background: linear-gradient(160deg, #5c6270, #23262e); }
+.mac .a-dl { background: linear-gradient(160deg, #8fd8ff, #2268ec); } .mac .a-guide { background: linear-gradient(160deg, #a9afbb, #6b7280); }
+.mac .app.link::before { content: attr(data-tip); position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: var(--m-glass); color: var(--m-ink); font-size: 11.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .15s ease; box-shadow: 0 0 0 1px var(--m-line); }
+.mac .app.link:hover::before, .mac .app.link:focus-visible::before { opacity: 1; }
+.mac .cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; z-index: 90; opacity: 0; pointer-events: none; transition: transform .75s cubic-bezier(.6, 0, .2, 1), opacity .25s ease; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
+.mac .cursor.show { opacity: 1; }
+.mac .cursor path { fill: #fff; stroke: #101215; stroke-width: 1.6; stroke-linejoin: round; }
+
+/* The Expat panel */
+.mac .panel { position: absolute; top: 34px; width: 340px; max-height: calc(100% - 44px); overflow: hidden auto; scrollbar-width: none; border-radius: 14px; background: var(--m-glass); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .6), 0 0 0 1px var(--m-line); padding: 12px; z-index: 60; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.98); transform-origin: 90% 0; transition: opacity .2s ease, transform .3s cubic-bezier(.16, 1, .3, 1), visibility 0s .3s; }
+.mac .panel.open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .3s cubic-bezier(.16, 1, .3, 1); }
+.mac .panel::-webkit-scrollbar { display: none; }
+.mac.compact .panel { left: 8px !important; right: 8px; width: auto; }
+.pn-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 700; font-size: 15px; }
+.pn-head img { width: 24px; height: 24px; } .pn-head .sp { flex: 1; }
+.rb { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--m-ink) 9%, transparent); color: var(--m-ink2); padding: 0; }
+.rb svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rb:hover { color: var(--m-ink); }
+.tabs { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--m-ink) 8%, transparent); margin-bottom: 10px; }
+.tabs button { flex: 1; padding: 4px 2px; border-radius: 8px; font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.tabs button.sel { background: linear-gradient(var(--m-acc), var(--m-sel)); color: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 30px 9px 10px; border-radius: 12px; text-align: left; background: color-mix(in srgb, var(--m-card) 86%, transparent); box-shadow: 0 0 0 1px var(--m-line), 0 3px 5px -3px rgba(0, 0, 0, .3); min-width: 0; }
+.tile.on { background: linear-gradient(135deg, color-mix(in srgb, var(--m-acc) 20%, var(--m-card)), color-mix(in srgb, var(--m-card) 90%, transparent)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-acc) 65%, transparent), 0 3px 5px -3px rgba(0, 0, 0, .3); }
+.tile img { width: 28px; height: 28px; flex: none; filter: saturate(0); opacity: .6; transition: filter .3s ease, opacity .3s ease; }
+.tile.on img { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--m-acc) 60%, transparent)); opacity: 1; }
+.tile .nm { font-weight: 700; font-size: 12.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.tile .st { font-size: 11px; color: var(--m-ink2); display: block; } .tile.on .st { color: var(--m-acc); }
+.tile .gear { position: absolute; right: 5px; top: 50%; margin-top: -12px; }
+.tile-main { position: absolute; inset: 0; border-radius: 12px; }
+.colors-row { display: flex; gap: 10px; padding: 10px 12px; margin-top: 8px; border-radius: 12px; background: color-mix(in srgb, var(--m-card) 86%, transparent); box-shadow: 0 0 0 1px var(--m-line); min-height: 44px; align-items: center; }
+.colors-row s { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1px var(--m-line); }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.act { padding: 9px 4px 7px; border-radius: 12px; display: grid; justify-items: center; gap: 3px; font-weight: 600; font-size: 12px; background: color-mix(in srgb, var(--m-card) 86%, transparent); box-shadow: 0 0 0 1px var(--m-line); }
+.act svg { width: 18px; height: 18px; fill: none; stroke: var(--m-acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.act:disabled { opacity: .4; }
+.card { padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--m-card) 86%, transparent); box-shadow: 0 0 0 1px var(--m-line); margin-bottom: 8px; }
+.card h5 { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.card .cap { font-size: 11.5px; color: var(--m-ink2); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } .two .card { margin: 0; }
+.big { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dn-c { color: #4a9bff; } .up-c { color: #ff9a2e; }
+.spark { height: 34px; width: 100%; display: block; }
+.line { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-variant-numeric: tabular-nums; } .line span:first-child { color: var(--m-ink2); }
+
+/* Controls shared by the panel and the settings window */
+.sw { position: relative; width: 38px; height: 22px; border-radius: 12px; background: color-mix(in srgb, var(--m-ink) 22%, transparent); flex: none; transition: background-color .2s ease; padding: 0; }
+.sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.sw[aria-checked="true"] { background: var(--m-acc); } .sw[aria-checked="true"]::after { transform: translateX(16px); }
+.sw:disabled { opacity: .4; }
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: color-mix(in srgb, var(--m-ink) 8%, transparent); }
+.seg button { padding: 3px 11px; border-radius: 6px; font-size: 12.5px; }
+.seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--m-card) 96%, transparent); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); font-weight: 600; }
+.mac input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--m-acc) var(--p, 50%), color-mix(in srgb, var(--m-ink) 18%, transparent) var(--p, 50%)); width: 100%; margin: 0; flex: 1; min-width: 0; touch-action: none; }
+.mac input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); cursor: pointer; }
+.mac input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.srow { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .srow svg { width: 15px; height: 15px; fill: none; stroke: var(--m-ink2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; } .srow .v { width: 44px; text-align: right; font-variant-numeric: tabular-nums; color: var(--m-ink2); font-size: 12px; }
+.btn { padding: 5px 12px; border-radius: 7px; background: color-mix(in srgb, var(--m-ink) 10%, transparent); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.btn.pri { background: var(--m-acc); color: #fff; } .btn.red { background: #f0443b; color: #fff; } .btn.sm { padding: 3px 9px; font-size: 11.5px; } .btn:disabled { opacity: .45; }
+.selbox { appearance: none; -webkit-appearance: none; padding: 4px 24px 4px 10px; border-radius: 7px; border: 0; background: color-mix(in srgb, var(--m-ink) 10%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") right 8px center no-repeat; color: inherit; font: inherit; font-size: 12.5px; max-width: 220px; }
+.ck { appearance: none; -webkit-appearance: none; width: 17px; height: 17px; border-radius: 5px; background: color-mix(in srgb, var(--m-ink) 14%, transparent); flex: none; display: grid; place-items: center; cursor: pointer; margin: 0; }
+.ck:checked { background: var(--m-acc); } .ck:checked::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+
+/* Settings window */
+.mac .settings { position: absolute; left: 50%; top: 50px; width: 700px; height: 572px; margin-left: -350px; display: flex; border-radius: 13px; overflow: hidden; background: var(--m-win); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7), 0 0 0 1px var(--m-line); z-index: 55; opacity: 0; visibility: hidden; transform: scale(.97) translateY(8px); transition: opacity .22s ease, transform .35s cubic-bezier(.16, 1, .3, 1), visibility 0s .35s; }
+.mac .settings.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .35s cubic-bezier(.16, 1, .3, 1); }
+.mac.compact .settings { left: 0; top: 28px; margin: 0; width: 100%; height: calc(100% - 28px); border-radius: 18px 18px 0 0; flex-direction: column; }
+.st-side { width: 178px; flex: none; background: var(--m-side); padding: 40px 8px 10px; overflow-y: auto; scrollbar-width: none; position: relative; }
+.st-side::-webkit-scrollbar { display: none; }
+.st-dots { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; } .st-dots i, .st-dots button { width: 12px; height: 12px; border-radius: 50%; background: #ee6a5f; padding: 0; display: block; } .st-dots i:nth-child(2) { background: #f5bd4f; } .st-dots i:nth-child(3) { background: #61c454; }
+.st-brand { display: flex; align-items: center; gap: 8px; padding: 2px 6px 8px; font-weight: 700; font-size: 15px; } .st-brand img { width: 30px; height: 30px; }
+.st-side h6 { margin: 12px 8px 3px; font-size: 10.5px; letter-spacing: .05em; color: var(--m-ink2); font-weight: 700; }
+.st-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; border-radius: 8px; text-align: left; font-size: 13px; }
+.st-item img { width: 20px; height: 20px; } .st-item .state { margin-left: auto; font-size: 11px; opacity: .65; }
+.st-item.sel { background: var(--m-sel); color: #fff; }
+.mac.compact .st-side { width: 100%; flex: none; display: flex; gap: 4px; overflow-x: auto; padding: 36px 8px 8px; }
+.mac.compact .st-side h6, .mac.compact .st-brand, .mac.compact .st-item .state { display: none; }
+.mac.compact .st-item { width: auto; flex: none; white-space: nowrap; border: 1px solid var(--m-line); }
+.st-main { flex: 1; min-width: 0; overflow-y: auto; padding: 18px 16px 24px; position: relative; scrollbar-width: thin; }
+.pg-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; } .pg-head h4 { font-size: 20px; line-height: 1.1; } .pg-head p { color: var(--m-ink2); font-size: 12.5px; margin-top: 3px; } .pg-head .sp { flex: 1; }
+.group-card { border-radius: 10px; background: var(--m-card); margin-bottom: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--m-line); }
+.setrow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--m-line); } .setrow:first-child { border-top: 0; }
+.setrow .tx { flex: 1; min-width: 0; } .setrow .tx b { font-weight: 500; font-size: 13.5px; display: block; } .setrow .tx span { display: block; font-size: 11.5px; color: var(--m-ink2); }
+.setrow.block { display: block; }
+.mini { font-size: 11.5px; color: var(--m-ink2); padding: 4px 4px 8px; }
+.sec-title { font-size: 10.5px; letter-spacing: .05em; font-weight: 700; color: var(--m-ink2); margin: 0 4px 5px; text-transform: uppercase; }
+.dsp-head { display: flex; align-items: center; gap: 10px; padding: 12px; }
+.dsp-tile { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(var(--m-acc), var(--m-sel)); } .dsp-tile svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.chip { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; background: color-mix(in srgb, var(--m-acc) 18%, transparent); color: var(--m-acc); margin-left: 4px; }
+.preview { position: relative; margin: 6px 12px 10px; border-radius: 8px; background: #fff; color: #111; padding: 0; overflow: hidden; height: 96px; box-shadow: inset 0 0 0 1px var(--m-line); }
+.mac[data-look="dark"] .preview { background: #0f1012; color: #eee; }
+.preview canvas { display: block; width: 100%; height: 100%; }
+.preview .tag { position: absolute; right: 6px; top: 5px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: rgba(120, 120, 130, .25); }
+.ticks { position: relative; height: 30px; margin: 0 0 4px 22px; margin-right: 56px; }
+.ticks s { position: absolute; top: 0; width: 1px; height: 5px; background: color-mix(in srgb, var(--m-ink) 40%, transparent); text-decoration: none; }
+.ticks s.sel { width: 2px; height: 8px; background: var(--m-acc); }
+.ticks em { position: absolute; top: 9px; transform: translateX(-50%); font-style: normal; font-size: 9.5px; white-space: nowrap; color: var(--m-ink2); text-align: center; line-height: 1.15; }
+.ticks em.sel { color: var(--m-acc); font-weight: 700; }
+.ticks em small { display: block; font-size: 9px; opacity: .85; }
+.hist { height: 120px; display: flex; align-items: stretch; gap: 3px; margin-top: 8px; }
+.hist .b { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; justify-content: flex-start; min-width: 0; border-radius: 2px; overflow: hidden; opacity: .9; cursor: default; } .hist .b:hover, .hist .b.hv { opacity: 1; outline: 1px solid var(--m-acc); }
+.hist .b i { display: block; } .hist .d { background: #4a9bff; } .hist .u { background: #ff9a2e; }
+.hist-lbl { display: flex; gap: 3px; margin-top: 3px; font-size: 9px; color: var(--m-ink2); } .hist-lbl span { flex: 1; text-align: center; overflow: hidden; white-space: nowrap; }
+.readout { height: 16px; font-size: 11.5px; display: flex; justify-content: space-between; color: var(--m-ink2); }
+.stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .stat3 span { display: block; font-size: 10.5px; color: var(--m-ink2); } .stat3 b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.gauge-wrap { display: flex; align-items: center; gap: 12px; }
+.ring { --p: 0; width: 70px; height: 70px; border-radius: 50%; flex: none; background: conic-gradient(var(--m-acc) calc(var(--p) * 1%), color-mix(in srgb, var(--m-ink) 12%, transparent) 0); display: grid; place-items: center; }
+.ring b { width: 54px; height: 54px; border-radius: 50%; background: var(--m-card); display: grid; place-items: center; font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.1; }
+.prog { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--m-ink) 14%, transparent); overflow: hidden; margin: 6px 0; } .prog i { display: block; height: 100%; width: 0; background: var(--m-acc); transition: width .2s linear; }
+.meter { height: 6px; flex: 1; border-radius: 3px; background: color-mix(in srgb, var(--m-ink) 12%, transparent); overflow: hidden; } .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #35c46b, #e9c13a 70%, #ee5d4f); transition: width .12s linear; }
+.mix { display: grid; grid-template-columns: 22px 1fr; gap: 3px 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--m-line); } .mix:first-of-type { border-top: 0; }
+.mix .ic { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px; grid-row: span 2; }
+.app-list { display: grid; }
+.app-item { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--m-line); text-align: left; width: 100%; } .app-item:first-child { border-top: 0; } .app-item .ic { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 12px; } .app-item .sp { flex: 1; } .app-item svg { width: 12px; height: 12px; fill: none; stroke: var(--m-ink2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--m-acc); font-weight: 600; font-size: 13px; margin-bottom: 10px; padding: 2px 4px 2px 0; } .back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.dropbox { border: 1.5px dashed color-mix(in srgb, var(--m-ink) 30%, transparent); border-radius: 10px; padding: 14px; text-align: center; color: var(--m-ink2); margin-bottom: 10px; }
+.file { display: flex; align-items: center; gap: 9px; padding: 7px 12px; border-top: 1px solid var(--m-line); } .file:first-child { border-top: 0; } .file .tx { flex: 1; min-width: 0; } .file .tx b { font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .file .tx span { font-size: 11px; color: var(--m-ink2); } .file .sz { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.warnc { color: #e08a1e !important; }
+
+/* Toasts, loupe, sleep */
+.toasts { position: absolute; right: 14px; top: 38px; display: grid; gap: 8px; z-index: 80; width: 280px; pointer-events: none; }
+.mac.compact .toasts { left: 10px; right: 10px; width: auto; }
+.toast { padding: 9px 12px; border-radius: 12px; background: var(--m-glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .55), 0 0 0 1px var(--m-line); display: flex; gap: 9px; align-items: center; animation: toast-in .35s cubic-bezier(.16, 1, .3, 1); font-weight: 500; }
+.toast img { width: 26px; height: 26px; } .toast small { display: block; color: var(--m-ink2); font-size: 11.5px; font-weight: 400; } .toast .btns { margin-left: auto; display: flex; gap: 6px; pointer-events: auto; }
+.toast.out { opacity: 0; transform: translateX(14px); transition: opacity .3s ease, transform .3s ease; }
+@keyframes toast-in { from { opacity: 0; transform: translateX(20px); } }
+.loupe { position: absolute; width: 74px; height: 74px; border-radius: 50%; z-index: 95; pointer-events: none; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(0, 0, 0, .25); display: none; place-items: end center; }
+.loupe.show { display: grid; } .loupe span { transform: translateY(24px); background: #111; color: #fff; font: 700 10.5px/1 ui-monospace, Menlo, monospace; padding: 3px 6px; border-radius: 6px; }
+.mac.picking, .mac.picking * { cursor: crosshair !important; }
+.sleepveil { position: absolute; inset: 0; background: #000; z-index: 100; display: grid; place-items: center; color: #cfd3da; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; font-weight: 600; }
+.sleepveil.on { opacity: 1; visibility: visible; transition: opacity .8s ease; }
+.awakebar { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 70; padding: 7px 14px; border-radius: 999px; background: var(--m-glass); box-shadow: 0 0 0 1px var(--m-line); font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s .25s; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.awakebar.show { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+.sim-tag { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); font-size: 10.5px; padding: 2px 9px; border-radius: 99px; background: rgba(0, 0, 0, .35); color: #fff; z-index: 3; pointer-events: none; letter-spacing: .04em; }
+
+/* Phones and narrow windows: one column, the Mac as a band that stays at the top while the text moves under it. */
+@media (max-width: 1000px) {
+  .story { grid-template-columns: 1fr; gap: 0; }
+  .mac-col, .chapters { grid-column: 1; }
+  .mac-col { grid-row: 1; position: sticky; top: 66px; z-index: 10; padding: 8px 20px 6px; margin-inline: -20px; background: var(--wall); box-shadow: 0 10px 14px -12px var(--shadow); }
+  .mac-wrap { position: static; }
+  .chapters { grid-row: 2; }
+  .chapter { min-height: 58svh; padding: 28px 0; scroll-margin-top: calc(66px + min(54svh, 560px) + 50px); }
+  .mac-note { font-size: 12.5px; }
+}
+
+.hero .lead + .get, .hero .get { margin-top: 0; }
+.ghostbtn { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); font-weight: 600; font-size: 13px; color: var(--ink); background: transparent; } .ghostbtn:hover { background: var(--accent-soft); }
+
 
 section.block { padding-top: clamp(80px, 11vw, 140px); }
 .block > .wrap > h2 { font-size: clamp(32px, 4.4vw, 52px); }
 .block .sub { color: var(--ink-2); max-width: 56ch; margin-top: 12px; }
-
-/* Tools: grouped list on one side, one tool at a time on the other. It holds as many as are added. */
-.tools { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 40px; align-items: start; }
-.picker { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 2px; }
-/* The list is taller than some windows, so the open tool stays beside whichever name was picked. */
-.panels { position: sticky; top: 92px; }
-.picker h4 { font: 700 14px Figtree, sans-serif; color: var(--ink-2); margin: 14px 0 4px 12px; }
-.picker h4:first-child { margin-top: 0; }
-.picker button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 12px; border-radius: 14px; font-weight: 600; transition: background-color .25s ease, color .25s ease; }
-.picker button:hover { background: var(--accent-soft); }
-.picker button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-.tool { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 3vw, 40px); align-items: center; padding: clamp(22px, 3vw, 36px); background: var(--paper); border-radius: 26px; margin-bottom: 16px; }
-.js .tool { display: none; margin: 0; } .js .tool.open { display: grid; animation: arrive .5s cubic-bezier(.16, 1, .3, 1); }
-@keyframes arrive { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
-.tool h3 { font-size: clamp(26px, 2.6vw, 34px); margin-bottom: 14px; }
-.tool .habit-line { font-weight: 700; font-size: 18px; line-height: 1.4; margin-bottom: 10px; }
-.tool p { color: var(--ink-2); }
-.tool dl { margin-top: 18px; font-size: 15px; border-top: 1px solid var(--line); }
-.tool dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.tool dt { color: var(--ink-2); } .tool dd { font-weight: 600; text-align: right; }
-.tool a { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--link); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.tool figure img { width: 100%; height: auto; display: block; filter: drop-shadow(0 22px 26px var(--shadow)); }
-.only-dark { display: none !important; } [data-theme="dark"] .only-dark { display: block !important; } [data-theme="dark"] .only-light { display: none !important; }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 90px); margin-top: 8px; }
 .split h2 { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 24px; }
@@ -245,16 +402,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
 
 @media (max-width: 900px) {
-  .tools { grid-template-columns: 1fr; }
-  .panels { position: static; }
-  .picker { position: static; flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }
-  .picker h4 { display: none; }
-  .picker button { white-space: nowrap; border: 1px solid var(--line); }
-  .tool, .split { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   header nav { display: none; }
-  .habit { font-size: 14px; padding: 9px 13px 9px 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -293,6 +444,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0 0 1 5.17-2.69M19 12.859a10 10 0 0 0-2.007-1.523M2 8.82a15 15 0 0 1 4.177-2.643M22 8.82a15 15 0 0 0-11.288-3.764M2 2l20 20"/></symbol>
   <symbol id="i-feather" viewBox="0 0 24 24"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1zM16 8 2 22M17.5 15H9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
   <symbol id="i-toggle" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="6"/><circle cx="16" cy="12" r="2"/></symbol>
 </svg>
 
@@ -315,243 +467,161 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
 <main id="main">
   <div class="hero wrap">
     <h1><span>Your Windows habits,</span> <span>at home on Mac.</span></h1>
-    <p class="lead">Try them on the desk below. Expat brings them to your Mac, each with its own switch.</p>
+    <p class="lead">Try them on the Mac beside the text. Expat brings them to your Mac, each with its own switch.</p>
     <a class="get" id="get" href="https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg">
       <svg class="icon"><use href="#i-download"/></svg>Download for Mac
     </a>
     <p class="fine">Free and open source. macOS 13 or newer, Apple silicon and Intel.</p>
-    <p class="fine">New in 0.4.1: <a href="#tools">monitor tools with HiDPI, a volume for each app, and more</a>.</p>
+    <p class="fine">New in 0.4.2: <a href="#tools">data use by day and month, a speed test you can size, and light or dark</a>.</p>
 
-    <div class="stage">
-      <div class="fit">
-        <div class="desk" role="group" aria-label="A practice desk with two screens. Use the buttons below to play each habit.">
-          <div class="wood"></div>
-
-          <div class="monitor one"><div class="screen" id="s1">
-            <div class="menubar"><span>Notes</span><span>File</span><span>Edit</span><span>Window</span></div>
-            <div class="ghost" style="left:6px;top:30px;width:740px;height:366px"></div>
-            <div class="win" data-id="notes" style="left:46px;top:60px;width:330px;height:236px">
-              <div class="bar-top"><i></i><i></i><i></i><b>Notes</b></div>
-              <div class="body"><div class="row" style="width:62%"></div><div class="row"></div><div class="row" style="width:88%"></div><div class="row" style="width:74%"></div><div class="row" style="width:92%"></div><div class="row" style="width:40%"></div></div>
-            </div>
-            <div class="win" data-id="web" style="left:302px;top:112px;width:392px;height:260px">
-              <div class="bar-top"><i></i><i></i><i></i><b>Browser</b></div>
-              <div class="body" data-scroll><div class="roll"></div></div>
-            </div>
-            <div class="dock">
-              <button class="app a-notes" data-app="notes" aria-label="Notes in the Dock"><svg class="icon"><use href="#i-note"/></svg></button>
-              <button class="app a-web" data-app="web" aria-label="Browser in the Dock"><svg class="icon"><use href="#i-globe"/></svg></button>
-              <button class="app a-files away" aria-label="Files in the Dock" tabindex="-1"><svg class="icon"><use href="#i-folder"/></svg></button>
-            </div>
-          </div></div>
-
-          <div class="monitor two"><div class="screen" id="s2">
-            <div class="ghost" style="left:6px;top:6px;right:6px;height:312px"></div>
-            <div class="win" data-id="music" style="left:76px;top:150px;width:220px;height:150px">
-              <div class="bar-top"><i></i><i></i><i></i><b>Music</b></div>
-              <div class="body"><div class="card-row"><u></u><div><div class="row"></div><div class="row" style="width:60%"></div></div></div><div class="row" style="width:80%"></div></div>
-            </div>
-            <div class="win" data-id="chat" style="left:22px;top:30px;width:238px;height:200px">
-              <div class="bar-top"><i></i><i></i><i></i><b>Chat</b></div>
-              <div class="body"><div class="card-row"><u></u><div><div class="row"></div><div class="row" style="width:55%"></div></div></div><div class="card-row"><u></u><div><div class="row" style="width:70%"></div><div class="row"></div></div></div><div class="row" style="width:45%"></div></div>
-            </div>
-            <div class="taskbar">
-              <button class="app a-chat" data-app="chat" aria-label="Chat on the taskbar"><svg class="icon"><use href="#i-chat"/></svg></button>
-              <button class="app a-music" data-app="music" aria-label="Music on the taskbar"><svg class="icon"><use href="#i-music"/></svg></button>
-            </div>
-          </div></div>
-
-          <button class="lamp" type="button" data-lamp aria-label="Desk lamp: switch between day and night">
-            <svg viewBox="0 0 100 108" aria-hidden="true">
-              <defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e8ff" stop-opacity=".38"/><stop offset="1" stop-color="#a5e8ff" stop-opacity="0"/></linearGradient></defs>
-              <path class="beam" d="M24 66h52l64 190H-40z" fill="url(#beam)"/>
-              <path class="cord" d="M50 -40v68"/>
-              <path class="shade" d="M36 28h28c14 6 24 20 26 36H10c2-16 12-30 26-36z"/>
-              <ellipse class="bulb" cx="50" cy="66" rx="17" ry="8"/>
-            </svg>
-          </button>
-          <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l16 7.5-6.8 1.8L10.5 20z"/></svg>
-        </div>
-      </div>
-
-      <div class="habits" role="group" aria-label="Play a habit">
-        <button class="habit" data-habit="hover"><svg class="icon glyph"><use href="#i-hover"/></svg><svg class="icon tick"><use href="#i-check"/></svg>Rest on a window</button>
-        <button class="habit" data-habit="snap"><svg class="icon glyph"><use href="#i-snap"/></svg><svg class="icon tick"><use href="#i-check"/></svg>Drag to the top</button>
-        <button class="habit" data-habit="dock"><svg class="icon glyph"><use href="#i-dock"/></svg><svg class="icon tick"><use href="#i-check"/></svg>Click the Dock</button>
-        <button class="habit" data-habit="scroll"><svg class="icon glyph"><use href="#i-scroll"/></svg><svg class="icon tick"><use href="#i-check"/></svg>Scroll smoothly</button>
-        <button class="habit" data-habit="bar"><svg class="icon glyph"><use href="#i-bar"/></svg><svg class="icon tick"><use href="#i-check"/></svg>Use the second taskbar</button>
-        <button class="habit" data-reset><svg class="icon"><use href="#i-reset"/></svg>Reset desk</button>
-      </div>
-      <p class="hint" aria-live="polite">Try the desk yourself, or press a button to watch.</p>
-    </div>
   </div>
 
   <!--
-    Adding a tool: copy one <article class="tool">, give it a new id, data-group, data-name and data-icon,
-    and add its two screenshots. The list on the left builds itself from these, groups included.
+    Adding a tool: copy one <article class="chapter">, give it a data-scene and data-name, and add its screenshots as the no-script fallback.
+    Then add a scene to SC in the script, a page to PAGES, a tile entry to TOOLS, and the 64 px tile icon to assets/icons.
   -->
-  <section class="block" id="tools">
+  <section class="story-wrap" id="tools" aria-label="Expat, with a Mac to try it on">
     <div class="wrap">
-      <h2>What's in the box</h2>
-      <p class="sub">Windows habits first, then a few tools your Mac could use. Take what you want and leave the rest; none of them needs another one switched on.</p>
-      <div class="tools">
-        <div class="picker" role="tablist" aria-label="Tools" aria-orientation="vertical"></div>
-        <div class="panels">
-
-          <article class="tool" id="snap" data-group="Windows" data-name="Window Snap" data-icon="i-snap">
-            <div>
-              <h3>Window Snap</h3>
-              <p class="habit-line">Drag a window to the top and it fills the screen.</p>
-              <p>Drag it away again and the old size comes back. An outline shows where it will land, on any screen.</p>
-              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Delay, outline, restoring size</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#window-snap">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/snap-light.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/snap-dark.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"></figure>
+      <div class="story">
+        <div class="chapters">
+          <article class="chapter" id="meet" data-scene="meet" data-name="Meet Expat">
+            <h2><svg class="icon"><use href="#i-toggle"/></svg>Meet Expat</h2>
+            <p class="habit-line">One menu bar icon, one switch for each habit.</p>
+            <p>Click the Expat icon in the Mac beside this text. Each tile switches one habit or tool on or off, and the small button next to it opens its settings. Habits start off, so you only get the ones you choose.</p>
+            <dl><div><dt>Starts</dt><dd>Hover Focus on, the rest off</dd></div><div><dt>Size</dt><dd>Under 4 MB</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md">Read the user guide</a></div>
+            
           </article>
-
-          <article class="tool" id="taskbar" data-group="Windows" data-name="Taskbar" data-icon="i-bar">
-            <div>
-              <h3>Taskbar</h3>
-              <p class="habit-line">Each screen without the Dock gets a bar of its own windows.</p>
-              <p>Click one to bring it forward, click again to minimize just that window. It behaves like the Dock, with icons that grow under the pointer.</p>
-              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Shape, position, background, labels</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#taskbar">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/taskbar-light.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/taskbar-dark.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"></figure>
-          </article>
-
-          <article class="tool" id="dock" data-group="Windows" data-name="Dock Click" data-icon="i-dock">
-            <div>
-              <h3>Dock Click</h3>
-              <p class="habit-line">Click the Dock icon of the app you are in to minimize it.</p>
-              <p>Click again to bring its windows back. With several screens, only the windows on the Dock's screen move.</p>
-              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which screens, one window or all, excluded apps</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#dock-click">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/dock-light.png" alt="Dock Click settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/dock-dark.png" alt="Dock Click settings" width="1000" height="901" loading="lazy"></figure>
-          </article>
-
-          <article class="tool" id="quit" data-group="Windows" data-name="Quit on Close" data-icon="i-quit">
-            <div>
-              <h3>Quit on Close</h3>
-              <p class="habit-line">Close the last window and the app quits.</p>
-              <p>Choose which apps do this. A minimized or hidden window keeps the app running, and unsaved work is still asked about.</p>
-              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which apps, how long to wait</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#quit-on-close">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/quitOnClose-light.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/quitOnClose-dark.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"></figure>
-          </article>
-
-          <article class="tool" id="hover" data-group="Mouse" data-name="Hover Focus" data-icon="i-hover">
-            <div>
-              <h3>Hover Focus</h3>
-              <p class="habit-line">Rest on a window and your first click counts.</p>
+          <h3 class="group">Windows and mouse</h3>
+          <article class="chapter" id="hover" data-scene="hover" data-name="Hover Focus">
+            <h2><svg class="icon"><use href="#i-hover"/></svg>Hover Focus</h2>
+            <p class="habit-line">Rest on a window and your first click counts.</p>
               <p>The window gets focus without jumping in front of the others, so nothing moves around while you point at things.</p>
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Delay, waiting for the pointer to stop, raising</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#hover-focus">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/hover-light.png" alt="Hover Focus settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/hover-dark.png" alt="Hover Focus settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#hover-focus">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/hover-light.png" alt="Hover Focus settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/hover-dark.png" alt="Hover Focus settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="scrolling" data-group="Mouse" data-name="Scrolling" data-icon="i-scroll">
-            <div>
-              <h3>Scrolling</h3>
-              <p class="habit-line">A wheel that glides, in the direction you like.</p>
+          <article class="chapter" id="snap" data-scene="snap" data-name="Window Snap">
+            <h2><svg class="icon"><use href="#i-snap"/></svg>Window Snap</h2>
+            <p class="habit-line">Drag a window to the top and it fills the screen.</p>
+              <p>Drag it away again and the old size comes back. An outline shows where it will land, on any screen.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Delay, outline, restoring size</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#window-snap">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/snap-light.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/snap-dark.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+          <article class="chapter" id="dock" data-scene="dock" data-name="Dock Click">
+            <h2><svg class="icon"><use href="#i-dock"/></svg>Dock Click</h2>
+            <p class="habit-line">Click the Dock icon of the app you are in to minimize it.</p>
+              <p>Click again to bring its windows back. With several screens, only the windows on the Dock's screen move.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which screens, one window or all, excluded apps</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#dock-click">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/dock-light.png" alt="Dock Click settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/dock-dark.png" alt="Dock Click settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+          <article class="chapter" id="scrolling" data-scene="scroll" data-name="Scrolling">
+            <h2><svg class="icon"><use href="#i-scroll"/></svg>Scrolling</h2>
+            <p class="habit-line">A wheel that glides, in the direction you like.</p>
               <p>Pick the direction for the mouse and the trackpad separately. Trackpads are left as smooth as they already are.</p>
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Step, speed, duration, keys, excluded apps</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#scrolling">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/scroll-light.png" alt="Scrolling settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/scroll-dark.png" alt="Scrolling settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#scrolling">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/scroll-light.png" alt="Scrolling settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/scroll-dark.png" alt="Scrolling settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="displays" data-group="Screen and sound" data-name="Displays" data-icon="i-display">
-            <div>
-              <h3>Displays</h3>
-              <p class="habit-line">Brightness, sound and sharper text for your monitor.</p>
-              <p>HiDPI smooths text on a low resolution monitor where macOS has a sharp mode for it, though it cannot add pixels. Brightness, monitor volume, resolution and arrangement are in the same place.</p>
+          <article class="chapter" id="taskbar" data-scene="taskbar" data-name="Taskbar">
+            <h2><svg class="icon"><use href="#i-bar"/></svg>Taskbar</h2>
+            <p class="habit-line">Each screen without the Dock gets a bar of its own windows.</p>
+              <p>Click one to bring it forward, click again to minimize just that window. It behaves like the Dock, with icons that grow under the pointer.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Shape, position, background, labels</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#taskbar">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/taskbar-light.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/taskbar-dark.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+          <article class="chapter" id="quit" data-scene="quit" data-name="Quit on Close">
+            <h2><svg class="icon"><use href="#i-quit"/></svg>Quit on Close</h2>
+            <p class="habit-line">Close the last window and the app quits.</p>
+              <p>Choose which apps do this. A minimized or hidden window keeps the app running, and unsaved work is still asked about.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which apps, how long to wait</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#quit-on-close">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/quitOnClose-light.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/quitOnClose-dark.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+          <h3 class="group">Screen and sound</h3>
+          <article class="chapter" id="displays" data-scene="displays" data-name="Displays">
+            <h2><svg class="icon"><use href="#i-display"/></svg>Displays</h2>
+            <p class="habit-line">Brightness, sound and sharper text for your monitor.</p>
+              <p>HiDPI smooths text on a low resolution monitor where macOS has a sharp mode for it, though it cannot add pixels. The resolution slider marks every size, so you see what you pick before the screen changes. Brightness, monitor volume and arrangement are in the same place, one section for each screen.</p>
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>HiDPI, size, brightness keys, contrast, names</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#displays">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/displays-light.png" alt="Displays settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/displays-dark.png" alt="Displays settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#displays">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/displays-light.png" alt="Displays settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/displays-dark.png" alt="Displays settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="mixer" data-group="Screen and sound" data-name="Volume Mixer" data-icon="i-mixer">
-            <div>
-              <h3>Volume Mixer</h3>
-              <p class="habit-line">A volume for every app.</p>
+          <article class="chapter" id="mixer" data-scene="mixer" data-name="Volume Mixer">
+            <h2><svg class="icon"><use href="#i-mixer"/></svg>Volume Mixer</h2>
+            <p class="habit-line">A volume for every app.</p>
               <p>Turn one down, or up to 400% with a limiter that keeps loud parts clean. Needs macOS 14.2 and permission to record system audio; nothing is recorded.</p>
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Boost, loudness, favorites</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#volume-mixer">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/mixer-light.png" alt="Volume Mixer settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/mixer-dark.png" alt="Volume Mixer settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#volume-mixer">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/mixer-light.png" alt="Volume Mixer settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/mixer-dark.png" alt="Volume Mixer settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="color" data-group="Screen and sound" data-name="Color Picker" data-icon="i-color">
-            <div>
-              <h3>Color Picker</h3>
-              <p class="habit-line">Point at any color and copy it.</p>
+          <article class="chapter" id="color" data-scene="color" data-name="Color Picker">
+            <h2><svg class="icon"><use href="#i-color"/></svg>Color Picker</h2>
+            <p class="habit-line">Point at any color and copy it.</p>
               <p>Click anywhere on screen. The color is copied and kept with your recent ones.</p>
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>HEX, RGB, HSL or SwiftUI</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#color-picker">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/colorPicker-light.png" alt="Color Picker settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/colorPicker-dark.png" alt="Color Picker settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#color-picker">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/colorPicker-light.png" alt="Color Picker settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/colorPicker-dark.png" alt="Color Picker settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="awake" data-group="Your Mac" data-name="Keep Awake" data-icon="i-awake">
-            <div>
-              <h3>Keep Awake</h3>
-              <p class="habit-line">No sleeping in the middle of a download.</p>
+          <h3 class="group">Your Mac</h3>
+          <article class="chapter" id="awake" data-scene="awake" data-name="Keep Awake">
+            <h2><svg class="icon"><use href="#i-awake"/></svg>Keep Awake</h2>
+            <p class="habit-line">No sleeping in the middle of a download.</p>
               <p>Keep your Mac awake until you say, for a set time, or while an app, power or a display is there. The closed lid option asks for an administrator password.</p>
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Time or conditions, screen, lid, battery</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#keep-awake">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/keepAwake-light.png" alt="Keep Awake settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/keepAwake-dark.png" alt="Keep Awake settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#keep-awake">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/keepAwake-light.png" alt="Keep Awake settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/keepAwake-dark.png" alt="Keep Awake settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="network" data-group="Your Mac" data-name="Network" data-icon="i-network">
-            <div>
-              <h3>Network</h3>
-              <p class="habit-line">See what is coming in and going out.</p>
-              <p>Live traffic, session totals, your local address and a speed test. It can also sit in the menu bar.</p>
-              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Units, menu bar style, font and color</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#network">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/network-light.png" alt="Network settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/network-dark.png" alt="Network settings" width="1000" height="901" loading="lazy"></figure>
+          <article class="chapter" id="network" data-scene="network" data-name="Network">
+            <h2><svg class="icon"><use href="#i-network"/></svg>Network</h2>
+            <p class="habit-line">See what is coming in and going out.</p>
+              <p>Live traffic, how much you used each day and month with a history you can filter, your local address and a speed test you can size by time and data. It can also sit in the menu bar, on a background you choose.</p>
+              <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Units, speed test size and time, menu bar style and background</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#network">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/network-light.png" alt="Network settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/network-dark.png" alt="Network settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="system" data-group="Your Mac" data-name="System" data-icon="i-system">
-            <div>
-              <h3>System</h3>
-              <p class="habit-line">A task manager you can leave in the menu bar.</p>
+          <article class="chapter" id="system" data-scene="system" data-name="System">
+            <h2><svg class="icon"><use href="#i-system"/></svg>System</h2>
+            <p class="habit-line">A task manager you can leave in the menu bar.</p>
               <p>Processor, graphics, memory, temperatures, power and battery health, with graphs and the apps using the most energy.</p>
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Figures, order, style, font and color</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#system">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/system-light.png" alt="System settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/system-dark.png" alt="System settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#system">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/system-light.png" alt="System settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/system-dark.png" alt="System settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="cleaner" data-group="Your Mac" data-name="Cleaner" data-icon="i-clean">
-            <div>
-              <h3>Cleaner</h3>
-              <p class="habit-line">Space back from files your Mac can do without.</p>
+          <article class="chapter" id="cleaner" data-scene="cleaner" data-name="Cleaner">
+            <h2><svg class="icon"><use href="#i-clean"/></svg>Cleaner</h2>
+            <p class="habit-line">Space back from files your Mac can do without.</p>
               <p>Scan, look through what was found, then move it to the Trash. Files in use are left alone.</p>
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>What to look for, age, schedule</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#cleaner">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/cleaner-light.png" alt="Cleaner settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/cleaner-dark.png" alt="Cleaner settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#cleaner">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/cleaner-light.png" alt="Cleaner settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/cleaner-dark.png" alt="Cleaner settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
-          <article class="tool" id="uninstaller" data-group="Your Mac" data-name="Uninstaller" data-icon="i-trash">
-            <div>
-              <h3>Uninstaller</h3>
-              <p class="habit-line">Remove an app and what it leaves behind.</p>
-              <p>Each file says why it was found. Everything goes to the Trash, so you can put it back.</p>
+          <article class="chapter" id="uninstaller" data-scene="uninstaller" data-name="Uninstaller">
+            <h2><svg class="icon"><use href="#i-trash"/></svg>Uninstaller</h2>
+            <p class="habit-line">Remove an app and what it leaves behind.</p>
+              <p>Each file says why it was found. Everything goes to the Trash, so you can put it back, and an arrow takes you back to the list at any step.</p>
               <dl><div><dt>Starts</dt><dd>On</dd></div><div><dt>You can set</dt><dd>Which files go, one by one</dd></div></dl>
-              <a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#uninstaller">Read how it works</a>
-            </div>
-            <figure><img class="only-light" src="assets/shots/uninstaller-light.png" alt="Uninstaller settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/uninstaller-dark.png" alt="Uninstaller settings" width="1000" height="901" loading="lazy"></figure>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#uninstaller">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/uninstaller-light.png" alt="Uninstaller settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/uninstaller-dark.png" alt="Uninstaller settings" width="1000" height="901" loading="lazy"></figure>
           </article>
-
+          <h3 class="group">Your way</h3>
+          <article class="chapter" id="yours" data-scene="yours" data-name="Your way">
+            <h2><svg class="icon"><use href="#i-sun"/></svg>Your way</h2>
+            <p class="habit-line">Light, dark, or whatever macOS says.</p>
+            <p>Appearance in General, and the round button in the panel, set Expat's own look: System, Light in warm paper tones, or Dark in dark ash. Everything else is one switch away.</p>
+            <dl><div><dt>Starts</dt><dd>System</dd></div><div><dt>You can set</dt><dd>Appearance, login, Dock and menu bar icons, updates</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#general-settings">Read about General settings</a></div>
+            
+          </article>
+        </div>
+        <div class="mac-col">
+          <div class="mac-wrap">
+            <div class="mac-fit" id="mac-fit"></div>
+            <div class="mac-note"><span><b data-chapter>Meet Expat</b> &middot; <span data-hint>Click the Expat icon in the menu bar.</span></span><button class="ghostbtn" type="button" data-reset>Reset</button></div>
+          </div>
         </div>
       </div>
     </div>
@@ -638,278 +708,1172 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   new IntersectionObserver(function (e) { header.classList.toggle('stuck', !e[0].isIntersecting && e[0].boundingClientRect.top < 80); },
     { rootMargin: '-70px 0px 0px 0px' }).observe($('#get'));
 
-  /* Tool list, built from the articles so a new tool is one new block. */
-  var picker = $('.picker'), tools = $$('.tool'), groups = {};
-  tools.forEach(function (t) { (groups[t.dataset.group] = groups[t.dataset.group] || []).push(t); });
-  var tabs = [];
-  Object.keys(groups).forEach(function (name) {
-    var h = document.createElement('h4');
-    h.textContent = name;
-    picker.appendChild(h);
-    groups[name].forEach(function (tool) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-controls', tool.id);
-      b.innerHTML = '<svg class="icon"><use href="#' + tool.dataset.icon + '"/></svg>' + tool.dataset.name;
-      b.addEventListener('click', function () { show(tool); });
-      picker.appendChild(b);
-      tool.setAttribute('role', 'tabpanel');
-      tabs.push({ button: b, tool: tool });
-    });
-  });
-  function show(tool) {
-    tabs.forEach(function (t) {
-      var on = t.tool === tool;
-      t.button.setAttribute('aria-selected', on);
-      t.button.tabIndex = on ? 0 : -1;
-      t.tool.classList.toggle('open', on);
-    });
-  }
-  picker.addEventListener('keydown', function (e) {
-    var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    var i = tabs.findIndex(function (t) { return t.button === document.activeElement; });
-    var next = tabs[(i + step + tabs.length) % tabs.length];
-    next.button.focus();
-    show(next.tool);
-  });
-  show(tabs[0].tool);
+  /* ======================= The simulated Mac ======================= */
+  var IC = 'assets/icons/';
+  var TOOLS = [
+    { id: 'hover', name: 'Hover Focus', icon: 'hover', on: true },
+    { id: 'snap', name: 'Window Snap', icon: 'snap' },
+    { id: 'dock', name: 'Dock Click', icon: 'dock' },
+    { id: 'scroll', name: 'Scrolling', icon: 'scroll' },
+    { id: 'taskbar', name: 'Taskbar', icon: 'taskbar' },
+    { id: 'quit', name: 'Quit on Close', icon: 'quit' },
+    { id: 'awake', name: 'Keep Awake', icon: 'awake' },
+    { id: 'displays', name: 'Displays', icon: 'display', on: true, tool: true },
+    { id: 'mixer', name: 'Volume Mixer', icon: 'mixer', tool: true },
+    { id: 'network', name: 'Network', icon: 'network', on: true, tool: true },
+    { id: 'system', name: 'System', icon: 'system', on: true, tool: true },
+    { id: 'color', name: 'Color Picker', icon: 'color', on: true, tool: true },
+    { id: 'cleaner', name: 'Cleaner', icon: 'cleaner', on: true, tool: true },
+    { id: 'uninstaller', name: 'Uninstaller', icon: 'uninstall', on: true, tool: true }
+  ];
+  var TOOL = {};
+  TOOLS.forEach(function (t) { TOOL[t.id] = t; });
 
-  /* The practice desk. */
-  var desk = $('.desk'), fit = $('.fit'), cursor = $('.cursor'), hint = $('.hint'), scale = 1;
+  var S = {};
+  function freshState() {
+    S = {
+      on: {}, look: 'system', tab: 'controls', panel: false, win: false, page: 'general',
+      colors: ['#2F7FEE', '#1B1C1E', '#F38BA8'], bright: 80, res: 3, hidpi: false, dither: true, profile: 'Default',
+      mix: { Music: 100, Browser: 100, Chat: 70, Video: 150 }, muted: {},
+      barShown: true, barBg: 'none', barShape: 'rounded', barOpacity: 100, bits: false,
+      speed: { engine: 'Cloudflare', auto: true, mb: 100, sec: 15, streams: 4 }, speedState: 'idle', speedFig: null, speedLive: null,
+      range: 'days', dir: 'both', iface: 'all', scrollReverse: false,
+      unApp: null, unStep: 'list', unTick: {}, clStep: 'idle', clTick: {}, clFreed: 0, colorFmt: 'HEX', awakeFor: 'Until I say', apps: ['Sketchbook', 'Pixelmate', 'TextForge', 'Tunebox', 'Vidlet', 'Notely'],
+      saved: {}, sleeping: false
+    };
+    TOOLS.forEach(function (t) { S.on[t.id] = !!t.on; });
+  }
+  freshState();
+
+  /* A tiny builder, and delegated events: every control in the Mac names its action in data-act. */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var storyEl = $('.story'), macCol = $('.mac-col'), fit = $('.mac-fit'), mac, cursor, scale = 1, compact = false, hintEl = $('.mac-note [data-hint]');
+  var wins = {}, apps = {}, topZ = 10, focused = null, run = 0, resting = null, drag = null;
+  var HOME = {
+    wide: { notes: { x: 34, y: 62, w: 300, h: 214 }, web: { x: 232, y: 142, w: 380, h: 272 }, chat: { x: 392, y: 56, w: 236, h: 160 }, full: { x: 6, y: 32, w: 948, h: 516 } },
+    tight: { notes: { x: 12, y: 40, w: 238, h: 172 }, web: { x: 120, y: 118, w: 300, h: 214 }, chat: { x: 270, y: 44, w: 232, h: 140 }, full: { x: 6, y: 32, w: 508, h: 410 } }
+  };
+  function homes() { return compact ? HOME.tight : HOME.wide; }
+  function hint(text) { if (hintEl) hintEl.textContent = text; }
+  function look() { return S.look === 'system' ? root.dataset.theme : S.look; }
+  function ic(id) { return IC + TOOL[id].icon + '.png'; }
+
+  function macHTML() {
+    var roll = '';
+    for (var i = 0; i < 12; i++) roll += '<div class="card-row"><u></u><div><div class="row" style="width:' + (55 + (i * 17) % 40) + '%"></div><div class="row" style="width:' + (80 - (i * 11) % 35) + '%"></div></div></div>';
+    var win = function (id, title, body, extra) {
+      return '<div class="win" data-id="' + id + '"><div class="bar-top"><i data-act="close" role="button" aria-label="Close ' + title + '"></i><i data-act="mini" role="button" aria-label="Minimize ' + title + '"></i><i></i><b>' + title + '</b></div><div class="body"' + (extra || '') + '>' + body + '</div></div>';
+    };
+    var link = function (cls, tip, href, glyph) { return '<a class="app link ' + cls + '" data-tip="' + tip + '" href="' + href + '" target="_blank" rel="noopener" aria-label="' + tip + '"><svg><use href="#' + glyph + '"/></svg></a>'; };
+    var tb = function (id, name, cls) { return '<button class="tb" data-app="' + id + '"><span class="app ' + cls + '" style="width:24px;height:24px;border-radius:7px;box-shadow:none"></span>' + name + '</button>'; };
+    return '<div class="wall"></div><div class="tint"></div>' +
+      '<div class="mb" role="presentation"><span class="it app-name" data-appname>Notes</span><span class="menus"><span class="it">File</span><span class="it">Edit</span><span class="it">Window</span><span class="it">Help</span></span><span class="sp"></span>' +
+      '<span class="status net" data-act="netbar" data-status="net"></span><span class="status gauge" data-status="sys"></span>' +
+      '<button class="status" data-act="panel" data-status="expat" aria-label="Expat menu bar icon: open the panel" aria-expanded="false"><img src="' + IC + 'expat.png" alt=""></button><span class="it" style="font-weight:500">Tue 9:41</span></div>' +
+      win('notes', 'Notes', '<div class="swatches"><s style="background:#2F7FEE"></s><s style="background:#F38BA8"></s><s style="background:#35C46B"></s><s style="background:#F5BD4F"></s></div><div class="row" style="width:62%"></div><div class="row"></div><div class="row" style="width:88%"></div><div class="row" style="width:74%"></div><div class="row" style="width:92%"></div>') +
+      win('web', 'Browser', '<div class="roll">' + roll + '</div>', ' data-scroll') +
+      win('chat', 'Chat', '<div class="card-row"><u></u><div><div class="row"></div><div class="row" style="width:55%"></div></div></div><div class="card-row"><u></u><div><div class="row" style="width:70%"></div><div class="row"></div></div></div><div class="card-row"><u></u><div><div class="row"></div></div></div>') +
+      '<div class="ghost"></div>' +
+      '<div class="dock" role="toolbar" aria-label="Dock"><button class="app a-notes" data-app="notes" aria-label="Notes in the Dock"><svg><use href="#i-note"/></svg></button><button class="app a-web" data-app="web" aria-label="Browser in the Dock"><svg><use href="#i-globe"/></svg></button><button class="app a-chat" data-app="chat" aria-label="Chat in the Dock"><svg><use href="#i-chat"/></svg></button><span class="sep"></span>' +
+      link('a-dl', 'Download Expat', 'https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg', 'i-download') + link('a-gh', 'Expat on GitHub', 'https://github.com/jhrahman/expat', 'i-globe') + link('a-guide', 'User guide', 'https://github.com/jhrahman/expat/blob/main/user-guide.md', 'i-note') + '</div>' +
+      '<div class="taskbar" role="toolbar" aria-label="Taskbar">' + tb('notes', 'Notes', 'a-notes') + tb('web', 'Browser', 'a-web') + tb('chat', 'Chat', 'a-chat') + '</div>' +
+      '<div class="panel" role="dialog" aria-label="Expat panel"></div>' +
+      '<div class="settings" role="dialog" aria-label="Expat settings"><div class="st-side"></div><div class="st-main"></div></div>' +
+      '<div class="awakebar" role="status"></div><div class="toasts" aria-live="polite"></div><div class="loupe"><span></span></div><div class="sleepveil"><span>Mac asleep. Click to wake.</span></div>' +
+      '<svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l16 7.5-6.8 1.8L10.5 20z"/></svg><div class="sim-tag">SIMULATED</div>';
+  }
+
+  /* Fit: drawn at a fixed size, scaled to the room it has. */
   function size() {
-    var tall = fit.parentNode.clientWidth < 620;
-    fit.classList.toggle('tall', tall);
-    scale = fit.clientWidth / (tall ? 778 : 1160);
-    desk.style.transform = 'scale(' + scale + ')';
+    var avail = macCol.clientWidth - (innerWidth <= 1000 ? 40 : 0);
+    if (avail <= 0) return;
+    var wasCompact = compact;
+    compact = innerWidth < 700;
+    var dw = compact ? 520 : 960, dh = compact ? 540 : 640;
+    var maxH = innerWidth <= 1000 ? Math.min(innerHeight * (compact ? .5 : .54), 560) : innerHeight - 170;
+    scale = Math.min(avail / dw, Math.max(maxH, 280) / dh);
+    fit.style.width = Math.floor(dw * scale) + 'px';
+    fit.style.height = Math.floor(dh * scale) + 'px';
+    fit.classList.toggle('compact', compact);
+    if (!mac) return;
+    mac.classList.toggle('compact', compact);
+    mac.style.transform = 'scale(' + scale + ')';
+    if (wasCompact !== compact) layout(true);
+    placePanel();
   }
-  new ResizeObserver(size).observe(fit);
-  size();
 
-  // A long page for the browser window.
-  var roll = $('.roll'), html = '';
-  for (var i = 0; i < 12; i++) html += '<div class="card-row"><u></u><div><div class="row" style="width:' + (55 + (i * 17) % 40) + '%"></div><div class="row" style="width:' + (80 - (i * 11) % 35) + '%"></div></div></div>';
-  roll.innerHTML = html;
+  function buildMac() {
+    fit.innerHTML = '<div class="mac" id="mac" role="application" aria-label="A simulated Mac running Expat. Everything in it is pretend.">' + macHTML() + '</div>';
+    mac = $('#mac');
+    cursor = $('.cursor', mac);
+    $$('.win', mac).forEach(function (el) { wins[el.dataset.id] = { el: el, id: el.dataset.id, away: false, gone: false, full: null, z: 0 }; });
+    $$('.dock [data-app], .taskbar [data-app]', mac).forEach(function (el) { (apps[el.dataset.app] = apps[el.dataset.app] || []).push(el); });
+    mac.addEventListener('click', onClick);
+    mac.addEventListener('input', onInput);
+    mac.addEventListener('change', onInput);
+    wireDesk();
+    size();
+    look_();
+  }
 
-  var wins = {}, apps = {}, top = 10;
-  $$('.win', desk).forEach(function (el) {
-    var s = el.style;
-    wins[el.dataset.id] = { el: el, screen: el.closest('.screen'), home: { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) }, away: false, full: null, z: 0 };
-  });
-  $$('[data-app]', desk).forEach(function (el) { apps[el.dataset.app] = el; });
-  var focused = null;
+  function look_() { if (mac) mac.dataset.look = look(); }
 
+  /* ---- desktop windows: the habits ---- */
   function place(w, r) { var s = w.el.style; s.left = r.x + 'px'; s.top = r.y + 'px'; s.width = r.w + 'px'; s.height = r.h + 'px'; }
   function rect(w) { var s = w.el.style; return { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) }; }
-  function raise(w) { w.z = ++top; w.el.style.zIndex = w.z; }
+  function raise(w) { w.z = ++topZ; w.el.style.zIndex = w.z; }
+  function appEls(id) { return apps[id] || []; }
   function mark() {
     Object.keys(wins).forEach(function (id) {
-      var w = wins[id];
-      w.el.classList.toggle('focus', focused === w && !w.away);
-      if (apps[id]) { apps[id].classList.toggle('on', focused === w && !w.away); apps[id].classList.toggle('away', w.away); }
+      var w = wins[id], on = focused === w && !w.away && !w.gone;
+      w.el.classList.toggle('focus', on);
+      appEls(id).forEach(function (a) { a.classList.toggle('on', on); a.classList.toggle('away', w.away || w.gone); a.classList.toggle('off', !!w.quit); });
     });
-    var front = focused && focused.el.dataset.id;
-    if (front === 'notes' || front === 'web') $('.menubar span').textContent = front === 'notes' ? 'Notes' : 'Browser';
+    var f = focused && !focused.away && !focused.gone ? focused.id : null;
+    var name = $('[data-appname]', mac);
+    if (name) name.textContent = f ? { notes: 'Notes', web: 'Browser', chat: 'Chat' }[f] : 'Finder';
   }
   function focus(w, andRaise) { focused = w; if (andRaise) raise(w); mark(); }
+  function inView(w) { return !w.away && !w.gone; }
 
-  var done = {};
-  function did(habit, text) {
-    var chip = $('[data-habit="' + habit + '"]');
-    if (chip) chip.classList.add('done');
-    done[habit] = true;
-    hint.textContent = text;
-    if (Object.keys(done).length === 5) hint.textContent = 'That is all five on this desk. Expat does the same on your Mac, and there is more below.';
-  }
-
-  /* Minimize into the icon, and back out of it. */
-  function icon(w) {
-    var a = apps[w.el.dataset.id].getBoundingClientRect(), s = w.screen.getBoundingClientRect();
-    return { x: (a.left + a.width / 2 - s.left) / scale, y: (a.top + a.height / 2 - s.top) / scale };
-  }
   function minimize(w) {
-    var r = rect(w), t = icon(w);
+    var r = rect(w), a = appEls(w.id).filter(function (e) { return e.offsetParent; })[0] || appEls(w.id)[0];
+    var ab = a.getBoundingClientRect(), mb = mac.getBoundingClientRect();
+    var tx = (ab.left + ab.width / 2 - mb.left) / scale, ty = (ab.top + ab.height / 2 - mb.top) / scale;
     w.el.classList.add('smooth');
-    w.el.style.transform = 'translate(' + (t.x - r.x - r.w * .05) + 'px,' + (t.y - r.y - r.h * .05) + 'px) scale(.1)';
+    w.el.style.transform = 'translate(' + (tx - r.x - r.w * .05) + 'px,' + (ty - r.y - r.h * .05) + 'px) scale(.1)';
     w.away = true;
     w.el.classList.add('away');
     if (focused === w) focused = null;
     mark();
   }
   function restore(w) {
-    w.away = false;
-    w.el.classList.remove('away');
-    w.el.style.transform = '';
+    w.gone = false; w.quit = false; w.el.classList.remove('gone');
+    w.away = false; w.el.classList.remove('away'); w.el.style.transform = '';
     focus(w, true);
   }
-  function press(id, habit) {
-    var w = wins[id], a = apps[id];
-    a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop');
-    var second = habit === 'bar';
-    if (w.away) { restore(w); did(habit, second ? 'Back again, and only that window.' : 'Click once more to bring it back, as often as you like.'); }
-    else if (focused === w) { minimize(w); did(habit, second ? 'Only this window left. The other screen did not move.' : 'Minimized. Click the icon again.'); }
-    else { focus(w, true); hint.textContent = 'That brought it forward. Click it again to minimize.'; }
-  }
-  $$('.dock [data-app]', desk).forEach(function (b) { b.addEventListener('click', function () { stop(); press(b.dataset.app, 'dock'); }); });
-  $$('.taskbar [data-app]', desk).forEach(function (b) { b.addEventListener('click', function () { stop(); press(b.dataset.app, 'bar'); }); });
+  function hop(id) { appEls(id).forEach(function (a) { a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); }); }
 
-  /* Rest on a window to focus it, without raising. */
-  var resting = null;
-  Object.keys(wins).forEach(function (id) {
+  function press(id, via) {
     var w = wins[id];
-    w.el.addEventListener('pointerenter', function (e) {
-      if (e.pointerType !== 'mouse' || drag) return;
-      resting = setTimeout(function () { if (focused !== w) { focus(w, false); did('hover', 'Focused, and it stayed where it was.'); } }, 250);
-    });
-    w.el.addEventListener('pointerleave', function () { clearTimeout(resting); });
-    w.el.addEventListener('pointerdown', function () { stop(); clearTimeout(resting); focus(w, true); });
-  });
+    hop(id);
+    var off = via === 'bar' ? !S.on.taskbar : !S.on.dock;
+    if (w.gone) { restore(w); return hint('Opened again.'); }
+    if (w.away) { restore(w); return hint(via === 'bar' ? 'Back again, and only that window.' : 'Click once more to bring it back, as often as you like.'); }
+    if (focused === w) {
+      if (via === 'bar' && off) { return hint('The Taskbar is off, so this bar does nothing. Switch it on in the panel.'); }
+      if (via !== 'bar' && off) { return hint('Dock Click is off, so a click on the active app does nothing, as on a plain Mac. Switch it on in the panel.'); }
+      minimize(w);
+      return hint(via === 'bar' ? 'Only this window left. Nothing else moved.' : 'Minimized. Click the icon again.');
+    }
+    focus(w, true);
+    hint('That brought it forward. Click it again to minimize.');
+  }
 
-  /* Drag to the top to fill the screen. */
-  var drag = null;
-  function fullRect(screen) { return screen.id === 's1' ? { x: 6, y: 30, w: 740, h: 366 } : { x: 6, y: 6, w: screen.clientWidth - 12, h: 312 }; }
-  function ghost(screen) { return $('.ghost', screen); }
+  function closeWin(w) {
+    if (S.on.quit) {
+      w.gone = true; w.quit = true; w.el.classList.add('gone'); if (focused === w) focused = null; mark();
+      toast('Quit on Close', w.el.querySelector('b').textContent + ' quit when its last window closed.');
+      hint('That was its last window, so the app quit. Click its icon to open it again.');
+    } else {
+      w.gone = true; w.el.classList.add('gone'); if (focused === w) focused = null; mark();
+      hint('The window closed, but the app is still running (see its dot). Quit on Close is off.');
+    }
+  }
+
+  var FULL_HINT = 'Filled. Drag it down again for the old size.';
+  function ghost() { return $('.ghost', mac); }
   function toTop(w) {
     if (!w.full) w.full = rect(w);
     w.el.classList.add('smooth');
-    place(w, fullRect(w.screen));
-    did('snap', 'Filled. Drag it down again for the old size.');
+    place(w, homes().full);
+    hint(FULL_HINT);
   }
-  Object.keys(wins).forEach(function (id) {
-    var w = wins[id], bar = $('.bar-top', w.el);
-    bar.addEventListener('pointerdown', function (e) {
-      if (e.button > 0) return;
-      var r = rect(w);
-      drag = { w: w, x: e.clientX, y: e.clientY, r: r, top: false };
-      w.el.classList.remove('smooth');
-      bar.setPointerCapture(e.pointerId);
-    });
-    bar.addEventListener('pointermove', function (e) {
-      if (!drag || drag.w !== w) return;
-      var dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale;
-      if (w.full && Math.abs(dx) + Math.abs(dy) > 6) {
-        // Give the old size back, keeping the pointer on the title bar.
-        var box = w.screen.getBoundingClientRect(), px = (e.clientX - box.left) / scale, share = (px - drag.r.x) / drag.r.w;
-        drag.r = { x: px - w.full.w * share - dx, y: drag.r.y, w: w.full.w, h: w.full.h };
-        w.full = null;
-        hint.textContent = 'The old size is back.';
-      }
-      var screen = w.screen.getBoundingClientRect(), area = w.screen;
-      var x = Math.max(-drag.r.w + 60, Math.min(area.clientWidth - 60, drag.r.x + dx));
-      var y = Math.max(area.id === 's1' ? 24 : 0, Math.min(area.clientHeight - 70, drag.r.y + dy));
-      place(w, { x: x, y: y, w: drag.r.w, h: drag.r.h });
-      drag.top = (e.clientY - screen.top) / scale < (area.id === 's1' ? 30 : 16);
-      ghost(area).classList.toggle('show', drag.top);
-    });
-    var end = function () {
-      if (!drag || drag.w !== w) return;
-      ghost(w.screen).classList.remove('show');
-      if (drag.top) toTop(w);
-      drag = null;
-    };
-    bar.addEventListener('pointerup', end);
-    bar.addEventListener('pointercancel', end);
-  });
 
-  /* A wheel that glides. The page still scrolls once the window reaches either end. */
-  var area = $('[data-scroll]'), aim = 0, at = 0, gliding = null;
-  function limit() { return roll.scrollHeight - area.clientHeight + 24; }
+  function wireDesk() {
+    Object.keys(wins).forEach(function (id) {
+      var w = wins[id], bar = $('.bar-top', w.el);
+      w.el.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse' || drag || !S.on.hover) return;
+        clearTimeout(resting);
+        resting = setTimeout(function () { if (focused !== w && inView(w)) { focus(w, false); hint('Focused, and it stayed where it was.'); } }, 250);
+      });
+      w.el.addEventListener('pointerleave', function () { clearTimeout(resting); });
+      w.el.addEventListener('pointerdown', function () { stop(); clearTimeout(resting); focus(w, true); });
+      bar.addEventListener('pointerdown', function (e) {
+        if (e.button > 0 || e.target.closest('[data-act]')) return;
+        drag = { w: w, x: e.clientX, y: e.clientY, r: rect(w), top: false };
+        w.el.classList.remove('smooth');
+        bar.setPointerCapture(e.pointerId);
+      });
+      bar.addEventListener('pointermove', function (e) {
+        if (!drag || drag.w !== w) return;
+        var dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale, box = mac.getBoundingClientRect();
+        if (w.full && Math.abs(dx) + Math.abs(dy) > 6) {
+          var px = (e.clientX - box.left) / scale, share = (px - drag.r.x) / drag.r.w, was = w.full;
+          drag.r = { x: px - was.w * share - dx, y: drag.r.y, w: was.w, h: was.h };
+          w.full = null;
+          hint('The old size is back.');
+        }
+        var W = mac.clientWidth, H = mac.clientHeight;
+        place(w, { x: Math.max(-drag.r.w + 60, Math.min(W - 60, drag.r.x + dx)), y: Math.max(28, Math.min(H - 90, drag.r.y + dy)), w: drag.r.w, h: drag.r.h });
+        drag.top = S.on.snap && (e.clientY - box.top) / scale < 40;
+        ghost().classList.toggle('show', drag.top);
+        if (drag.top) { var f = homes().full, g = ghost().style; g.left = f.x + 'px'; g.top = f.y + 'px'; g.width = f.w + 'px'; g.height = f.h + 'px'; }
+      });
+      var end = function () {
+        if (!drag || drag.w !== w) return;
+        ghost().classList.remove('show');
+        if (drag.top) toTop(w);
+        else if (!S.on.snap && (rect(w).y < 36)) hint('Window Snap is off, so the window stays small. Switch it on in the panel.');
+        drag = null;
+      };
+      bar.addEventListener('pointerup', end);
+      bar.addEventListener('pointercancel', end);
+    });
+    wireScroll();
+    layout(true);
+  }
+
+  /* A wheel that glides when Scrolling is on, and steps when it is not. */
+  var roll, area, aim = 0, at = 0, gliding = null;
+  function limit() { return Math.max(0, roll.scrollHeight - area.clientHeight + 24); }
   function glide() {
     at += (aim - at) * (still ? 1 : .14);
     if (Math.abs(aim - at) < .4) at = aim;
     roll.style.transform = 'translateY(' + -at + 'px)';
     gliding = at === aim ? null : requestAnimationFrame(glide);
   }
-  function scrollBy(d) { aim = Math.max(0, Math.min(limit(), aim + d)); if (!gliding) gliding = requestAnimationFrame(glide); }
-  area.addEventListener('wheel', function (e) {
-    var d = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaY;
-    if ((d < 0 && aim <= 0) || (d > 0 && aim >= limit())) return;
-    e.preventDefault();
-    stop();
-    scrollBy(d);
-    did('scroll', 'Smooth, and the page keeps its place when you reach the end.');
-  }, { passive: false });
-  var touchY = null;
-  area.addEventListener('touchstart', function (e) { touchY = e.touches[0].clientY; }, { passive: true });
-  area.addEventListener('touchmove', function (e) { var y = e.touches[0].clientY; scrollBy((touchY - y) / scale); touchY = y; e.preventDefault(); did('scroll', 'Smooth scrolling.'); }, { passive: false });
-
-  /* Buttons that play each habit, for keyboards, touch and the curious. */
-  var run = 0;
-  function stop() { run++; cursor.classList.remove('show'); $$('.habit.playing').forEach(function (h) { h.classList.remove('playing'); }); $$('.ghost', desk).forEach(function (g) { g.classList.remove('show'); }); }
-  function wait(ms) { var mine = run; return new Promise(function (ok, no) { setTimeout(function () { mine === run ? ok() : no(); }, still ? 0 : ms); }); }
-  function point(el, fx, fy) {
-    var a = el.getBoundingClientRect(), d = desk.getBoundingClientRect();
-    cursor.classList.add('show');
-    cursor.style.transform = 'translate(' + ((a.left - d.left + a.width * fx) / scale) + 'px,' + ((a.top - d.top + a.height * fy) / scale) + 'px)';
-    return wait(820);
+  function scrollBy(d) {
+    aim = Math.max(0, Math.min(limit(), aim + (S.scrollReverse ? -d : d)));
+    if (!S.on.scroll) { at = aim; roll.style.transform = 'translateY(' + -at + 'px)'; return; }
+    if (!gliding) gliding = requestAnimationFrame(glide);
   }
-  var plays = {
-    hover: function () {
-      var w = wins.notes;
-      if (w.away) restore(w);
-      focus(wins.web, true);
-      return point(w.el, .3, .5).then(function () { return wait(250); }).then(function () { focus(w, false); did('hover', 'Focused, and it stayed behind the other window.'); });
-    },
-    snap: function () {
-      var w = wins.notes, bar = $('.bar-top', w.el);
-      if (w.away) restore(w);
-      if (w.full) { w.el.classList.add('smooth'); place(w, w.full); w.full = null; }
-      focus(w, true);
-      return wait(300).then(function () { return point(bar, .5, .5); }).then(function () {
-        w.full = rect(w);
-        w.el.classList.add('smooth');
-        place(w, { x: 206, y: 26, w: w.full.w, h: w.full.h });
-        ghost(w.screen).classList.add('show');
-        return point(w.screen, .5, .06);
-      }).then(function () { return wait(250); }).then(function () { ghost(w.screen).classList.remove('show'); toTop(w); });
-    },
-    dock: function () {
-      var w = wins.web;
-      if (w.away) restore(w);
-      focus(w, true);
-      return point(apps.web, .6, .6).then(function () { press('web', 'dock'); return wait(1100); }).then(function () { press('web', 'dock'); });
-    },
-    scroll: function () {
-      var w = wins.web;
-      if (w.away) restore(w);
-      focus(w, true);
-      return point(area, .6, .5).then(function () { scrollBy(aim > limit() / 2 ? -90 : 90); return wait(220); }).then(function () { scrollBy(aim > limit() / 2 ? -90 : 90); did('scroll', 'Each notch glides instead of jumping.'); return wait(700); });
-    },
-    bar: function () {
-      var w = wins.chat;
-      if (w.away) restore(w);
-      focus(w, true);
-      return point(apps.chat, .6, .6).then(function () { press('chat', 'bar'); return wait(1100); }).then(function () { press('chat', 'bar'); });
-    }
-  };
-  $$('[data-habit]').forEach(function (chip) {
-    chip.addEventListener('click', function () {
+  function wireScroll() {
+    area = $('[data-scroll]', mac); roll = $('.roll', mac);
+    area.addEventListener('wheel', function (e) {
+      var d = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaY;
+      var eff = S.scrollReverse ? -d : d;
+      if ((eff < 0 && aim <= 0) || (eff > 0 && aim >= limit())) return;
+      e.preventDefault();
       stop();
-      chip.classList.add('playing');
-      plays[chip.dataset.habit]().then(function () { return wait(700); }).then(function () { cursor.classList.remove('show'); chip.classList.remove('playing'); }, function () {});
-    });
-  });
-  function reset() {
-    stop();
-    done = {};
-    $$('.habit.done').forEach(function (h) { h.classList.remove('done'); });
+      // Without Expat a notched wheel jumps a few lines at a time.
+      scrollBy(S.on.scroll ? d : (d > 0 ? 60 : -60));
+      hint(S.on.scroll ? 'Smooth, and the page keeps its place when you reach the end.' : 'Scrolling is off: each notch jumps. Switch it on in the panel.');
+    }, { passive: false });
+    var ty = null;
+    area.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+    area.addEventListener('touchmove', function (e) { var y = e.touches[0].clientY; var d = (ty - y) / scale; ty = y; aim = Math.max(0, Math.min(limit(), aim + d)); at = aim; roll.style.transform = 'translateY(' + -at + 'px)'; e.preventDefault(); }, { passive: false });
+  }
+
+  /* Put the windows where this size wants them. */
+  function layout(hard) {
+    var h = homes();
     Object.keys(wins).forEach(function (id) {
       var w = wins[id];
-      w.el.classList.add('smooth');
-      w.away = false; w.full = null;
-      w.el.classList.remove('away');
-      w.el.style.transform = '';
-      place(w, w.home);
+      if (hard) { w.el.classList.remove('smooth'); w.full = null; w.el.style.transform = ''; place(w, h[id]); if (w.away) { w.away = false; w.el.classList.remove('away'); } }
     });
-    ['music', 'chat', 'notes', 'web'].forEach(function (id) { raise(wins[id]); });
-    focus(wins.web, false);
-    aim = 0; scrollBy(0);
-    hint.textContent = 'Try the desk yourself, or press a button to watch.';
+    ['chat', 'notes', 'web'].forEach(function (id) { raise(wins[id]); });
+    mark();
   }
-  $('[data-reset]').addEventListener('click', reset);
-  reset();
+
+  function resetDesk() {
+    stop();
+    Object.keys(wins).forEach(function (id) {
+      var w = wins[id];
+      w.gone = false; w.quit = false; w.el.classList.remove('gone');
+      w.away = false; w.el.classList.remove('away'); w.el.style.transform = ''; w.full = null;
+      w.el.classList.add('smooth');
+      place(w, homes()[id]);
+    });
+    ['chat', 'notes', 'web'].forEach(function (id) { raise(wins[id]); });
+    focus(wins.web, false);
+    aim = 0; at = 0; if (roll) roll.style.transform = '';
+  }
+
+  /* ---- the cursor and cancel token the scenes use ---- */
+  function stop() {
+    run++;
+    if (cursor) cursor.classList.remove('show');
+    $$('.try.playing').forEach(function (b) { b.classList.remove('playing'); });
+    if (mac) { $('.ghost', mac).classList.remove('show'); mac.classList.remove('picking'); $('.loupe', mac).classList.remove('show'); }
+    pickOn = false;
+  }
+  function wait(ms) { var mine = run; return new Promise(function (ok, no) { setTimeout(function () { mine === run ? ok() : no(); }, still ? 0 : ms); }); }
+  function point(el, fx, fy) {
+    var a = el.getBoundingClientRect(), m = mac.getBoundingClientRect();
+    cursor.classList.add('show');
+    cursor.style.transform = 'translate(' + ((a.left - m.left + a.width * fx) / scale) + 'px,' + ((a.top - m.top + a.height * fy) / scale) + 'px)';
+    return wait(820);
+  }
+  function tap(el) { return point(el, .5, .5).then(function () { el.click(); return wait(380); }); }
+
+  /* ======================= Controls, panel and settings ======================= */
+  var ACT = {}, IN = {}, pickOn = false;
+  function sw(act, on, label, extra) { return '<button class="sw" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" data-act="' + act + '"' + (extra || '') + '></button>'; }
+  function seg(act, opts, cur, label) { return '<div class="seg" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<button aria-pressed="' + (o === cur) + '" data-act="' + act + '" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>'; }
+  function sel(act, opts, cur, label) { return '<select class="selbox" data-in="' + act + '" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; }
+  function rng(act, min, max, val, label, step) { return '<input type="range" data-in="' + act + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + val + '" aria-label="' + esc(label) + '" style="--p:' + ((val - min) / (max - min) * 100) + '%">'; }
+  function row(title, detail, ctl) { return '<div class="setrow"><div class="tx"><b>' + title + '</b>' + (detail ? '<span>' + detail + '</span>' : '') + '</div>' + ctl + '</div>'; }
+  function card(html) { return '<div class="group-card">' + html + '</div>'; }
+  var SV = { sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>', vol: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>', gear: '<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>', power: '<svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>', half: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>', moon: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>', pick: '<svg viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9M3 21v-3l9-9m3-3 3.4-3.4a2.1 2.1 0 0 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>', spark: '<svg viewBox="0 0 24 24"><path d="M9.9 15.5A2 2 0 0 0 8.5 14.1L2.4 12.5a.5.5 0 0 1 0-1L8.5 9.9A2 2 0 0 0 9.9 8.5l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/></svg>', trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>', chev: '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>', back: '<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', mon: '<svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>' };
+
+  /* ---- toasts ---- */
+  function toast(title, body, btns, ms) {
+    var box = $('.toasts', mac);
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '<img src="' + IC + 'expat.png" alt=""><div>' + esc(title) + (body ? '<small>' + esc(body) + '</small>' : '') + '</div>' + (btns ? '<div class="btns">' + btns + '</div>' : '');
+    box.appendChild(t);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+    var gone = function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 320); };
+    t.gone = gone;
+    setTimeout(gone, ms || 3400);
+    return t;
+  }
+
+  /* ---- switching tools: one store, and the behavior really follows it ---- */
+  function setOn(id, v, quiet) {
+    if (S.on[id] === v) return;
+    S.on[id] = v;
+    if (id === 'taskbar') mac.classList.toggle('taskbar-on', v);
+    if (!quiet) toast(TOOL[id].name + (v ? ' is on' : ' is off'), '');
+    renderPanel();
+    renderSettings();
+    liveNow();
+  }
+  function ensure(id) { if (!S.on[id]) { setOn(id, true); return true; } return false; }
+
+  /* ---- the panel ---- */
+  function tabsFor() {
+    var t = [['controls', 'Controls']];
+    if (S.on.displays) t.push(['displays', 'Displays']);
+    if (S.on.mixer) t.push(['mixer', 'Mixer']);
+    if (S.on.network) t.push(['network', 'Network']);
+    if (S.on.system) t.push(['system', 'System']);
+    return t;
+  }
+  function renderPanel() {
+    var p = $('.panel', mac), tabs = tabsFor();
+    if (!tabs.some(function (t) { return t[0] === S.tab; })) S.tab = 'controls';
+    var keep = p.scrollTop;
+    var html = '<div class="pn-head"><img src="' + IC + 'expat.png" alt=""><span>Expat</span><span class="sp"></span>' +
+      '<button class="rb" data-act="look" aria-label="Appearance: ' + S.look + '. Click for ' + nextLook() + '" title="Appearance: ' + S.look + '">' + (S.look === 'system' ? SV.half : S.look === 'light' ? SV.sun : SV.moon) + '</button>' +
+      '<button class="rb" data-act="settings" data-page="general" aria-label="Settings">' + SV.gear + '</button><button class="rb" data-act="quitdemo" aria-label="Quit Expat">' + SV.power + '</button></div>' +
+      '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" class="' + (t[0] === S.tab ? 'sel' : '') + '" aria-selected="' + (t[0] === S.tab) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    html += TAB[S.tab]();
+    p.innerHTML = html;
+    p.scrollTop = keep;
+    $('[data-status="expat"]', mac).setAttribute('aria-expanded', S.panel);
+    afterRender();
+  }
+  function nextLook() { return { system: 'light', light: 'dark', dark: 'system' }[S.look]; }
+
+  var TAB = {};
+  TAB.controls = function () {
+    var tiles = TOOLS.map(function (t) {
+      return '<div class="tile ' + (S.on[t.id] ? 'on' : '') + '"><img src="' + ic(t.id) + '" alt=""><span><span class="nm">' + t.name + '</span><span class="st">' + (S.on[t.id] ? 'On' : 'Off') + '</span></span>' +
+        '<button class="tile-main" data-act="tool" data-id="' + t.id + '" role="switch" aria-checked="' + S.on[t.id] + '" aria-label="' + t.name + '"></button>' +
+        '<button class="rb gear" data-act="settings" data-page="' + t.id + '" aria-label="' + t.name + ' settings">' + SV.gear + '</button></div>';
+    }).join('');
+    var colors = S.on.color ? '<div class="colors-row" aria-label="Recent colors">' + S.colors.slice(0, 6).map(function (c) { return '<s style="background:' + c + '" title="' + c + '"></s>'; }).join('') + '</div>' : '';
+    var acts = [];
+    if (S.on.color) acts.push('<button class="act" data-act="pick">' + SV.pick + 'Pick color</button>');
+    if (S.on.cleaner) acts.push('<button class="act" data-act="settings" data-page="cleaner">' + SV.spark + 'Clean up</button>');
+    if (S.on.uninstaller) acts.push('<button class="act" data-act="settings" data-page="uninstaller">' + SV.trash + 'Uninstall</button>');
+    return '<div class="tiles">' + tiles + '</div>' + colors + (acts.length ? '<div class="acts">' + acts.join('') + '</div>' : '');
+  };
+  TAB.displays = function () {
+    var r = RES[S.res];
+    return '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div class="dsp-tile" style="width:30px;height:30px;border-radius:8px">' + SV.mon + '</div><div style="flex:1;min-width:0"><b style="font-size:13.5px">Desk monitor</b><div class="cap">' + r[0] + ' × ' + r[1] + (S.hidpi ? ' · HiDPI' : '') + ' · 60 Hz</div></div><span class="cap" style="font-weight:700;color:' + (S.hidpi ? 'var(--m-acc)' : 'inherit') + '">HiDPI</span>' + sw('hidpi', S.hidpi, 'HiDPI') + '</div>' +
+      '<div class="srow"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>' + rng('res', 0, 3, S.res, 'Resolution of Desk monitor') + '<span class="v" style="width:76px" data-v-res>' + r[0] + ' × ' + r[1] + '</span></div>' +
+      '<div class="srow">' + SV.sun + rng('bright', 5, 100, S.bright, 'Brightness of Desk monitor') + '<span class="v" data-v-bright>' + S.bright + '%</span></div></div>' +
+      '<div class="card"><div style="display:flex;align-items:center;gap:8px"><div class="dsp-tile" style="width:30px;height:30px;border-radius:8px;background:#8a8f99">' + SV.mon + '</div><b style="font-size:13.5px;flex:1">Built-in Display</b></div><div class="srow">' + SV.sun + rng('bright2', 5, 100, 70, 'Brightness of Built-in Display') + '<span class="v">70%</span></div></div>' +
+      '<button class="btn" data-act="restoredsp" style="margin:2px auto 0;display:block">Restore displays</button>';
+  };
+  TAB.mixer = function () {
+    var names = Object.keys(S.mix), cols = { Music: '#e5484d', Browser: '#2f7fee', Chat: '#2fa862', Video: '#8e5bd6' };
+    return '<div class="card">' + names.map(function (n) {
+      var v = S.mix[n], m = S.muted[n];
+      return '<div class="mix"><span class="ic" style="background:' + cols[n] + '">' + n[0] + '</span><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12.5px;flex:1">' + n + '</b><span class="v cap" data-v-mix="' + n + '">' + (m ? 'Muted' : v + '%') + '</span><button class="rb" data-act="mute" data-id="' + n + '" aria-label="' + (m ? 'Unmute ' : 'Mute ') + n + '">' + (m ? '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>' : SV.vol) + '</button></div>' +
+        '<div style="display:flex;align-items:center;gap:8px">' + rng('mix', 0, 400, v, 'Volume of ' + n) + '<div class="meter" style="flex:none;width:54px"><i data-meter="' + n + '"></i></div></div></div>';
+    }).join('') + '</div><div class="cap" style="text-align:center">Up to 400%, with a limiter that keeps loud parts clean.</div>';
+  };
+  TAB.network = function () {
+    var now = new Date(), u = usageFor('today'), m = usageFor('month'), wk = usageSeries('days', 7);
+    var rate = function (title, arrow, cls, k) { return '<div class="card"><div class="' + cls + '" style="font-weight:700;font-size:12px">' + arrow + ' ' + title + '</div><div class="big" data-live="' + k + '">–</div><div class="cap" data-live="' + k + 'sub">&nbsp;</div><svg class="spark" data-spark="' + k + '" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>'; };
+    return '<div class="two">' + rate('Download', '↓', 'dn-c', 'dn') + rate('Upload', '↑', 'up-c', 'up') + '</div>' +
+      '<div class="card"><h5>This session <button class="btn sm" data-act="resetsession">Reset</button></h5><div class="line"><span>Downloaded</span><span data-live="sdn">1.83 GB</span></div><div class="line"><span>Uploaded</span><span data-live="sup">214 MB</span></div><div class="line" style="border-top:1px solid var(--m-line);margin-top:4px;padding-top:6px"><span>Local IP (en0)</span><span>192.168.1.20</span></div></div>' +
+      '<div class="card"><h5>Data usage <button class="btn sm" data-act="settings" data-page="network">Details</button></h5><div class="line"><span>Today</span><span>' + gb(u.d + u.u) + ' <small class="cap">(↓ ' + gb(u.d) + ' ↑ ' + gb(u.u) + ')</small></span></div><div class="line"><span>This month</span><span>' + gb(m.d + m.u) + '</span></div>' + barsHTML(wk, 'both', 44, false) + '</div>' + speedCard();
+  };
+  TAB.system = function () {
+    var g = function (title, k, unit) { return '<div class="card"><div class="cap">' + title + '</div><div class="big" data-live="' + k + '">–</div><svg class="spark" data-spark="' + k + '" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>'; };
+    return '<div class="two">' + g('Processor', 'cpu') + g('Memory', 'mem') + '</div><div class="two">' + g('Temperature', 'tmp') + g('Power', 'pwr') + '</div>' +
+      '<div class="card"><h5>Using the most energy</h5><div class="line"><span>Browser</span><span>2.1 W</span></div><div class="line"><span>Video</span><span>1.4 W</span></div><div class="line"><span>Notes</span><span>0.2 W</span></div></div>';
+  };
+
+  /* Where the panel hangs: under its menu bar icon, inside the screen. */
+  function placePanel() {
+    if (!mac) return;
+    var p = $('.panel', mac), b = $('[data-status="expat"]', mac);
+    if (!b || compact) return;
+    var mb = mac.getBoundingClientRect(), r = b.getBoundingClientRect();
+    var x = (r.left + r.width / 2 - mb.left) / scale - 170;
+    p.style.left = Math.max(8, Math.min(mac.clientWidth - 348, x)) + 'px';
+  }
+
+  /* ---- settings window ---- */
+  var PAGEDEF = [['general', 'General', 'general']].concat(TOOLS.map(function (t) { return [t.id, t.name, t.icon]; }));
+  function renderSidebar() {
+    var side = $('.st-side', mac), item = function (id, name, icon, state) {
+      return '<button class="st-item ' + (S.page === id ? 'sel' : '') + '" data-act="page" data-id="' + id + '"><img src="' + IC + icon + '.png" alt="">' + name + (state ? '<span class="state">' + state + '</span>' : '') + '</button>';
+    };
+    var h = '<div class="st-dots"><button data-act="closewin" aria-label="Close settings"></button><i></i><i></i></div><div class="st-brand"><img src="' + IC + 'expat.png" alt="">Expat</div>' + item('general', 'General', 'general');
+    h += '<h6>UTILITIES</h6>' + TOOLS.filter(function (t) { return !t.tool; }).map(function (t) { return item(t.id, t.name, t.icon, S.on[t.id] ? 'On' : 'Off'); }).join('');
+    h += '<h6>TOOLS</h6>' + TOOLS.filter(function (t) { return t.tool; }).map(function (t) { return item(t.id, t.name, t.icon, S.on[t.id] ? 'On' : 'Off'); }).join('');
+    side.innerHTML = h;
+  }
+  function renderSettings() {
+    renderSidebar();
+    var main = $('.st-main', mac), keep = main.scrollTop;
+    main.innerHTML = PAGES[S.page] ? PAGES[S.page]() : '';
+    main.scrollTop = keep;
+    afterRender();
+  }
+  function head(id, title, summary) {
+    return '<div class="pg-head"><div><h4>' + title + '</h4><p>' + summary + '</p></div><span class="sp"></span>' + (id ? sw('tool', S.on[id], 'Enable ' + title, ' data-id="' + id + '"') : '') + '</div>';
+  }
+  var PAGES = {};
+  PAGES.general = function () {
+    return '<div class="pg-head"><div><h4>General</h4><p>Startup, visibility and permissions</p></div></div>' +
+      card(row('Appearance', 'Follow macOS, or always light or dark', seg('lookset', ['System', 'Light', 'Dark'], S.look[0].toUpperCase() + S.look.slice(1), 'Appearance')) +
+        row('Launch at Login', 'Start Expat when you log in', sw('local', true, 'Launch at Login')) + row('Start hidden at login', 'Don\'t open this window', sw('local', true, 'Start hidden at login')) +
+        row('Show Dock icon', 'Show Expat in the Dock', sw('local', false, 'Show Dock icon')) + row('Show menu bar icon', 'Quick switches for each feature', sw('local', true, 'Show menu bar icon'))) +
+      card(row('Accessibility access', 'Granted. Needed to focus and move windows.', '<button class="btn" data-act="pretend">Open Settings</button>')) +
+      card(row('Version 0.4.2', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates daily', 'Asks GitHub for the latest version. Nothing about you is sent.', sw('local', true, 'Check for updates daily')));
+  };
+  function habit(id, summary, rows) { return head(id, TOOL[id].name, summary) + card(rows); }
+  PAGES.hover = function () { return habit('hover', 'Focus follows the mouse, without changing the stacking order', row('Delay', 'How long to rest on a window first', seg('local', ['None', '150 ms', '300 ms'], '150 ms', 'Delay')) + row('Raise the window too', 'Off keeps the stacking order as it is', sw('local', false, 'Raise the window too')) + row('Skip some apps', 'Apps that raise themselves', sw('local', true, 'Skip some apps'))); };
+  PAGES.snap = function () { return habit('snap', 'Drag a window to the top to fill the screen', row('Delay', 'Hold at the top edge before it fills', seg('local', ['None', '300 ms'], 'None', 'Delay')) + row('Show an outline', 'Where the window will land', sw('local', true, 'Show an outline')) + row('Restore the old size', 'When you drag it away again', sw('local', true, 'Restore the old size'))); };
+  PAGES.dock = function () { return habit('dock', 'Click the active app\'s Dock icon to minimize it', row('Which windows', 'This screen only, or every screen', seg('local', ['This screen', 'Every screen'], 'This screen', 'Which windows')) + row('Ignore full screen apps', '', sw('local', true, 'Ignore full screen apps'))); };
+  PAGES.scroll = function () { return habit('scroll', 'Smooth wheel scrolling and reverse direction', row('Reverse direction', 'Scroll the wheel the other way, apart from the trackpad', sw('scrollrev', S.scrollReverse, 'Reverse direction')) + row('Smoothness', '', seg('local', ['Low', 'Medium', 'High'], 'Medium', 'Smoothness')) + row('Only for a mouse', 'Leave the trackpad alone', sw('local', true, 'Only for a mouse'))); };
+  PAGES.taskbar = function () { return habit('taskbar', 'A window bar on each screen, without the Dock', row('Style', '', seg('local', ['Floating', 'Full width'], 'Full width', 'Style')) + row('Buttons', '', seg('local', ['Icons', 'Names', 'Both'], 'Both', 'Buttons')) + row('Hide itself', 'Until the pointer reaches the edge', sw('local', false, 'Hide itself'))); };
+  PAGES.quit = function () { return habit('quit', 'Closing an app\'s last window quits it', row('Apps', 'All except the ones you choose', seg('local', ['Chosen apps', 'All except'], 'All except', 'Apps')) + row('Keep apps with minimized windows', '', sw('local', true, 'Keep apps with minimized windows'))); };
+  PAGES.awake = function () {
+    return habit('awake', 'Stops your Mac sleeping until you say so', row('Keep awake for', 'Until you switch it off, or for a set time', sel('awakefor', ['Until I say', '1 hour', '4 hours', 'While charging'], S.awakeFor, 'Keep awake for')) + row('Keep the screen on too', '', sw('local', true, 'Keep the screen on too')) + row('With the lid closed', 'Asks for an administrator password', sw('local', false, 'With the lid closed'))) +
+      '<div class="mini">Try it: the Keep Awake chapter lets the Mac sit idle, with and without this on.</div>';
+  };
+  PAGES.mixer = function () { return head('mixer', 'Volume Mixer', 'A volume for each app, up to 400%') + card(row('Boost', 'Up to 400% with a limiter', sw('local', true, 'Boost')) + row('Loudness', 'Fuller sound at low volume', sw('local', false, 'Loudness')) + row('Favorites first', '', sw('local', true, 'Favorites first'))) + '<div class="mini">Needs macOS 14.2 and permission to record system audio. Nothing is recorded.</div>'; };
+  PAGES.system = function () { return head('system', 'System', 'Processor, memory, temperatures, power and battery') + card(row('Figures', 'Which ones show in the menu bar', seg('local', ['CPU', 'Memory', 'Both'], 'Both', 'Figures')) + row('Show in the menu bar', 'A separate item with the figures', sw('sysbar', S.sysBar !== false, 'Show in the menu bar')) + row('Record graphs while closed', '', sw('local', false, 'Record graphs while closed'))) + '<div class="sec-title">Now</div>' + card('<div class="setrow block"><div class="two" style="margin:0"><div><div class="cap">Processor</div><div class="big" data-live="cpu">–</div></div><div><div class="cap">Memory</div><div class="big" data-live="mem">–</div></div></div></div>'); };
+  PAGES.color = function () {
+    return head('color', 'Color Picker', 'Copy any color on screen') + card(row('Copy as', 'The format of what is copied', seg('fmt', ['HEX', 'RGB', 'HSL', 'SwiftUI'], S.colorFmt, 'Copy as')) + row('Pick a color', 'Then click anywhere on the screen', '<button class="btn pri" data-act="pick">Pick color</button>')) +
+      '<div class="sec-title">Recent</div>' + card(S.colors.map(function (c) { return '<div class="file"><s style="width:22px;height:22px;border-radius:50%;background:' + c + ';box-shadow:0 0 0 1px var(--m-line)"></s><div class="tx"><b>' + fmtColor(c) + '</b></div><button class="btn sm" data-act="copycolor" data-v="' + c + '">Copy</button></div>'; }).join(''));
+  };
+
+  /* ---- Displays ---- */
+  var RES = [[1280, 720], [1344, 756], [1600, 900], [1920, 1080]];
+  PAGES.displays = function () {
+    var r = RES[S.res], native = 3, ticks = '';
+    RES.forEach(function (s, i) {
+      var x = 7 + (100 - 0) * 0; // positioned by percent below
+      var left = 'calc(' + (i / 3 * 100) + '% + ' + (7 - 14 * i / 3) + 'px)';
+      ticks += '<s class="' + (i === S.res ? 'sel' : '') + '" style="left:' + left + '"></s><em class="' + (i === S.res ? 'sel' : '') + '" style="left:' + left + '">' + s[0] + ' × ' + s[1] + (i === S.res ? '<small>Now</small>' : i === native ? '<small>Native</small>' : '') + '</em>';
+    });
+    return head('displays', 'Displays', 'Brightness, monitor sound, sharper text and arrangement for every screen') +
+      '<div class="sec-title">Monitor</div><div class="group-card" style="box-shadow:inset 3px 0 0 var(--m-acc), 0 0 0 1px var(--m-line)">' +
+      '<div class="dsp-head"><div class="dsp-tile">' + SV.mon + '</div><div style="flex:1"><b style="font-size:15px">Desk monitor</b><span class="chip">External</span><span class="chip" style="background:rgba(120,120,128,.18);color:var(--m-ink2)">Main</span><div class="cap" style="color:var(--m-ink2);font-size:11.5px">1920 × 1080 panel · ' + r[0] + ' × ' + r[1] + (S.hidpi ? ' · HiDPI' : '') + ' · 60 Hz</div></div></div>' +
+      '<div class="preview"><canvas data-preview width="440" height="96"></canvas><span class="tag">' + (S.hidpi ? 'HiDPI' : 'Plain') + ' preview</span></div>' +
+      row('Brightness', '', rng('bright', 5, 100, S.bright, 'Brightness') + '<span class="v cap" style="width:36px;text-align:right" data-v-bright>' + S.bright + '%</span>') +
+      row('HiDPI (sharper text)', (S.hidpi ? '' : 'Recommended for this screen. ') + 'Draws the screen with twice the pixels and scales it to the panel. Matters most below 4K.', sw('hidpi', S.hidpi, 'HiDPI')) +
+      '<div class="setrow block"><div class="tx"><b>Resolution</b><span data-v-res-sum>' + r[0] + ' × ' + r[1] + (S.hidpi ? ' · HiDPI' : '') + ' · 60 Hz</span></div><div class="srow" style="margin:8px 0 0"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>' + rng('res', 0, 3, S.res, 'Resolution') + '<span class="v" style="width:76px" data-v-res>' + r[0] + ' × ' + r[1] + '</span></div><div style="display:flex"><span style="width:23px"></span><div class="ticks" style="flex:1;margin:0 82px 0 0">' + ticks + '</div></div><div class="cap" style="margin-left:23px;color:var(--m-ink2)">Left: bigger text. Right: more room.' + (S.res !== native ? ' <button class="btn sm" data-act="native">Back to 1920 × 1080</button>' : '') + '</div></div>' +
+      row('Color profile', 'The display\'s own, or one you pick', sel('profile', ['Default', 'sRGB IEC61966-2.1', 'Display P3', 'VA2209 Series'], S.profile, 'Color profile')) +
+      row('GPU dithering', 'On every monitor. The graphics chip flickers pixels to fake extra shades; off can look steadier.', sw('dither', S.dither, 'GPU dithering')) +
+      '</div>' +
+      '<div class="sec-title">This Mac\'s screen</div><div class="group-card"><div class="dsp-head"><div class="dsp-tile" style="background:#8a8f99"><svg viewBox="0 0 24 24"><rect width="18" height="12" x="3" y="4" rx="2"/><path d="M2 20h20"/></svg></div><div style="flex:1"><b style="font-size:15px">Built-in Display</b><div class="cap" style="color:var(--m-ink2);font-size:11.5px">2560 × 1664 panel · 1470 × 956 · HiDPI · 60 Hz</div></div></div></div>' +
+      '<div class="mini">Every change to resolution, arrangement or rotation goes back by itself after 15 seconds unless you keep it.</div>';
+  };
+  var pvTimer = null;
+  function drawPreview() {
+    var c = $('[data-preview]', mac);
+    if (!c) return;
+    var fs = [19, 17, 15, 12.5][S.res], ratio = S.hidpi ? 2 : .62, W = 440, H = 96;
+    c.width = Math.round(W * ratio); c.height = Math.round(H * ratio);
+    var g = c.getContext('2d');
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    g.fillStyle = look() === 'dark' ? '#0f1012' : '#ffffff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = look() === 'dark' ? '#ededed' : '#161616';
+    g.font = '600 ' + fs + 'px -apple-system, system-ui, Helvetica, Arial, sans-serif';
+    g.textBaseline = 'top';
+    g.fillText('Sharper text on a 1080p monitor', 14, 10);
+    g.font = '400 ' + (fs - 2) + 'px -apple-system, system-ui, Helvetica, Arial, sans-serif';
+    g.fillText('The quick brown fox jumps over the lazy dog, 0123456789.', 14, 12 + fs * 1.5);
+    g.fillText('HiDPI draws twice the pixels and scales them down.', 14, 14 + fs * 2.7);
+  }
+
+  /* ---- Network ---- */
+  function seed(i, k) { var x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+  function usageSeries(range, n) {
+    var now = new Date(), out = [], MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    if (range === 'days') {
+      var days = n || 31, last = n ? now.getDate() : 31, today = now.getDate();
+      for (var i = 1; i <= days; i++) { var d = n ? today - days + i : i, k = Math.max(d, 1); out.push({ label: String(n ? k : i), d: (n || i <= today) ? (.6 + 2.4 * seed(k, 1) * (1 + (k % 7 === 0) * .7)) * 1e9 : 0, u: (n || i <= today) ? (.05 + .3 * seed(k, 2)) * 1e9 : 0, title: 'Dec ' + k }); }
+    } else if (range === 'months') {
+      for (var m = 0; m < 12; m++) out.push({ label: MS[m], d: m <= now.getMonth() ? (40 + 30 * seed(m, 3)) * 1e9 : 0, u: m <= now.getMonth() ? (4 + 5 * seed(m, 4)) * 1e9 : 0, title: MS[m] + ' ' + now.getFullYear() });
+    } else {
+      for (var y = 0; y < 5; y++) out.push({ label: String(now.getFullYear() - 4 + y), d: y === 0 ? 0 : (420 + 120 * seed(y, 5)) * 1e9, u: y === 0 ? 0 : (50 + 20 * seed(y, 6)) * 1e9, title: String(now.getFullYear() - 4 + y) });
+    }
+    return out;
+  }
+  function usageFor(w) { var d = usageSeries('days'), t = new Date().getDate(); if (w === 'today') return { d: d[t - 1].d, u: d[t - 1].u }; return d.reduce(function (a, x) { return { d: a.d + x.d, u: a.u + x.u }; }, { d: 0, u: 0 }); }
+  function gb(b) { return b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(b >= 1e10 ? 1 : 2) + ' GB' : (b / 1e6).toFixed(0) + ' MB'; }
+  function barsHTML(series, dir, height, labels) {
+    var top = Math.max.apply(null, series.map(function (b) { return dir === 'both' ? b.d + b.u : dir === 'down' ? b.d : b.u; })) || 1;
+    var bars = series.map(function (b, i) {
+      var parts = '', dh = b.d / top * 100, uh = b.u / top * 100;
+      if (dir !== 'up') parts += '<i class="d" style="height:' + Math.max(dh, b.d ? 2 : 0) + '%"></i>';
+      if (dir !== 'down') parts += '<i class="u" style="height:' + Math.max(uh, b.u ? 2 : 0) + '%"></i>';
+      return '<div class="b" data-i="' + i + '" data-t="' + esc(b.title) + '" data-d="' + b.d + '" data-u="' + b.u + '">' + parts + '</div>';
+    }).join('');
+    var lbl = labels === false ? '' : '<div class="hist-lbl">' + series.map(function (b, i) { return '<span>' + (series.length > 20 && i % 5 ? '' : b.label) + '</span>'; }).join('') + '</div>';
+    return '<div class="hist" style="height:' + height + 'px" data-hist>' + bars + '</div>' + lbl;
+  }
+  var BGS = ['Transparent', 'Black', 'White', 'Graphite', 'Blue', 'Green', 'Orange', 'Red', 'Purple'];
+  var BGC = { Black: '#000', White: '#fff', Graphite: '#2b2d33', Blue: '#2f7fee', Green: '#33a853', Orange: '#f58b1a', Red: '#e03d38', Purple: '#9a5bdc' };
+  PAGES.network = function () {
+    var now = new Date(), t = usageFor('today'), m = usageFor('month'), ser = usageSeries(S.range), shown = ser.filter(function (b) { return b.d + b.u > 0; });
+    var total = shown.reduce(function (a, b) { return a + (S.dir === 'down' ? b.d : S.dir === 'up' ? b.u : b.d + b.u); }, 0), busiest = ser.reduce(function (a, b) { var f = function (x) { return S.dir === 'down' ? x.d : S.dir === 'up' ? x.u : x.d + x.u; }; return f(b) > f(a) ? b : a; }, ser[0]);
+    var tt = { days: 'December ' + now.getFullYear(), months: String(now.getFullYear()), years: (now.getFullYear() - 4) + ' to ' + now.getFullYear() }[S.range];
+    var sp = S.speed;
+    return head('network', 'Network', 'Live traffic, session totals, your local IP and a speed test') +
+      card('<div class="setrow block" style="border:0"><div style="display:flex">' + [['Today', t], ['This month', m]].map(function (x) { return '<div style="flex:1;text-align:center"><div class="cap" style="color:var(--m-ink2)">' + x[0] + '</div><div class="big">' + gb(x[1].d + x[1].u) + '</div><div style="font-size:11px"><span class="dn-c">↓ ' + gb(x[1].d) + '</span> &nbsp; <span class="up-c">↑ ' + gb(x[1].u) + '</span></div></div>'; }).join('') + '</div></div>' +
+        '<div class="setrow block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">' + seg('range', ['Days', 'Months', 'Years'], S.range[0].toUpperCase() + S.range.slice(1), 'Range') + seg('dir', ['Both', 'Download', 'Upload'], S.dir[0].toUpperCase() + S.dir.slice(1), 'Direction') + '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><b>' + tt + '</b><span style="flex:1"></span>' + sel('iface', ['All interfaces', 'Wi-Fi (en0)', 'USB LAN (en5)'], S.iface === 'all' ? 'All interfaces' : S.iface, 'Interface') + '</div>' +
+        '<div class="readout" data-readout style="margin-top:6px"><span>Point at a bar for its figures</span></div>' + barsHTML(ser, S.dir, 120) +
+        '<div class="stat3"><div><span>Total</span><b>' + gb(total) + '</b></div><div><span>Average a ' + { days: 'day', months: 'month', years: 'year' }[S.range] + '</span><b>' + gb(total / Math.max(shown.length, 1)) + '</b></div><div><span>Busiest</span><b>' + busiest.label + ' · ' + gb(S.dir === 'down' ? busiest.d : S.dir === 'up' ? busiest.u : busiest.d + busiest.u) + '</b></div></div></div>' +
+        row('Count data usage', 'Counted while Expat was running', sw('local', true, 'Count data usage'))) +
+      '<div class="sec-title">Speed test</div>' + card(
+        row('Test', 'Starts from the panel. It moves data only when you press Start.', seg('speng', ['Cloudflare', 'Apple'], sp.engine, 'Test')) +
+        row('Longest each way', 'A direction stops at this time, or earlier at the data limit', sel('spsec', ['5 s', '10 s', '15 s', '30 s', '60 s'], sp.sec + ' s', 'Longest each way')) +
+        (sp.engine === 'Cloudflare' ? row('Data', sp.auto ? 'Starts small and grows to what your connection can use, up to the limit' : 'Moves exactly the limit each way, if time allows', seg('spauto', ['Automatic', 'Fixed'], sp.auto ? 'Automatic' : 'Fixed', 'Data')) +
+          row(sp.auto ? 'Data limit' : 'Data size', 'Up to 1000 MB each way', sel('spmb', ['10 MB', '25 MB', '50 MB', '100 MB', '250 MB', '500 MB', '1000 MB'], sp.mb + ' MB', 'Data limit')) +
+          row('Connections', 'More at once can fill a fast line', seg('spstreams', ['1', '4', '6'], String(sp.streams), 'Connections')) +
+          '<div class="mini" ' + (sp.mb * 2 > 250 ? 'style="color:#e08a1e"' : '') + '>Uses Cloudflare\'s public test servers. Up to ' + sp.mb * 2 + ' MB can be used by one test.</div>' : '<div class="mini">Apple\'s networkQuality tool, against Apple\'s servers. It chooses its own amount of data.</div>')) +
+      '<div class="sec-title">Menu bar item</div>' + card(
+        row('Show in the menu bar', 'A separate item with your traffic', sw('netbar', S.barShown, 'Show in the menu bar')) +
+        '<div class="setrow" style="justify-content:center;background:rgba(127,127,127,.1)">' + netPlate() + '</div>' +
+        row('Background', 'Behind the item in the menu bar', sel('barbg', BGS, S.barBg === 'none' ? 'Transparent' : S.barBg, 'Background')) +
+        (S.barBg !== 'none' ? row('Shape', '', seg('barshape', ['Rounded', 'Capsule', 'Square'], S.barShape[0].toUpperCase() + S.barShape.slice(1), 'Shape')) + row('Opacity', S.barOpacity + ' %', rng('baropacity', 20, 100, S.barOpacity, 'Opacity')) : '') +
+        row('Units', 'Bytes, as file sizes; bits, as internet plans', seg('bits', ['MB/s', 'Mb/s'], S.bits ? 'Mb/s' : 'MB/s', 'Units')));
+  };
+  function netPlate() {
+    var bg = S.barBg, filled = bg !== 'none', col = filled ? BGC[bg] : null, light = bg === 'White' || bg === 'Orange';
+    var r = S.barShape === 'capsule' ? '99px' : S.barShape === 'square' ? '0' : '5px';
+    var a = S.barOpacity / 100;
+    var bgc = filled ? 'background:' + hexA(col, a) + ';border-radius:' + r + ';padding:2px 9px;' : '';
+    var ink = filled && a >= .55 ? (light ? 'color:#111;' : 'color:#fff;') : '';
+    var f = netNow();
+    return '<span class="plate" style="' + bgc + ink + '"><i><b class="dn" data-live="bdn" style="' + (filled && a >= .55 ? 'color:inherit' : '') + '">↓ ' + f.dn + '</b></i><i><b class="up" data-live="bup" style="' + (filled && a >= .55 ? 'color:inherit' : '') + '">↑ ' + f.up + '</b></i></span>';
+  }
+  function hexA(hex, a) { var n = parseInt(hex.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+
+  /* Live figures: simulated, and only computed while the Mac is on screen. */
+  var T = 0, hist = { dn: [], up: [], cpu: [], mem: [], tmp: [], pwr: [] };
+  function netNow() {
+    var d = 400e3 + 2.2e6 * Math.abs(Math.sin(T / 5)) + 3e5 * seed(T, 1), u = 60e3 + 3e5 * Math.abs(Math.cos(T / 7)) + 4e4 * seed(T, 2);
+    if (S.speedState === 'running' && S.speedLive) { if (S.speedLive.phase === 'Download') d = S.speedLive.bps / 8; if (S.speedLive.phase === 'Upload') u = S.speedLive.bps / 8; }
+    return { dnv: d, upv: u, dn: rateText(d), up: rateText(u) };
+  }
+  function rateText(bytes) {
+    var v = bytes * (S.bits ? 8 : 1), units = S.bits ? ['Kb/s', 'Mb/s', 'Gb/s'] : ['KB/s', 'MB/s', 'GB/s'], s = v / 1000, i = 0;
+    while (s >= 999.5 && i < 2) { s /= 1000; i++; }
+    return (i === 0 || s >= 99.95 ? s.toFixed(0) : s.toFixed(1)) + ' ' + units[i];
+  }
+  function tickLive() {
+    T++;
+    var n = netNow();
+    hist.dn.push(n.dnv); hist.up.push(n.upv);
+    hist.cpu.push(18 + 40 * Math.abs(Math.sin(T / 4)) + 6 * seed(T, 3)); hist.mem.push(62 + 6 * Math.sin(T / 9)); hist.tmp.push(46 + 6 * Math.abs(Math.sin(T / 6))); hist.pwr.push(5 + 6 * Math.abs(Math.sin(T / 5)));
+    Object.keys(hist).forEach(function (k) { if (hist[k].length > 40) hist[k].shift(); });
+    liveNow();
+  }
+  function spark(k, ceil) {
+    var v = hist[k], top = ceil || Math.max.apply(null, v.concat([1e5])), pts = v.map(function (x, i) { return ((i + 40 - v.length) / 39 * 100).toFixed(1) + ',' + (32 - 30 * Math.min(x / top, 1)).toFixed(1); });
+    return pts.length > 1 ? '<polygon fill="' + (k === 'up' ? '#ff9a2e' : 'var(--m-acc)') + '" opacity=".22" points="' + pts[0].split(',')[0] + ',34 ' + pts.join(' ') + ' 100,34"/><polyline fill="none" stroke="' + (k === 'up' ? '#ff9a2e' : '#4a9bff') + '" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>' : '';
+  }
+  function setLive(k, text) { $$('[data-live="' + k + '"]', mac).forEach(function (e) { if (e.textContent !== text) e.textContent = text; }); }
+  function liveNow() {
+    if (!mac) return;
+    var n = netNow(), last = function (k) { return hist[k][hist[k].length - 1] || 0; };
+    // menu bar
+    var nb = $('[data-status="net"]', mac);
+    nb.style.display = S.on.network && S.barShown ? '' : 'none';
+    if (S.on.network && S.barShown) { var html = netPlate(); if (nb.dataset.k !== html) { nb.innerHTML = html; nb.dataset.k = html; } }
+    var sb = $('[data-status="sys"]', mac);
+    sb.style.display = S.on.system && S.sysBar !== false ? '' : 'none';
+    if (S.on.system && S.sysBar !== false) sb.innerHTML = '<span>CPU <b>' + Math.round(last('cpu')) + '%</b></span><span>MEM <b>' + Math.round(last('mem')) + '%</b></span>';
+    setLive('dn', n.dn); setLive('up', n.up); setLive('dnsub', 'Peak ' + rateText(Math.max.apply(null, hist.dn.concat([0])))); setLive('upsub', 'Peak ' + rateText(Math.max.apply(null, hist.up.concat([0]))));
+    setLive('bdn', '↓ ' + n.dn); setLive('bup', '↑ ' + n.up);
+    setLive('cpu', Math.round(last('cpu')) + '%'); setLive('mem', Math.round(last('mem')) + '%'); setLive('tmp', Math.round(last('tmp')) + '°'); setLive('pwr', last('pwr').toFixed(1) + ' W');
+    $$('[data-spark]', mac).forEach(function (s) { var k = s.dataset.spark; s.innerHTML = spark(k, k === 'cpu' ? 100 : k === 'mem' ? 100 : k === 'tmp' ? 80 : k === 'pwr' ? 20 : 0); });
+    // mixer meters
+    $$('[data-meter]', mac).forEach(function (m) { var k = m.dataset.meter; m.style.width = S.muted[k] ? '0%' : Math.min(100, 12 + 55 * Math.abs(Math.sin(T * .9 + k.length)) * Math.min(S.mix[k], 200) / 150) + '%'; });
+    if (S.speedState === 'running' || $('[data-speedbox]', mac)) speedUpdate();
+  }
+
+  /* ---- speed test ---- */
+  function speedCard() { return '<div class="card" data-speedbox>' + speedInner() + '</div>'; }
+  function speedInner() {
+    var sp = S.speed, run = S.speedState === 'running', f = S.speedFig, live = S.speedLive;
+    var menu = sp.engine === 'Cloudflare' ? sp.mb + ' MB · ' + sp.sec + ' s' : 'Apple · ' + sp.sec + ' s';
+    var head = '<h5>Speed test ' + (run ? '<button class="btn sm" data-act="speedstop">Stop</button>' : '<span><button class="btn sm" data-act="settings" data-page="network" aria-label="Change the test">' + menu + ' ▾</button> <button class="btn sm pri" data-act="speedgo">Start</button></span>') + '</h5>';
+    if (run && live) {
+      return head + '<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cap" style="font-weight:700">' + live.phase + '</span><span class="big">' + (live.bps ? linkSpeed(live.bps) : '…') + '</span></div><div class="prog"><i style="width:' + Math.round(live.frac * 100) + '%"></i></div><div class="line"><span>' + (live.server || 'Looking for a server…') + '</span><span>' + (live.mb ? live.mb.toFixed(1) + ' MB' : '') + '</span></div>';
+    }
+    if (f) return head + '<div class="stat3" style="grid-template-columns:repeat(4,1fr);text-align:center"><div><b>' + linkSpeed(f.down) + '</b><span>Down</span></div><div><b>' + linkSpeed(f.up) + '</b><span>Up</span></div><div><b>' + f.lat + ' ms</b><span>Latency</span></div><div><b>' + f.jit + ' ms</b><span>Jitter</span></div></div><div class="cap" style="margin-top:6px">' + esc(f.server) + ' · your line: ' + esc(f.isp) + '</div>';
+    return head + '<div class="cap">' + (sp.engine === 'Cloudflare' ? 'Uses data: up to ' + sp.mb * 2 + ' MB, from Cloudflare\'s test servers.' : 'Uses data: it downloads and uploads as fast as it can for a few seconds.') + ' Simulated here.</div>';
+  }
+  function linkSpeed(b) { return b >= 999.5e6 ? (b / 1e9).toFixed(2) + ' Gb/s' : b >= 99.5e6 ? (b / 1e6).toFixed(0) + ' Mb/s' : (b / 1e6).toFixed(1) + ' Mb/s'; }
+  function speedUpdate() { $$('[data-speedbox]', mac).forEach(function (b) { var h = speedInner(); if (b.dataset.k !== h) { b.innerHTML = h; b.dataset.k = h; } }); }
+  var speedTimer = null;
+  function speedStart() {
+    if (S.speedState === 'running') return;
+    var sp = S.speed, per = still ? .12 : Math.max(2.2, Math.min(5, sp.sec / 4)), lat = still ? .1 : .9, began = Date.now(), srv = sp.engine === 'Cloudflare' ? 'Cloudflare, Amsterdam (AMS)' : 'Apple, ams1.aaplimg.com';
+    S.speedState = 'running'; S.speedFig = null;
+    S.speedLive = { phase: 'Latency', bps: 0, frac: 0, mb: 0, server: srv };
+    var dl = 300e6 + 120e6 * seed(T, 9), ul = 38e6 + 6e6 * seed(T, 8), cap = sp.mb;
+    clearInterval(speedTimer);
+    speedTimer = setInterval(function () {
+      var e = (Date.now() - began) / 1000, L = S.speedLive;
+      if (e < lat) { L.phase = 'Latency'; L.frac = e / lat; L.bps = 0; }
+      else if (e < lat + per) { var f = (e - lat) / per; L.phase = 'Download'; L.frac = f; L.bps = dl * Math.min(1, f * 3 + .1) * (.92 + .1 * seed(Math.floor(e * 6), 3)); L.mb = Math.min(cap, dl / 8 / 1e6 * f * sp.sec * .6); }
+      else if (e < lat + 2 * per) { var g = (e - lat - per) / per; L.phase = 'Upload'; L.frac = g; L.bps = ul * Math.min(1, g * 3 + .1) * (.92 + .1 * seed(Math.floor(e * 6), 4)); L.mb = Math.min(cap, ul / 8 / 1e6 * g * sp.sec * .6); }
+      else {
+        clearInterval(speedTimer);
+        S.speedState = 'done'; S.speedLive = null;
+        S.speedFig = { down: dl, up: ul, lat: 11 + Math.round(5 * seed(T, 5)), jit: 2 + Math.round(2 * seed(T, 6)), server: srv, isp: 'Example Broadband' };
+        toast('Speed test finished', linkSpeed(dl) + ' down, ' + linkSpeed(ul) + ' up');
+      }
+      speedUpdate();
+      if (S.speedState === 'done') { renderPanel(); }
+    }, 120);
+    speedUpdate();
+  }
+  function speedStop() { clearInterval(speedTimer); S.speedState = 'idle'; S.speedLive = null; speedUpdate(); renderPanel(); }
+
+  /* ---- Cleaner and Uninstaller: the flows ---- */
+  var CL = [['Browser caches', 'Safari, Chrome and Firefox', 1.8e9], ['App logs', 'Logs older than 30 days', 420e6], ['Developer caches', 'Xcode and package managers', 3.1e9], ['Left by removed apps', 'Files whose app is gone', 260e6]];
+  PAGES.cleaner = function () {
+    var st = S.clStep, body = '';
+    var chosen = CL.filter(function (c, i) { return S.clTick[i] !== false; }).reduce(function (a, c) { return a + c[2]; }, 0);
+    if (st === 'idle') body = card('<div class="setrow block" style="text-align:center;padding:26px 12px"><div style="font-size:12.5px;color:var(--m-ink2);margin-bottom:10px">Look for caches, logs and leftovers. Nothing is changed until you clean.</div><button class="btn pri" data-act="clscan">Scan</button></div>');
+    else if (st === 'scanning') body = card('<div class="setrow block" style="padding:24px 12px"><div>Looking through caches and logs…</div><div class="prog"><i data-clprog style="width:30%"></i></div></div>');
+    else if (st === 'review') body = card(CL.map(function (c, i) { return '<label class="file"><input type="checkbox" class="ck" data-in="cltick" data-i="' + i + '"' + (S.clTick[i] !== false ? ' checked' : '') + '><div class="tx"><b>' + c[0] + '</b><span>' + c[1] + '</span></div><span class="sz">' + gb(c[2]) + '</span></label>'; }).join('')) +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span class="cap" style="color:var(--m-ink2)">' + gb(chosen) + ' ready to move to the Trash</span><button class="btn red" data-act="clclean"' + (chosen ? '' : ' disabled') + '>Clean up</button></div>';
+    else body = card('<div class="setrow block" style="text-align:center;padding:22px 12px"><div class="big" style="font-size:22px">' + gb(S.clFreed) + '</div><div class="cap" style="color:var(--m-ink2);margin:4px 0 10px">moved to the Trash. Empty it to get the space back.</div><button class="btn" data-act="cldone">Done</button></div>');
+    return head('cleaner', 'Cleaner', 'Space back from files your Mac can do without') + body;
+  };
+  var UN = { Sketchbook: ['com.example.sketchbook', '#e5484d', [['Application Support/com.example.sketchbook', 'Application Support', 84.3e6, 1, 'named after its identifier'], ['Caches/com.example.sketchbook', 'Caches', 41.8e6, 1, 'named after its identifier'], ['Preferences/com.example.sketchbook.plist', 'Preferences', 12e3, 1, 'named after its identifier'], ['Logs/Sketchbook', 'Logs', 2.4e6, 0, 'has the app\'s name']]], Pixelmate: ['com.example.pixelmate', '#2f7fee', [['Application Support/Pixelmate', 'Application Support', 212e6, 1, 'has the app\'s name'], ['Caches/com.example.pixelmate', 'Caches', 96e6, 1, 'named after its identifier']]], TextForge: ['com.example.textforge', '#2fa862', [['Preferences/com.example.textforge.plist', 'Preferences', 9e3, 1, 'named after its identifier'], ['Application Support/TextForge', 'Application Support', 4.1e6, 0, 'has the app\'s name']]], Tunebox: ['com.example.tunebox', '#8e5bd6', [['Caches/com.example.tunebox', 'Caches', 640e6, 1, 'named after its identifier']]], Vidlet: ['com.example.vidlet', '#e08a1e', [['Application Support/Vidlet', 'Application Support', 1.2e9, 1, 'has the app\'s name']]], Notely: ['com.example.notely', '#17999f', [['Containers/com.example.notely', 'Containers', 31e6, 1, 'named after its identifier']]] };
+  PAGES.uninstaller = function () {
+    var body = '', step = S.unStep, app = S.unApp;
+    if (step === 'list') {
+      body = '<div class="dropbox">Drop an app here, or pick one below</div>' + card('<div class="app-list">' + S.apps.map(function (n) { return '<button class="app-item" data-act="unpick" data-id="' + n + '"><span class="ic" style="background:' + UN[n][1] + '">' + n[0] + '</span>' + n + '<span class="sp"></span>' + SV.chev + '</button>'; }).join('') + (S.apps.length ? '' : '<div class="setrow">No apps left in this demo. Reset to get them back.</div>') + '</div>');
+    } else if (step === 'scanning') {
+      body = '<button class="back" data-act="unback" disabled style="opacity:.5">' + SV.back + 'All apps</button>' + card('<div class="setrow block" style="padding:24px 12px">Looking for ' + esc(app) + '\'s files…<div class="prog"><i style="width:60%"></i></div></div>');
+    } else if (step === 'review') {
+      var files = UN[app][2], chosen = files.filter(function (f, i) { return S.unTick[i]; }), size = chosen.reduce(function (a, f) { return a + f[2]; }, 0);
+      body = '<button class="back" data-act="unback" aria-label="Back to the list of apps">' + SV.back + 'All apps</button>' +
+        card('<div class="setrow"><span class="ic" style="width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;background:' + UN[app][1] + '">' + app[0] + '</span><div class="tx"><b>' + app + '</b><span>' + UN[app][0] + '</span></div></div>') +
+        '<div class="sec-title">Files</div>' + card('<div class="setrow"><div class="tx"><span>Ticked items are certainly the app\'s. Read the others before ticking them.</span></div></div>' + files.map(function (f, i) { return '<label class="file"><input type="checkbox" class="ck" data-in="untick" data-i="' + i + '"' + (S.unTick[i] ? ' checked' : '') + '><div class="tx"><b>' + f[0].split('/').pop() + '</b><span class="' + (f[3] ? '' : 'warnc') + '">' + (f[3] ? 'Certain' : 'Likely') + ' · ' + f[1] + ' · ' + f[4] + '</span></div><span class="sz">' + gb(f[2]) + '</span></label>'; }).join('')) +
+        '<div style="display:flex;justify-content:space-between;align-items:center"><span class="cap" style="color:var(--m-ink2)">The app and ' + chosen.length + ' item' + (chosen.length === 1 ? '' : 's') + ', ' + gb(size) + ' besides the app</span><button class="btn red" data-act="untrash">Move to Trash</button></div>';
+    } else {
+      body = '<button class="back" data-act="unback">' + SV.back + 'All apps</button>' + card('<div class="setrow block" style="text-align:center;padding:22px 12px"><div class="big">Moved ' + S.unMoved + ' item' + (S.unMoved === 1 ? '' : 's') + ' to the Trash</div><div class="cap" style="color:var(--m-ink2);margin:4px 0 10px">Empty the Trash to free the space</div><button class="btn" data-act="unback">Done</button></div>');
+    }
+    return head('uninstaller', 'Uninstaller', 'Remove an app together with its caches, preferences and helpers') + body;
+  };
+  function fmtColor(hex) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, f = S.colorFmt;
+    if (f === 'RGB') return 'rgb(' + r + ', ' + g + ', ' + b + ')';
+    if (f === 'SwiftUI') return 'Color(red: ' + (r / 255).toFixed(2) + ', green: ' + (g / 255).toFixed(2) + ', blue: ' + (b / 255).toFixed(2) + ')';
+    if (f === 'HSL') { var R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn, hh = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); hh = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; hh = Math.round(hh * 60); if (hh < 0) hh += 360; } return 'hsl(' + hh + ', ' + Math.round(s * 100) + '%, ' + Math.round(l * 100) + '%)'; }
+    return hex.toUpperCase();
+  }
+
+  /* ---- after any render: things that need the DOM ---- */
+  function afterRender() { drawPreview(); liveNow(); }
+
+  /* ======================= Actions ======================= */
+  function onClick(e) {
+    if (pickOn) { e.preventDefault(); e.stopPropagation(); pickCommit(); return; }
+    var inPanel = e.target.closest('.panel, [data-status="expat"]'), inWin = e.target.closest('.settings');
+    if (S.panel && !inPanel && !e.target.closest('.toast')) openPanel(false);
+    var el = e.target.closest('[data-act]');
+    if (!el || !mac.contains(el)) return;
+    var f = ACT[el.dataset.act];
+    if (f) f(el, e);
+  }
+  function onInput(e) {
+    var el = e.target.closest('[data-in]');
+    if (!el) return;
+    var f = IN[el.dataset.in];
+    if (f) f(el, e);
+  }
+  function openPanel(on, tab) {
+    if (tab) S.tab = tab;
+    if (on) openSettings(false);
+    S.panel = on;
+    placePanel();
+    if (on) renderPanel(); else $('[data-status="expat"]', mac).setAttribute('aria-expanded', 'false');
+    $('.panel', mac).classList.toggle('open', on);
+    $('[data-status="expat"]', mac).classList.toggle('open', on);
+  }
+  function openSettings(on, page) {
+    if (on) { openPanel(false); if (page) S.page = page; renderSettings(); }
+    S.win = !!on;
+    $('.settings', mac).classList.toggle('open', !!on);
+  }
+  function closeAll() { openPanel(false); openSettings(false); }
+  function setLook(v) {
+    S.look = v; look_(); renderPanel(); if (S.win) renderSettings();
+    var main = $('[data-preview]', mac); if (main) drawPreview();
+  }
+
+  ACT.panel = function () { openPanel(!S.panel, 'controls'); };
+  ACT.netbar = function () { if (S.on.network) openPanel(true, 'network'); };
+  ACT.tab = function (el) { S.tab = el.dataset.v; renderPanel(); };
+  ACT.tool = function (el) { var id = el.dataset.id; setOn(id, !S.on[id]); };
+  ACT.settings = function (el) { openSettings(true, el.dataset.page); };
+  ACT.page = function (el) { S.page = el.dataset.id; renderSettings(); };
+  ACT.closewin = function () { openSettings(false); };
+  ACT.close = function (el) { closeWin(wins[el.closest('.win').dataset.id]); };
+  ACT.mini = function (el) { var w = wins[el.closest('.win').dataset.id]; if (!w.away) minimize(w); };
+  ACT.look = function () { setLook(nextLook()); toast('Appearance: ' + S.look[0].toUpperCase() + S.look.slice(1), S.look === 'system' ? 'Follows the page, as macOS would' : ''); };
+  ACT.lookset = function (el) { setLook(el.dataset.v.toLowerCase()); };
+  ACT.quitdemo = function () { toast('Quit Expat', 'Disabled in this demo, so you cannot lose it.'); };
+  ACT.pretend = function () { toast('Open System Settings', 'Not in this demo. Expat needs Accessibility to move windows.'); };
+  ACT.update = function () { toast('Expat 0.4.2', 'You have the latest version.'); };
+  ACT.local = function (el) {
+    if (el.classList.contains('sw')) el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true');
+    else { $$('button', el.parentNode).forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); }
+  };
+  ACT.scrollrev = function (el) { S.scrollReverse = !S.scrollReverse; el.setAttribute('aria-checked', S.scrollReverse); toast('Scrolling', S.scrollReverse ? 'The wheel now scrolls the other way.' : 'Wheel direction back to normal.'); };
+  ACT.hidpi = function () { S.hidpi = !S.hidpi; renderPanel(); if (S.win) renderSettings(); toast('HiDPI ' + (S.hidpi ? 'on' : 'off'), S.hidpi ? 'Twice the pixels, scaled to the panel. The screen\'s signal does not change.' : 'The monitor\'s own pixels.'); };
+  ACT.native = function () { applyRes(3, true); };
+  ACT.restoredsp = function () { S.bright = 80; S.res = 3; S.hidpi = false; S.dither = true; S.profile = 'Default'; applyLook(); renderPanel(); toast('Displays restored', ''); };
+  ACT.mute = function (el) { var k = el.dataset.id; S.muted[k] = !S.muted[k]; renderPanel(); };
+  ACT.resetsession = function () { toast('Session totals reset', ''); setLive('sdn', '0 KB'); setLive('sup', '0 KB'); };
+  ACT.fmt = function (el) { S.colorFmt = el.dataset.v; renderSettings(); };
+  ACT.copycolor = function (el) { toast('Copied ' + fmtColor(el.dataset.v), 'Ready to paste'); };
+  ACT.range = function (el) { S.range = el.dataset.v.toLowerCase(); renderSettings(); };
+  ACT.dir = function (el) { S.dir = el.dataset.v.toLowerCase(); renderSettings(); };
+  ACT.speng = function (el) { S.speed.engine = el.dataset.v; renderSettings(); };
+  ACT.spauto = function (el) { S.speed.auto = el.dataset.v === 'Automatic'; renderSettings(); };
+  ACT.spstreams = function (el) { S.speed.streams = +el.dataset.v; renderSettings(); };
+  ACT.speedgo = function () { speedStart(); };
+  ACT.speedstop = function () { speedStop(); };
+  ACT.netbar = ACT.netbar;
+  ACT.barshape = function (el) { S.barShape = el.dataset.v.toLowerCase(); renderSettings(); liveNow(); };
+  ACT.bits = function (el) { S.bits = el.dataset.v === 'Mb/s'; renderSettings(); liveNow(); };
+  ACT.sysbar = function (el) { S.sysBar = !(S.sysBar !== false); el.setAttribute('aria-checked', S.sysBar !== false); liveNow(); };
+  // The Network switch for the menu bar item and the status item both use this name; the switch carries the state.
+  ACT.netbar = function (el) {
+    if (el.classList.contains('sw')) { S.barShown = !S.barShown; renderSettings(); liveNow(); }
+    else if (S.on.network) openPanel(true, 'network');
+  };
+
+  IN.res = function (el, e) {
+    var v = +el.value, r = RES[v];
+    el.style.setProperty('--p', (v / 3 * 100) + '%');
+    $$('[data-v-res]', mac).forEach(function (n) { n.textContent = r[0] + ' × ' + r[1]; });
+    if (e.type === 'change') applyRes(v);
+  };
+  var resUndo = null;
+  function applyRes(v, quiet) {
+    if (v === S.res) return;
+    var old = S.res;
+    S.res = v;
+    renderPanel(); if (S.win) renderSettings();
+    if (quiet) return;
+    var r = RES[v], t = toast('Keep ' + r[0] + ' × ' + r[1] + '?', 'Goes back by itself in a moment.', '<button class="btn sm" data-act="resgo">Go back</button><button class="btn sm pri" data-act="reskeep">Keep</button>', 9000);
+    clearTimeout(resUndo);
+    resUndo = setTimeout(function () { if (S.res === v && t.parentNode) { S.res = old; renderPanel(); if (S.win) renderSettings(); } }, 9000);
+    resUndo.old = old;
+  }
+  ACT.reskeep = function (el) { clearTimeout(resUndo); el.closest('.toast').gone(); };
+  ACT.resgo = function (el) { clearTimeout(resUndo); var old = resUndo.old; el.closest('.toast').gone(); if (old != null) { S.res = old; renderPanel(); if (S.win) renderSettings(); } };
+  IN.bright = function (el) {
+    S.bright = +el.value; el.style.setProperty('--p', ((S.bright - 5) / 95 * 100) + '%');
+    $$('[data-v-bright]', mac).forEach(function (n) { n.textContent = S.bright + '%'; });
+    applyLook();
+  };
+  IN.bright2 = function (el) { el.style.setProperty('--p', ((el.value - 5) / 95 * 100) + '%'); };
+  function applyLook() { $('.wall', mac).style.filter = 'brightness(' + (.35 + .65 * S.bright / 100) + ')' + (look() === 'dark' ? ' brightness(.72)' : ''); }
+  IN.profile = function (el) {
+    S.profile = el.value;
+    var tints = { 'Default': 0, 'sRGB IEC61966-2.1': .22, 'Display P3': 0.0, 'VA2209 Series': .3 }, t = $('.tint', mac);
+    t.style.background = el.value === 'VA2209 Series' ? '#9fc4ff' : '#f3b36b';
+    t.style.opacity = tints[el.value];
+    toast('Color profile', el.value + (el.value === 'Default' ? '' : ': the screen fades through the change.'));
+  };
+  ACT.dither = function (el) { S.dither = !S.dither; el.setAttribute('aria-checked', S.dither); toast('GPU dithering ' + (S.dither ? 'on' : 'off'), 'Read back from the chip, so the switch shows what it really does.'); };
+  IN.mix = function (el) { var n = el.closest('.mix').querySelector('b').textContent; S.mix[n] = +el.value; el.style.setProperty('--p', (el.value / 4) + '%'); var l = $('[data-v-mix="' + n + '"]', mac); if (l) l.textContent = el.value + '%'; };
+  IN.awakefor = function (el) { S.awakeFor = el.value; };
+  IN.iface = function (el) { S.iface = el.value; renderSettings(); };
+  IN.spsec = function (el) { S.speed.sec = parseInt(el.value, 10); renderSettings(); };
+  IN.spmb = function (el) { S.speed.mb = parseInt(el.value, 10); renderSettings(); };
+  IN.barbg = function (el) { S.barBg = el.value === 'Transparent' ? 'none' : el.value; renderSettings(); liveNow(); };
+  IN.baropacity = function (el) { S.barOpacity = +el.value; el.style.setProperty('--p', ((el.value - 20) / 80 * 100) + '%'); liveNow(); var pl = $('.plate', mac.querySelector('.st-main')); if (pl) pl.outerHTML = netPlate(); };
+  IN.cltick = function (el) { S.clTick[el.dataset.i] = el.checked; renderSettings(); };
+  IN.untick = function (el) { S.unTick[el.dataset.i] = el.checked; renderSettings(); };
+
+  /* The histogram readout */
+  mac_hover();
+  function mac_hover() {
+    document.addEventListener('pointerover', function (e) {
+      var b = e.target.closest && e.target.closest('[data-hist] .b');
+      if (!b || !mac || !mac.contains(b)) return;
+      $$('.b.hv', mac).forEach(function (x) { x.classList.remove('hv'); });
+      b.classList.add('hv');
+      var r = $('[data-readout]', mac);
+      if (r) r.innerHTML = '<span>' + esc(b.dataset.t) + '</span><span>' + gb(+b.dataset.d) + ' down · ' + gb(+b.dataset.u) + ' up</span>';
+    });
+  }
+
+  /* Cleaner */
+  ACT.clscan = function () {
+    S.clStep = 'scanning'; renderSettings();
+    var n = 0, t = setInterval(function () { n += 12; var b = $('[data-clprog]', mac); if (b) b.style.width = Math.min(n, 100) + '%'; if (n >= 100) { clearInterval(t); S.clStep = 'review'; if (S.win && S.page === 'cleaner') renderSettings(); } }, still ? 1 : 140);
+  };
+  ACT.clclean = function () {
+    S.clFreed = CL.filter(function (c, i) { return S.clTick[i] !== false; }).reduce(function (a, c) { return a + c[2]; }, 0);
+    S.clStep = 'done'; renderSettings(); toast('Cleaner', gb(S.clFreed) + ' moved to the Trash.');
+  };
+  ACT.cldone = function () { S.clStep = 'idle'; S.clTick = {}; renderSettings(); };
+  /* Uninstaller */
+  ACT.unpick = function (el) {
+    S.unApp = el.dataset.id; S.unStep = 'scanning'; S.unTick = {}; renderSettings();
+    setTimeout(function () { S.unStep = 'review'; UN[S.unApp][2].forEach(function (f, i) { S.unTick[i] = !!f[3]; }); if (S.win && S.page === 'uninstaller') renderSettings(); }, still ? 1 : 700);
+  };
+  ACT.unback = function () { if (S.unStep === 'scanning') return; S.unStep = 'list'; S.unApp = null; renderSettings(); };
+  ACT.untrash = function () {
+    var files = UN[S.unApp][2];
+    S.unMoved = files.filter(function (f, i) { return S.unTick[i]; }).length;
+    S.apps = S.apps.filter(function (n) { return n !== S.unApp; });
+    S.unStep = 'done'; renderSettings(); toast('Uninstaller', S.unApp + ' and ' + S.unMoved + ' items moved to the Trash.');
+  };
+
+  /* ---- Color Picker: a loupe that reads the color of what is under it ---- */
+  function colorAt(x, y) {
+    var els = document.elementsFromPoint(x, y);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!mac.contains(el) || el.classList.contains('loupe') || el.closest('.loupe') || el.classList.contains('cursor') || el.closest('.cursor')) continue;
+      var c = getComputedStyle(el).backgroundColor, m = c.match(/rgba?\(([^)]+)\)/);
+      if (m) { var p = m[1].split(',').map(parseFloat); if ((p[3] === undefined ? 1 : p[3]) > .85) return '#' + [p[0], p[1], p[2]].map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('').toUpperCase(); }
+      if (el.classList.contains('wall')) { var w = getComputedStyle(root).getPropertyValue('--paper-b').trim(); if (/^#/.test(w)) return w.toUpperCase(); }
+    }
+    return '#3B7FB0';
+  }
+  var pickHex = '#2F7FEE';
+  function pickMove(x, y) {
+    var lp = $('.loupe', mac), m = mac.getBoundingClientRect();
+    pickHex = colorAt(x, y);
+    lp.style.left = ((x - m.left) / scale - 37) + 'px'; lp.style.top = ((y - m.top) / scale - 90) + 'px';
+    lp.style.background = pickHex; $('span', lp).textContent = pickHex; lp.classList.add('show');
+  }
+  function pickStart() { closeAll(); pickOn = true; mac.classList.add('picking'); hint('Move over anything and click to copy its color.'); }
+  function pickCommit() {
+    pickOn = false; mac.classList.remove('picking'); $('.loupe', mac).classList.remove('show');
+    S.colors.unshift(pickHex); S.colors = S.colors.filter(function (c, i, a) { return a.indexOf(c) === i; }).slice(0, 8);
+    toast('Copied ' + fmtColor(pickHex), 'Added to your recent colors');
+    hint('Copied, and kept with your recent colors.');
+  }
+  ACT.pick = function () { pickStart(); };
+  document.addEventListener('pointermove', function (e) { if (pickOn && mac && mac.contains(e.target)) pickMove(e.clientX, e.clientY); });
+
+  /* ---- Keep Awake: an idle Mac, sped up ---- */
+  var sleepTimer = null;
+  function idleRun(done) {
+    var bar = $('.awakebar', mac), veil = $('.sleepveil', mac), n = 3;
+    clearInterval(sleepTimer);
+    bar.classList.add('show'); veil.classList.remove('on');
+    bar.textContent = 'Idle: the Mac would sleep in ' + n + '…';
+    sleepTimer = setInterval(function () {
+      n--;
+      if (n > 0) { bar.textContent = 'Idle: the Mac would sleep in ' + n + '…'; return; }
+      clearInterval(sleepTimer);
+      if (S.on.awake) { bar.textContent = 'Keep Awake is on: staying awake.'; setTimeout(function () { bar.classList.remove('show'); if (done) done(); }, still ? 1 : 1800); }
+      else { bar.classList.remove('show'); veil.classList.add('on'); S.sleeping = true; if (done) setTimeout(done, still ? 1 : 1800); }
+    }, still ? 1 : 900);
+  }
+  mac_wake();
+  function mac_wake() { document.addEventListener('click', function (e) { if (mac && e.target.closest && e.target.closest('.sleepveil')) { $('.sleepveil', mac).classList.remove('on'); S.sleeping = false; } }); }
+
+  /* ======================= Scenes ======================= */
+  var CHAPTER = {}, current = null;
+  function q(sel) { return $(sel, mac); }
+  function ico(id) { return q('[data-act="tool"][data-id="' + id + '"]').parentNode; }
+  var SC = {
+    meet: {
+      enter: function () { closeAll(); openPanel(true, 'controls'); hint('Click a tile to switch a habit on or off. Click the icon to close the panel.'); },
+      play: async function () {
+        closeAll();
+        await point(q('[data-status="expat"]'), .5, .5); openPanel(true, 'controls'); await wait(600);
+        await tap(q('[data-act="tool"][data-id="snap"]')); await wait(500);
+        await tap(q('[data-act="tool"][data-id="dock"]'));
+        hint('Each tile switches one habit on or off. The small button beside it opens that habit\'s settings.');
+      }
+    },
+    hover: {
+      enter: function () { closeAll(); hint('Rest the pointer on the window behind: it takes focus without coming forward.'); },
+      play: async function () {
+        closeAll(); ensure('hover'); var w = wins.notes; if (w.away || w.gone) restore(w);
+        focus(wins.web, true);
+        await point(w.el, .3, .5); await wait(250); focus(w, false); hint('Focused, and it stayed behind the other window.');
+      }
+    },
+    snap: {
+      enter: function () { closeAll(); hint('Drag a title bar to the top edge. Window Snap starts off; switch it on in the panel.'); },
+      play: async function () {
+        closeAll(); ensure('snap'); var w = wins.notes, bar = $('.bar-top', w.el);
+        if (w.away || w.gone) restore(w);
+        if (w.full) { w.el.classList.add('smooth'); place(w, w.full); w.full = null; }
+        focus(w, true); await wait(300); await point(bar, .5, .5);
+        w.full = rect(w); w.el.classList.add('smooth'); place(w, { x: 120, y: 26, w: w.full.w, h: w.full.h });
+        var f = homes().full, g = ghost().style; g.left = f.x + 'px'; g.top = f.y + 'px'; g.width = f.w + 'px'; g.height = f.h + 'px'; ghost().classList.add('show');
+        await point(mac, .5, .04); await wait(250); ghost().classList.remove('show'); toTop(w);
+      }
+    },
+    dock: {
+      enter: function () { closeAll(); hint('Click the active app\'s icon in the Dock. Dock Click starts off.'); },
+      play: async function () {
+        closeAll(); ensure('dock'); setOn('taskbar', false, true); mac.classList.remove('taskbar-on');
+        var w = wins.web; if (w.away || w.gone) restore(w); focus(w, true);
+        await point(q('.dock [data-app="web"]'), .55, .55); press('web', 'dock'); await wait(1100); press('web', 'dock');
+      }
+    },
+    scroll: {
+      enter: function () { closeAll(); hint('Use the wheel (or a swipe) over the Browser. Scrolling starts off, so it jumps.'); },
+      play: async function () {
+        closeAll(); ensure('scroll'); var w = wins.web; if (w.away || w.gone) restore(w); focus(w, true);
+        await point(area, .6, .5); var s = aim > limit() / 2 ? -90 : 90; scrollBy(s); await wait(220); scrollBy(s);
+        hint('Each notch glides instead of jumping.'); await wait(700);
+      }
+    },
+    taskbar: {
+      enter: function () { closeAll(); hint('The Taskbar replaces the Dock with a bar of windows. Switch it on in the panel.'); },
+      play: async function () {
+        closeAll(); ensure('taskbar'); mac.classList.add('taskbar-on');
+        var w = wins.chat; if (w.away || w.gone) restore(w); focus(w, true);
+        await wait(500); await point(q('.taskbar [data-app="chat"]'), .5, .5); press('chat', 'bar'); await wait(1100); press('chat', 'bar');
+      }
+    },
+    quit: {
+      enter: function () { closeAll(); hint('Close Chat\'s only window with the red dot. Quit on Close starts off, so the app would stay.'); },
+      play: async function () {
+        closeAll(); ensure('quit'); var w = wins.chat; if (w.away || w.gone) restore(w); focus(w, true);
+        await point($('[data-act="close"]', w.el), .5, .5); closeWin(w); await wait(1200);
+        await point(q('.dock [data-app="chat"], .taskbar [data-app="chat"]'), .5, .5); restore(w);
+      }
+    },
+    displays: {
+      enter: function () { openSettings(true, 'displays'); hint('Try HiDPI and the resolution slider: the preview shows what changes.'); },
+      play: async function () {
+        ensure('displays'); openSettings(true, 'displays'); await wait(600);
+        await tap(q('.settings [data-act="hidpi"]')); await wait(1100);
+        applyRes(2, true); await wait(900); applyRes(3, true); hint('HiDPI draws twice the pixels, so text is smoother. The monitor\'s signal does not change.');
+      }
+    },
+    mixer: {
+      enter: function () { if (S.on.mixer) { openPanel(true, 'mixer'); hint('A volume for each app, up to 400%.'); } else { openSettings(true, 'mixer'); hint('Volume Mixer starts off. Switch it on to get its tab in the panel.'); } },
+      play: async function () {
+        ensure('mixer'); openPanel(true, 'mixer'); await wait(500);
+        var s = q('.panel input[data-in="mix"]'); await point(s, .8, .5); s.value = 300; IN.mix(s); await wait(700);
+        await tap(q('.panel [data-act="mute"][data-id="Chat"]')); hint('Boosted to 300%, and Chat muted.');
+      }
+    },
+    color: {
+      enter: function () { openPanel(true, 'controls'); hint('Press Pick color, move over anything, and click.'); },
+      play: async function () {
+        openPanel(true, 'controls'); ensure('color'); await wait(500);
+        await tap(q('.panel [data-act="pick"]')); await wait(300);
+        var sw = $$('.swatches s', mac)[1], r = sw.getBoundingClientRect();
+        await point(sw, .5, .5); pickMove(r.left + r.width / 2, r.top + r.height / 2); await wait(900); pickCommit();
+      }
+    },
+    awake: {
+      enter: function () { closeAll(); hint('Let the Mac sit idle. Without Keep Awake it falls asleep.'); },
+      play: async function () {
+        closeAll(); setOn('awake', false, true); await new Promise(function (ok) { idleRun(ok); }); var veil = q('.sleepveil'); veil.classList.remove('on');
+        await wait(500); openPanel(true, 'controls'); await tap(q('.panel [data-act="tool"][data-id="awake"]')); openPanel(false); await wait(300);
+        await new Promise(function (ok) { idleRun(ok); }); hint('With Keep Awake on, the Mac stays up.');
+      }
+    },
+    network: {
+      enter: function () { S.on.network ? openPanel(true, 'network') : openSettings(true, 'network'); hint('Live rates, usage by day and month, and a speed test. Press Start.'); },
+      play: async function () {
+        ensure('network'); openPanel(true, 'network'); await wait(500);
+        await tap(q('.panel [data-act="speedgo"]')); hint('A simulated speed test: latency, then download, then upload, with the server named.');
+      }
+    },
+    system: {
+      enter: function () { S.on.system ? openPanel(true, 'system') : openSettings(true, 'system'); hint('Processor, memory, temperature and power, in the panel or the menu bar.'); },
+      play: async function () { ensure('system'); openPanel(true, 'system'); await wait(600); hint('These figures are simulated and only run while you can see them.'); }
+    },
+    cleaner: {
+      enter: function () { openSettings(true, 'cleaner'); hint('Scan, look through what was found, then clean.'); },
+      play: async function () {
+        ensure('cleaner'); S.clStep = 'idle'; S.clTick = {}; openSettings(true, 'cleaner'); await wait(500);
+        await tap(q('.settings [data-act="clscan"]')); var n = 0; while (S.clStep !== 'review' && n++ < 40) await wait(150);
+        await wait(500); var ck = q('.settings [data-in="cltick"][data-i="3"]'); await point(ck, .5, .5); ck.checked = false; IN.cltick(ck); await wait(500);
+        await tap(q('.settings [data-act="clclean"]'));
+      }
+    },
+    uninstaller: {
+      enter: function () { openSettings(true, 'uninstaller'); hint('Pick an app, review its files, and move them to the Trash. The arrow goes back.'); },
+      play: async function () {
+        ensure('uninstaller'); S.unStep = 'list'; openSettings(true, 'uninstaller'); await wait(500);
+        await tap(q('.settings [data-act="unpick"]')); var n = 0; while (S.unStep !== 'review' && n++ < 30) await wait(120);
+        await wait(700); await tap(q('.settings [data-act="untrash"]')); await wait(900);
+        await tap(q('.settings [data-act="unback"]'));
+      }
+    },
+    yours: {
+      enter: function () { openSettings(true, 'general'); hint('Appearance: System, Light or Dark. The round button in the panel does the same.'); },
+      play: async function () {
+        openPanel(true, 'controls'); await wait(500);
+        await tap(q('.panel [data-act="look"]')); await wait(900); await tap(q('.panel [data-act="look"]')); await wait(900); await tap(q('.panel [data-act="look"]'));
+      }
+    }
+  };
+
+  /* ======================= The story ======================= */
+  function go(id) {
+    if (!SC[id] || current === id) return;
+    current = id;
+    stop();
+    $$('.chapter').forEach(function (c) { c.classList.toggle('now', c.dataset.scene === id); });
+    var name = $('.chapter[data-scene="' + id + '"]').dataset.name;
+    var lbl = $('.mac-note [data-chapter]'); if (lbl) lbl.textContent = name;
+    SC[id].enter();
+  }
+  function playScene(id, btn) {
+    stop();
+    if (btn) btn.classList.add('playing');
+    var mine = run;
+    SC[id].play().then(function () { return wait(500); }).then(function () { if (mine === run) { cursor.classList.remove('show'); if (btn) btn.classList.remove('playing'); } }, function () {});
+  }
+  $$('.try').forEach(function (b) { b.addEventListener('click', function () { var id = b.closest('.chapter').dataset.scene; if (current !== id) go(id); playScene(id, b); }); });
+  var chapters = $$('.chapter');
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) go(e.target.dataset.scene); });
+  }, { rootMargin: innerWidth <= 1000 ? '-62% 0px -30% 0px' : '-42% 0px -42% 0px' });
+  chapters.forEach(function (c) { spy.observe(c); });
+  $('[data-reset]').addEventListener('click', function () { stop(); closeAll(); freshState(); resetDesk(); mac.classList.remove('taskbar-on'); $('.tint', mac).style.opacity = 0; look_(); applyLook(); renderPanel(); renderSettings(); $('.sleepveil', mac).classList.remove('on'); hint('Everything is back as it started.'); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && mac && (S.panel || S.win)) { closeAll(); } });
+  new ResizeObserver(function () { size(); }).observe(macCol);
+  addEventListener('resize', size);
+
+  /* The live figures only run while the Mac is on screen and the tab is in front. */
+  var liveTimer = null, onScreen = false;
+  function liveGate() {
+    var want = onScreen && !document.hidden;
+    if (want && !liveTimer) { tickLive(); liveTimer = setInterval(tickLive, 1000); }
+    if (!want && liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+  }
+  new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; liveGate(); }).observe(macCol);
+  document.addEventListener('visibilitychange', liveGate);
+  window.__sim = { get timers() { return !!liveTimer; } };
+
+  /* The page theme and the Mac's look move together while the Mac follows the system. */
+  new MutationObserver(function () { look_(); applyLook(); if (S.win) renderSettings(); drawPreview(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  buildMac();
+  renderPanel();
+  renderSettings();
+  resetDesk();
+  for (var h0 = 0; h0 < 30; h0++) { hist.dn.push(5e5 + 2e6 * Math.abs(Math.sin(h0 / 5))); hist.up.push(1e5 + 2e5 * Math.abs(Math.cos(h0 / 7))); hist.cpu.push(20 + 30 * Math.abs(Math.sin(h0 / 4))); hist.mem.push(62 + 5 * Math.sin(h0 / 9)); hist.tmp.push(46 + 5 * Math.abs(Math.sin(h0 / 6))); hist.pwr.push(5 + 5 * Math.abs(Math.sin(h0 / 5))); }
+  liveNow();
+  if (chapters[0]) go(chapters[0].dataset.scene);
+
+  /* ======================= Self test (?selftest) ======================= */
+  async function selftest() {
+    still = true;
+    var out = [], pass = 0, fail = 0;
+    function ok(c, m) { out.push((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; }
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    try {
+      ok(!!mac && $$('.tile', mac).length === 14, 'the Mac is built, with a tile for each of the 14 tools');
+      ok($$('.chapter').length === 16 && $$('.try').length === 16, 'every chapter has Try it');
+      openPanel(true, 'controls');
+      q('[data-act="tool"][data-id="snap"]').click();
+      ok(S.on.snap === true && q('[data-act="tool"][data-id="snap"]').getAttribute('aria-checked') === 'true', 'a tile switches Window Snap on');
+      q('[data-act="tool"][data-id="snap"]').click();
+      ok(S.on.snap === false, 'and off again');
+      resetDesk(); setOn('hover', false, true); focus(wins.web, true);
+      wins.notes.el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })); await sleep(400);
+      ok(focused === wins.web, 'with Hover Focus off, resting on a window does nothing');
+      setOn('hover', true, true);
+      wins.notes.el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })); await sleep(400);
+      ok(focused === wins.notes && wins.notes.z < wins.web.z, 'with it on, the window takes focus and stays behind');
+      setOn('dock', false, true); focus(wins.web, true); press('web', 'dock');
+      ok(!wins.web.away, 'Dock Click off: clicking the active app does nothing');
+      setOn('dock', true, true); press('web', 'dock');
+      ok(wins.web.away, 'Dock Click on: it minimizes');
+      press('web', 'dock'); ok(!wins.web.away, 'and comes back');
+      closeAll();
+      setOn('snap', true, true);
+      var w = wins.notes, bar = $('.bar-top', w.el), box = mac.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      var ev = function (t, x, y) { return new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, bubbles: true, button: 0 }); };
+      bar.setPointerCapture = function () {};
+      bar.dispatchEvent(ev('pointerdown', br.left + 20, br.top + 5)); bar.dispatchEvent(ev('pointermove', br.left + 22, box.top + 2)); bar.dispatchEvent(ev('pointerup', br.left + 22, box.top + 2));
+      ok(!!w.full && Math.abs(rect(w).w - homes().full.w) < 1, 'dragging to the top fills the screen when Window Snap is on');
+      aim = 0; setOn('scroll', false, true); scrollBy(60); ok(aim === 60 && at === 60, 'Scrolling off: the wheel jumps'); aim = 0; at = 0;
+      setOn('taskbar', true, true); mac.classList.add('taskbar-on'); ok(mac.classList.contains('taskbar-on'), 'the Taskbar replaces the Dock');
+      setOn('taskbar', false, true);
+      resetDesk(); setOn('quit', false, true); closeWin(wins.chat); ok(wins.chat.gone && !wins.chat.quit, 'Quit on Close off: the app stays running');
+      restore(wins.chat); setOn('quit', true, true); closeWin(wins.chat); ok(wins.chat.quit, 'on: it quits'); restore(wins.chat);
+      openSettings(true, 'displays');
+      ok($$('.ticks em', mac).length === 4 && !!q('.ticks em.sel'), 'the resolution slider marks every size');
+      applyRes(2, true); ok(S.res === 2 && /1600/.test(q('[data-v-res]').textContent), 'choosing a size shows it'); applyRes(3, true);
+      ACT.hidpi(); ok(S.hidpi && /HiDPI/.test(q('.preview .tag').textContent), 'HiDPI switches the preview to sharp'); ACT.hidpi();
+      ok(usageSeries('days').length === 31 && usageSeries('months').length === 12 && usageSeries('years').length === 5, 'usage history has days, months and years');
+      openSettings(true, 'network'); ok(!!q('[data-hist]') && $$('[data-hist] .b', mac).length === 31, 'the history chart is drawn');
+      S.speed.sec = 5; speedStart(); await sleep(1500);
+      ok(S.speedState === 'done' && !!S.speedFig && /Cloudflare/.test(S.speedFig.server), 'the speed test finishes and names its server');
+      openSettings(true, 'uninstaller'); ACT.unpick({ dataset: { id: 'Sketchbook' } }); await sleep(30);
+      ok(S.unStep === 'review' && !!q('[data-act="unback"]'), 'the Uninstaller review has its back arrow');
+      ACT.untrash(); ok(S.unStep === 'done' && S.apps.length === 5, 'Move to Trash removes the app from the list');
+      ACT.unback(); ok(S.unStep === 'list', 'the back arrow returns to the list');
+      openSettings(true, 'cleaner'); ACT.clscan(); await sleep(250); ok(S.clStep === 'review', 'Cleaner scans'); ACT.clclean(); ok(S.clStep === 'done' && S.clFreed > 5e9, 'and cleans');
+      closeAll(); root.dataset.theme = 'dark'; S.look = 'system'; look_(); ok(mac.dataset.look === 'dark', 'System follows the page theme');
+      setLook('light'); ok(mac.dataset.look === 'light', 'Light holds whatever the page does'); setLook('system'); root.dataset.theme = 'light'; look_();
+      for (var id in SC) {
+        var err = null; try { SC[id].enter(); await SC[id].play(); } catch (e) { err = e; }
+        ok(!err, 'scene ' + id + ' plays' + (err ? ': ' + (err && err.message) : ''));
+        stop();
+      }
+      var far = performance.getEntriesByType('resource').filter(function (r) { return r.name.indexOf(location.origin) !== 0; });
+      ok(far.length === 0, 'no request leaves the site (' + far.map(function (r) { return r.name; }).join(', ') + ')');
+      onScreen = false; liveGate(); ok(!window.__sim.timers, 'the live figures stop when the Mac is off screen');
+      ok(document.documentElement.scrollWidth <= innerWidth + 1, 'the page does not scroll sideways (' + document.documentElement.scrollWidth + ' in ' + innerWidth + ')');
+    } catch (err) { ok(false, 'exception: ' + err + ' ' + (err && err.stack)); }
+    var pre = document.createElement('pre'); pre.id = 'selftest'; pre.textContent = out.join('\n'); document.body.appendChild(pre);
+    document.title = 'SELFTEST pass=' + pass + ' fail=' + fail;
+  }
+  if (/[?&]selftest/.test(location.search)) addEventListener('load', function () { setTimeout(selftest, 300); });
+
+  /* ?scene=displays opens a chapter at once (and &play plays it), for checking the page. */
+  var wanted = /[?&]scene=([a-z]+)/.exec(location.search);
+  if (wanted) addEventListener('load', function () {
+    setTimeout(function () {
+      var c = $('.chapter[data-scene="' + wanted[1] + '"]');
+      if (!c) return;
+      if (/[?&]light/.test(location.search)) root.dataset.theme = 'light';
+      if (!/[?&]stay/.test(location.search)) { root.style.scrollBehavior = 'auto'; c.scrollIntoView({ block: 'center' }); }
+      go(wanted[1]);
+      if (/[?&]play/.test(location.search)) { still = true; SC[wanted[1]].play(); }
+    }, 400);
+  });
 })();
 </script>
 </body>

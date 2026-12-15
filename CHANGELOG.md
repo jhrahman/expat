@@ -14,6 +14,8 @@ Better Displays, data usage history and a configurable speed test.
 - Displays: sizes marked under the resolution slider, with the size in use and the screen's own named, a "Let go to use" hint while dragging and a link back to the native size.
 - Displays: your Mac's screen and each monitor are in their own section with a tile, a chip for External and Main, and a colored edge.
 - Displays: HiDPI is remembered for a monitor and brought back when it is reconnected.
+- Appearance, in General: System, Light or Dark for Expat's window and panel. Light is a warmer paper tone and dark a darker ash.
+- Menu bar panel: a tile with an on/off switch for every utility, including Color Picker, Cleaner and Uninstaller, and a button in the header that cycles System, Light and Dark.
 - Uninstaller: an "All apps" back arrow (also Command and [) on the review and result pages.
 
 ### Fixed

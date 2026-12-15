@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if MoveToApplications.offerIfNeeded() { return }
         #endif
 
+        AppSettings.apply(settings.appearance)
         buildMainMenu()
         buildStatusItem()
         #if !DEV

@@ -268,6 +268,7 @@ check(TaskbarRules.movedUp(under.offsetBy(dx: -2000, dy: 0), bar: strip) == nil,
 
 newerRules()
 usageRules()
+appearanceRules()
 toolRules()
 displayRules()
 

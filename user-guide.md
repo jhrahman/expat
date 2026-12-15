@@ -40,7 +40,7 @@ You need a Mac running macOS 13 or newer.
 
 **macOS won't open it?** Expat isn't checked by Apple, so your Mac may block it the first time. Go to **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
 
-Once it's running, you'll see the Expat icon in the menu bar at the top of your screen. Click it for a panel with a tile for each feature: click a tile to switch it on or off, or its small button for its settings. The **Network** and **System** tabs show live figures. Right-click the icon for a short menu with **Settings** and **Quit**.
+Once it's running, you'll see the Expat icon in the menu bar at the top of your screen. Click it for a panel with a tile for each feature, tool included: click a tile to switch it on or off, or its small button for its settings. The round button in the panel's header cycles Expat between System, Light and Dark. The **Network** and **System** tabs show live figures. Right-click the icon for a short menu with **Settings** and **Quit**.
 
 You can use any feature on its own or all of them together.
 
@@ -380,6 +380,8 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 - Items owned by the system ask for your password before they go to the Trash. macOS may also ask you to allow Expat to change other apps.
 
 ## General settings
+
+**Appearance** sets how Expat's window and panel look: *System* follows macOS, or you can keep it *Light* (warm paper tones) or *Dark* (dark ash) whatever macOS is set to.
 
 | Setting | What it means |
 | --- | --- |

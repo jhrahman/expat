@@ -12,6 +12,13 @@ struct GeneralView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageTitle("General", "Startup, visibility and permissions")
             Card {
+                SettingRow("Appearance", "Follow macOS, or always light or dark") {
+                    Picker("Appearance", selection: $settings.appearance) {
+                        ForEach(AppSettings.Appearance.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
+                }
+                Divider()
                 SettingRow("Launch at Login", "Start Expat when you log in") {
                     SwitchControl("Launch at Login", isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin))
                 }
@@ -39,6 +46,7 @@ struct GeneralView: View {
             Card { AccessibilityRow() }
             UpdatesCard()
         }
+        .onChange(of: settings.appearance) { toast.show("Appearance: \($0.label)") }
         .onChange(of: settings.startHiddenAtLogin) { toast.show($0 ? "Will start hidden at login" : "Window will open at login") }
         .onChange(of: settings.showDockIcon) { toast.show($0 ? "Dock icon shown" : "Dock icon hidden") }
         .onChange(of: settings.showMenuBarIcon) { toast.show($0 ? "Menu bar icon shown" : "Menu bar icon hidden") }

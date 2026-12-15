@@ -7,7 +7,6 @@ final class CleanerUtility: Utility {
     let icon = "utility-cleaner"
     let permissions: [Permission] = []
     let group = UtilityGroup.tool
-    let hasTile = false
     var power: UtilitySwitch { CleanerSettings.shared.power }
 
     private var on = false

@@ -416,3 +416,17 @@ func usageRules() {
     check(plate.fill.alphaComponent == 1, "opacity stays in range")
     check(ReadoutBackground(stored: plate.stored).preset == .custom && ReadoutBackground(stored: ["preset": "nope", "opacity": 0.0]).opacity == 0.2, "it is saved and read back, bad values corrected")
 }
+
+func appearanceRules() {
+    print("-- Appearance")
+    let suite = UserDefaults(suiteName: "com.hoverfocus.app.appearance-test")!
+    suite.removePersistentDomain(forName: "com.hoverfocus.app.appearance-test")
+    let settings = AppSettings(defaults: suite)
+    check(settings.appearance == .system && AppSettings.Appearance.system.value == nil, "Expat follows macOS until told otherwise")
+    settings.appearance = .dark
+    check(AppSettings(defaults: suite).appearance == .dark && AppSettings.Appearance.dark.value?.name == .darkAqua
+          && AppSettings.Appearance.light.value?.name == .aqua, "dark and light are remembered")
+    suite.set("nonsense", forKey: "appearance")
+    check(AppSettings(defaults: suite).appearance == .system, "a bad value means system")
+    suite.removePersistentDomain(forName: "com.hoverfocus.app.appearance-test")
+}

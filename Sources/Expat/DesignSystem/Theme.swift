@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Brand colors. Ash in dark mode, with a light counterpart for light mode.
+/// Brand colors. Dark ash in dark mode, a warm paper tone in light mode.
 enum Theme {
-    static let window = adaptive(dark: 0x202225, light: 0xF4F5F7)
-    static let card = adaptive(dark: 0x2B2E32, light: 0xFFFFFF)
-    static let sidebar = adaptive(dark: 0x2B2E32, light: 0xE6E8EC)
+    static let window = adaptive(dark: 0x1B1C1E, light: 0xF5F1E8)
+    static let card = adaptive(dark: 0x27292C, light: 0xFFFDF8)
+    static let sidebar = adaptive(dark: 0x232426, light: 0xEAE4D7)
     /// The blue of the icons.
     static let accent = adaptive(dark: 0x2F7FEE, light: 0x2F7FEE)
     static let selection = adaptive(dark: 0x2563C9, light: 0x2563C9)

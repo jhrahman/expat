@@ -7,7 +7,6 @@ final class ColorPickerUtility: Utility {
     let icon = "utility-color"
     let permissions: [Permission] = []
     let group = UtilityGroup.tool
-    let hasTile = false
     var power: UtilitySwitch { ColorSettings.shared.power }
 
     // Nothing runs until somebody asks.

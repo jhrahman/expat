@@ -15,7 +15,6 @@ final class UninstallerUtility: Utility {
     func reset() {}
     func settingsView() -> AnyView { AnyView(UninstallerView()) }
 
-    let hasTile = false
 
     func panelAction() -> PanelAction? {
         PanelAction(id: id, title: "Uninstall", symbol: "trash") { SettingsRouter.shared.open("uninstaller") }
