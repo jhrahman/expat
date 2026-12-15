@@ -13,8 +13,9 @@ enum NetworkBarImage {
 
     static func make(_ style: NetworkBarStyle, down: String, up: String, downHistory: [Double], upHistory: [Double]) -> NSImage {
         // Monochrome images are templates: macOS colors them to suit the menu bar.
-        let template = !style.colored && style.font.textColor == nil
-        let ink: NSColor = template ? .black : .labelColor
+        let plate = style.background
+        let template = !style.colored && style.font.textColor == nil && !plate.isFilled
+        let ink: NSColor = template ? .black : (plate.isFilled ? plate.ink : .labelColor)
         let words = style.font.textColor ?? ink
         let downColor = style.colored ? style.downColor.color : words
         let upColor = style.colored ? style.upColor.color : words
@@ -34,17 +35,23 @@ enum NetworkBarImage {
         let column = icon + gap + value
         let text: CGFloat = style.layout == .graph ? 0 : side ? column * CGFloat(lines.count) + CGFloat(lines.count - 1) * 6 : column
         let graph: CGFloat = style.layout == .graph || style.layout == .graphValues ? (style.compact ? 26 : 36) : 0
-        let width = graph + (graph > 0 && text > 0 ? 4 : 0) + text
+        let pad = plate.padding
+        let content = graph + (graph > 0 && text > 0 ? 4 : 0) + text
+        let width = content + 2 * pad
 
         let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
+            if plate.isFilled {
+                plate.fill.setFill()
+                plate.path(in: NSRect(x: 0, y: 2, width: width, height: height - 4)).fill()
+            }
             if graph > 0 {
-                let rect = NSRect(x: 0, y: 4, width: graph, height: height - 8)
+                let rect = NSRect(x: pad, y: 4, width: graph, height: height - 8)
                 // Both directions share the scale, so they can be compared.
                 let shown = (style.show != .up ? Array(downHistory.suffix(graphSamples)) : [])
                     + (style.show != .down ? Array(upHistory.suffix(graphSamples)) : [])
                 let top = max(shown.max() ?? 0, 100_000)
                 ink.withAlphaComponent(0.25).setFill()
-                NSRect(x: 0, y: rect.minY - 1, width: graph, height: 0.5).fill()
+                NSRect(x: pad, y: rect.minY - 1, width: graph, height: 0.5).fill()
                 if style.show != .up {
                     ReadoutDrawing.graph(downHistory, capacity: graphSamples, ceiling: top, color: downColor, fill: true, in: rect)
                 }
@@ -53,7 +60,7 @@ enum NetworkBarImage {
                 }
             }
             guard text > 0 else { return true }
-            var x = width - text
+            var x = width - pad - text
             for (i, line) in lines.enumerated() {
                 let midY = two ? (i == 0 ? height * 0.73 : height * 0.27) : height / 2
                 if let symbol = line.symbol {

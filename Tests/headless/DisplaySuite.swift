@@ -57,9 +57,10 @@ private final class FakeDisplays: DisplayHardware {
     }
     var contrast: [CGDirectDisplayID: Double] = [:]
     var dithers = true
-    func tone(dim: Double, contrast value: Double, of id: CGDirectDisplayID) { dimmed[id] = dim; contrast[id] = value }
+    func tone(dim: Double, contrast value: Double, of id: CGDirectDisplayID) { dimmed[id] = dim; contrast[id] = value; if id == 2 { tones.append(dim) } }
     func dithering() -> Bool? { dithers }
-    func setDithering(_ on: Bool) { dithers = on }
+    var ditherResult = DitherResult.applied
+    func setDithering(_ on: Bool) -> DitherResult { if ditherResult != .ignored { dithers = on }; return ditherResult }
     func apply(_ changes: [DisplayChange], permanently: Bool) -> Bool {
         guard !refuses else { return false }
         if saved == nil { remember() }
@@ -82,7 +83,11 @@ private final class FakeDisplays: DisplayHardware {
     func profiles() -> [ColorProfile] { [ColorProfile(name: "sRGB", url: URL(fileURLWithPath: "/sRGB.icc"))] }
     var chosenProfile: URL?
     func profile(of id: CGDirectDisplayID) -> URL? { chosenProfile }
-    func setProfile(_ url: URL?, of id: CGDirectDisplayID) { chosenProfile = url }
+    var profileThread: [Bool] = []
+    var profileResets: [CGDirectDisplayID] = []
+    func setProfile(_ url: URL?, of id: CGDirectDisplayID) { profileThread.append(Thread.isMainThread); chosenProfile = url }
+    func profileApplied(of id: CGDirectDisplayID) { profileResets.append(id) }
+    var tones: [Double] = []
     func canRotate(_ id: CGDirectDisplayID) -> Bool { id == 2 }
     func rotate(_ id: CGDirectDisplayID, to degrees: Int) {
         if let i = all.firstIndex(where: { $0.id == id }) { all[i].rotation = degrees }
@@ -251,8 +256,47 @@ func displaySuite() {
     model.revert()
     model.drain()
     check(fake.controls[.input]!.current == 0x0F, "comes back unless kept")
+    // Color profiles: set away from the main thread, the screen's curve read again afterwards.
+    model.watch(true)
+    check(model.profiles.count == 1 && model.rotatable == [2] && model.activeProfile.isEmpty, "the views' system questions are asked once, on refresh")
+    model.setBrightness(0.1, of: 2)
+    model.setTextContrast(1.2, of: 2)
+    fake.tones = []
+    fake.profileThread = []
+    fake.profileResets = []
     model.setProfile(fake.profiles()[0].url, of: 2)
-    check(fake.chosenProfile?.lastPathComponent == "sRGB.icc", "color profile")
+    check(model.applyingProfile == [2] && model.activeProfile[2] != nil, "the choice shows at once, with a spinner")
+    check(eventually { fake.chosenProfile != nil && model.applyingProfile.isEmpty }, "the profile is applied")
+    pause(0.5)
+    check(fake.chosenProfile?.lastPathComponent == "sRGB.icc" && fake.profileThread == [false], "color profile, set off the main thread")
+    check(fake.profileResets == [2], "and the screen's own curve is read again, not the old profile's")
+    let dark = fake.tones.min() ?? 1
+    check(dark < fake.tones.last! && abs(fake.tones.last! - fake.dimmed[2]!) < 1e-9 && fake.contrast[2] == 1.2,
+          "the screen fades through the change and ends as it was, with its contrast")
+    fake.tones = []
+    model.setProfile(fake.profiles()[0].url, of: 2)
+    check(fake.tones.isEmpty && !model.applyingProfile.contains(2), "choosing the profile in use does nothing")
+    model.fadeTime = 0
+    model.setProfile(nil, of: 2)
+    check(eventually { fake.chosenProfile == nil && model.applyingProfile.isEmpty }, "without a fade it is the same, only abrupt")
+    model.watch(false)
+    model.setTextContrast(1, of: 2)
+    model.setBrightness(1, of: 2)
+    model.fadeTime = 0.32
+
+    // Dithering is shown as the chip has it, and a chip that refuses is said to.
+    model.setDithering(false)
+    check(!model.dithering && fake.dithers == false && model.ditherAllowed && settings.noDithering, "dithering off, as the chip reports")
+    model.setDithering(true)
+    fake.ditherResult = .ignored
+    model.setDithering(false)
+    check(model.dithering && !model.ditherAllowed && !settings.noDithering, "a Mac that ignores it keeps the switch on and says so")
+    model.improveText(of: 2)
+    check(model.problem != nil, "Clearer text says that part was not possible")
+    model.resetText(of: 2)
+    fake.ditherResult = .applied
+    model.setDithering(true)
+    check(model.ditherAllowed && model.dithering, "and a later success clears it")
     fake.refuses = true
     model.setMode(fake.lists[2]![1], of: 2)
     check(model.pending == nil && model.problem != nil, "a refused change says so")
@@ -312,6 +356,15 @@ func displaySuite() {
     fake.lists[2] = [plain, sharp]
     fake.remember()
     model.refresh()
+    // HiDPI chosen once comes back when macOS drops it, as after a reconnect.
+    model.setHiDPI(true, of: 2)
+    check(settings.sharp.count == 1 && model.isSharp(2), "HiDPI is remembered for the monitor")
+    fake.current[2] = plain
+    fake.remember()
+    model.screensChanged()
+    check(eventually { model.isSharp(2) }, "and brought back after a reconnect")
+    model.setHiDPI(false, of: 2)
+    check(settings.sharp.isEmpty, "switching it off forgets it")
     model.restoreAll()
     check(settings.dimmed.isEmpty && settings.contrast.isEmpty, "Restore displays forgets everything")
 

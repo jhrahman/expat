@@ -183,6 +183,58 @@ enum DisplayRules {
             .min { abs($0.refresh - refresh) < abs($1.refresh - refresh) }
     }
 
+    // MARK: - Color profiles
+
+    /// A profile's name as a person reads it. macOS names the profile it makes for a display after the
+    /// display and a run of identifiers ("VA2209 Series-88A411D7-238C-40C6-830E-4ACD43088300"); the
+    /// identifiers say nothing, so they go. Long names are cut in the middle.
+    static func profileTitle(_ name: String, limit: Int = 34) -> String {
+        var title = name
+        if let range = title.range(of: #"([-_ ][0-9A-Fa-f]{4,}){1,}$"#, options: .regularExpression),
+           title.distance(from: title.startIndex, to: range.lowerBound) >= 3,
+           title[range].contains(where: \.isNumber) {
+            title.removeSubrange(range)
+        }
+        title = title.trimmingCharacters(in: .whitespaces)
+        if title.isEmpty { return name }
+        guard title.count > limit else { return title }
+        let keep = (limit - 1) / 2
+        return String(title.prefix(keep)) + "…" + String(title.suffix(limit - 1 - keep))
+    }
+
+    /// Profiles to list first for a display: those named after it.
+    static func profileOrder(_ names: [String], for display: String) -> [Int] {
+        let key = display.lowercased()
+        let mine = names.indices.filter { !key.isEmpty && names[$0].lowercased().hasPrefix(key) }
+        return mine + names.indices.filter { !mine.contains($0) }
+    }
+
+    // MARK: - Resolution slider
+
+    /// Which of the sizes get a label under the slider, so that none overlap: the ends, the one in use and
+    /// the panel's own, then others while there is room. `room` is the width in points, `label` one label's.
+    static func tickLabels(count: Int, current: Int, native: Int?, room: Double, label: Double = 74) -> Set<Int> {
+        guard count > 0 else { return [] }
+        let step = count > 1 ? room / Double(count - 1) : room
+        var chosen: [Int] = []
+        func fits(_ i: Int) -> Bool { chosen.allSatisfy { abs(Double($0 - i)) * step >= label } }
+        var wanted = [current, count - 1, 0]
+        if let native { wanted.insert(native, at: 1) }
+        wanted += Array(stride(from: 0, to: count, by: max(1, Int((label / max(step, 1)).rounded(.up))))).reversed()
+        for index in wanted where (0..<count).contains(index) && !chosen.contains(index) && fits(index) { chosen.append(index) }
+        return Set(chosen)
+    }
+
+    /// Dim levels from one to another, for fading a screen's color curve without a timer running.
+    static func fade(from: Double, to: Double, steps: Int) -> [Double] {
+        guard steps > 0 else { return [to] }
+        return (1...steps).map { i in
+            let t = Double(i) / Double(steps)
+            // Eases, so the start and end are gentle.
+            return from + (to - from) * (t * t * (3 - 2 * t))
+        }
+    }
+
     // MARK: - Arrangement
 
     enum Side: String, CaseIterable, Identifiable {

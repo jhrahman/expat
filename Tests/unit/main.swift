@@ -267,6 +267,7 @@ check(TaskbarRules.movedUp(CGRect(x: 100, y: 990, width: 800, height: 300), bar:
 check(TaskbarRules.movedUp(under.offsetBy(dx: -2000, dy: 0), bar: strip) == nil, "nor one on another display")
 
 newerRules()
+usageRules()
 toolRules()
 displayRules()
 

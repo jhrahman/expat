@@ -13,6 +13,7 @@ struct UninstallerView: View {
                 Label(message, systemImage: "info.circle").font(.callout)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            if model.step == .review || model.step == .removing || isDone { backBar }
             switch model.step {
             case .choose: chooser
             case .scanning: progress("Looking for \(model.app?.name ?? "the app")'s files…")
@@ -21,7 +22,25 @@ struct UninstallerView: View {
             case .done(let moved, let failed): done(moved, failed)
             }
         }
+        .animation(.easeOut(duration: 0.2), value: model.step)
         .onAppear { model.loadApps() }
+    }
+
+    private var isDone: Bool { if case .done = model.step { return true } else { return false } }
+
+    /// The way back to the list, as at the top of a page in System Settings.
+    private var backBar: some View {
+        HStack {
+            Button { model.back() } label: {
+                Label("All apps", systemImage: "chevron.left").font(.callout.weight(.medium))
+            }
+            .buttonStyle(.plain).foregroundStyle(Theme.accent)
+            .keyboardShortcut("[", modifiers: .command)
+            .disabled(model.step == .removing)
+            .help("Back to the list of apps")
+            .accessibilityLabel("Back to the list of apps")
+            Spacer()
+        }
     }
 
     private func progress(_ text: String) -> some View {
@@ -86,9 +105,16 @@ struct UninstallerView: View {
         VStack(spacing: 12) {
             if let app = model.app {
                 Card {
-                    SettingRow(app.name, "\(app.bundleID)\(model.isRunning ? " · open now, will be quit first" : "")") {
-                        Button("Choose another") { model.back() }
+                    HStack(spacing: 10) {
+                        Image(nsImage: AppIconImage.of(app.url.path)).resizable().frame(width: 32, height: 32)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(app.name)
+                            Text("\(app.bundleID)\(model.isRunning ? " · open now, will be quit first" : "")")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
                     }
+                    .padding(.horizontal, 12).padding(.vertical, 10)
                 }
             }
             Card {

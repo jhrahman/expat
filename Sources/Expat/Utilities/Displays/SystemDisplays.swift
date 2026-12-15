@@ -235,10 +235,14 @@ final class SystemDisplays: DisplayHardware {
     // MARK: - Dimming and contrast
 
     private var originals: [CGDirectDisplayID: ([CGGammaValue], [CGGammaValue], [CGGammaValue])] = [:]
+    /// The kept curves are used from the main thread and, around a profile change, from its queue.
+    private let toneLock = NSLock()
 
     /// Reshapes the display's own color curve, so its calibration stays. macOS drops the change by itself
     /// if Expat stops.
     func tone(dim: Double, contrast: Double, of id: CGDirectDisplayID) {
+        toneLock.lock()
+        defer { toneLock.unlock() }
         let plain = dim >= 1 && contrast == 1
         if originals[id] == nil {
             guard !plain else { return }
@@ -282,8 +286,21 @@ final class SystemDisplays: DisplayHardware {
     }
 
     /// The same switch tools like Stillcolor use. It lasts until the Mac restarts or the screen reconnects.
-    func setDithering(_ on: Bool) {
-        monitorPorts { IORegistryEntrySetCFProperty($0, "enableDither" as CFString, on ? kCFBooleanTrue : kCFBooleanFalse) }
+    /// Written, then read back, so that a Mac which ignores it is known.
+    func setDithering(_ on: Bool) -> DitherResult {
+        var ports = 0, matching = 0, readable = 0, failed = 0
+        monitorPorts { entry in
+            ports += 1
+            let key = "enableDither" as CFString
+            if IORegistryEntrySetCFProperty(entry, key, on ? kCFBooleanTrue : kCFBooleanFalse) != KERN_SUCCESS { failed += 1 }
+            if let now = IORegistryEntryCreateCFProperty(entry, key, nil, 0)?.takeRetainedValue() as? Bool {
+                readable += 1
+                if now == on { matching += 1 }
+            }
+        }
+        if ports == 0 { return .noMonitor }
+        if readable == 0 { return failed == ports ? .ignored : .unverified }
+        return matching == readable ? .applied : .ignored
     }
 
     // MARK: - Modes and arrangement
@@ -347,12 +364,22 @@ final class SystemDisplays: DisplayHardware {
         return custom?[kColorSyncDeviceDefaultProfileID.takeUnretainedValue() as String] as? URL ?? custom?["1"] as? URL
     }
 
+    /// Safe to call from any thread: it touches nothing of this object's.
     func setProfile(_ url: URL?, of id: CGDirectDisplayID) {
         guard let uuid = uuid(id) else { return }
         let value: Any = url.map { $0 as CFURL } ?? kCFNull as Any
         let profiles = [kColorSyncDeviceDefaultProfileID.takeUnretainedValue() as String: value,
                         kColorSyncProfileUserScope.takeUnretainedValue() as String: kCFPreferencesCurrentUser as Any]
         ColorSyncDeviceSetCustomProfiles(kColorSyncDisplayDeviceClass.takeUnretainedValue(), uuid, profiles as CFDictionary)
+    }
+
+    /// Measured on a real monitor: setting a profile makes the window server load the new profile's curve into
+    /// that display (the picture dimmed to 70% came back to full), so the curve we kept is the old profile's.
+    /// Only this display is touched: restoring every display's curve would also undo Night Shift on the others.
+    func profileApplied(of id: CGDirectDisplayID) {
+        toneLock.lock()
+        originals[id] = nil
+        toneLock.unlock()
     }
 
     // MARK: - Rotation

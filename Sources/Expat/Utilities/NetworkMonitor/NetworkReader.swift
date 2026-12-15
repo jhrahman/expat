@@ -20,6 +20,17 @@ enum NetworkReader {
         return found.sorted()
     }
 
+    /// "Wi-Fi" or "USB 10/100/1000 LAN" for an interface's BSD name, as System Settings names them.
+    static func labels() -> [String: String] {
+        var found: [String: String] = [:]
+        for interface in (SCNetworkInterfaceCopyAll() as? [SCNetworkInterface]) ?? [] {
+            guard let name = SCNetworkInterfaceGetBSDName(interface) as String?,
+                  let label = SCNetworkInterfaceGetLocalizedDisplayName(interface) as String? else { continue }
+            found[name] = label
+        }
+        return found
+    }
+
     /// Full 64-bit byte counters, straight from the kernel's interface table. With no names given, every
     /// physical interface, so traffic through a VPN is not counted twice.
     static func counters(_ only: String = "") -> [String: NetworkRules.Bytes] {

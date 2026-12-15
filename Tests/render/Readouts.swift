@@ -57,6 +57,33 @@ func readoutChecks() {
             }
         }
     }
+    // A plate behind the item: every color, shape and amount, and the width does not depend on the figures.
+    var plated = true
+    var plates: [NSImage] = []
+    for preset in ReadoutBackground.Preset.allCases where preset != .none {
+        for shape in ReadoutBackground.Shape.allCases {
+            for opacity in [1.0, 0.4] {
+                var plate = ReadoutBackground()
+                plate.preset = preset
+                plate.shape = shape
+                plate.opacity = opacity
+                let style = NetworkBarStyle(colored: false, background: plate)
+                let small = NetworkBarImage.make(style, down: "0 KB/s", up: "0 KB/s", downHistory: [], upHistory: [])
+                let large = NetworkBarImage.make(style, down: "999 MB/s", up: "99.9 GB/s", downHistory: history, upHistory: quiet)
+                if small.size != large.size || large.size.height > 22 || small.isTemplate { plated = false }
+                if shape == .rounded && opacity == 1 || (preset == .blue && opacity < 1) {
+                    plates.append(NetworkBarImage.make(style, down: "12.4 MB/s", up: "830 KB/s", downHistory: history, upHistory: quiet))
+                }
+            }
+        }
+    }
+    check(plated, "menu bar items with a background keep their width and fit the bar")
+    check(NetworkBarImage.make(NetworkBarStyle(background: ReadoutBackground()), down: "1", up: "1", downHistory: [], upHistory: []).size.width
+          < NetworkBarImage.make(NetworkBarStyle(background: { var b = ReadoutBackground(); b.preset = .black; return b }()), down: "1", up: "1",
+                                 downHistory: [], upHistory: []).size.width, "a background adds room around the item")
+    for dark in [true, false] {
+        sheet(plates, dark: dark, to: out.appendingPathComponent("readout-network-plates-\(dark ? "dark" : "light").png"))
+    }
     let rates = stride(from: 0.0, through: 11.0, by: 0.001).map { pow(10, $0) }
     let font = ReadoutDrawing.font(9)
     check(rates.allSatisfy { value in [false, true].allSatisfy {

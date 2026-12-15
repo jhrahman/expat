@@ -4,11 +4,11 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) Taskbar (a window bar on each screen without the Dock), Quit on Close and Keep Awake, plus seven tools: Network, System, Volume Mixer, Displays, Color Picker, Cleaner and Uninstaller, and in-app updates. Swift, SwiftUI for the settings window and menu bar panel, AppKit and the Accessibility API for window control. No third-party dependencies. Network access only for the update check (GitHub) and speed tests the user starts.
+Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows behaviours: Hover Focus (focus follows the mouse without changing the stacking order), Window Snap (drag to the top to fill a display), Dock Click (click the active app's Dock icon to minimize), Scrolling (smooth wheel scrolling and reverse direction) Taskbar (a window bar on each screen without the Dock), Quit on Close and Keep Awake, plus seven tools: Network, System, Volume Mixer, Displays, Color Picker, Cleaner and Uninstaller, and in-app updates. Swift, SwiftUI for the settings window and menu bar panel, AppKit and the Accessibility API for window control. No third-party dependencies. Network access only for the update check (GitHub) and speed tests the user starts (Cloudflare's speed.cloudflare.com, or Apple's `networkQuality`).
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.4.1 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.4.2 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -165,6 +165,16 @@ Do not click inside the user's real apps. The only exception is a click the user
 - `kAudioProcessPropertyIsRunningOutput` sends no change notifications; `IsRunning` does.
 - Process taps need "System Audio Recording". `AudioDeviceStart` on a tapped device blocks until macOS's prompt is answered, so build taps off the main thread. A tool run from the terminal is attributed to VS Code and raises that prompt for it: do not create taps in tests unless the permission is already granted.
 - Offscreen `cacheDisplay` of a hosting view renders SwiftUI well enough to review (switches look inactive).
+
+## Behaviours verified for 0.4.2
+
+- `enableDither` on the `IOMobileFramebufferShim` of the active DisplayPort monitor reads and writes; the filter (`external` and a non-empty `Transport`) skips the spare external port. Expat's switch reaches the chip, and `setDithering` reads the value back (`DitherResult`).
+- The monitor's signal is 8 bit RGB at full range here (`ColorElements`: `PixelEncoding` 0, `DynamicRange` 0), so no signal format check is offered.
+- Views must not call ColorSync, MonitorPanel or `NSWorkspace` in `body`: `DisplayModel` caches profiles, the active profile, rotation and rival tools, refreshed on screen changes. Network interface names are cached the same way.
+- A profile change replaces the display's color curve, so `SystemDisplays.originals` is dropped (`profileApplied`) and tone is applied again. ColorSync calls run on the `expat.profile` queue.
+- Data usage comes from the kernel's 64 bit counters read at checkpoints (ticks that already run, sleep, network change, quit, midnight, hourly), never a timer of its own; `NetworkUsage.delta` counts a counter that went backwards from zero and a new interface from its second reading. The ledger is `~/Library/Application Support/Expat/network-usage.json` (`Expat Dev` for the dev build).
+- `./e2e.sh tools` opens the Network, Displays and Uninstaller pages with the other utilities on. The 0.4.2 headed run (all suites): 143 passed, 8 skipped (cases not written yet).
+- The Cloudflare test uses `/meta`, `/__down?bytes=` and `/__up`. Tests run it against a `URLProtocol` stub (`SpeedStub`), never the internet, except Apple's test in `NetworkSuite`.
 
 ## Conventions
 

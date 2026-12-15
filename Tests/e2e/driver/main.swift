@@ -1,4 +1,4 @@
-// Runs the suites. "./e2e.sh hover" (or snap, dock, scroll, journey, taskbar, app, feature, real, matrix) runs one of them.
+// Runs the suites. "./e2e.sh hover" (or snap, dock, scroll, journey, taskbar, app, feature, tools, real, matrix) runs one of them.
 // The matrix changes system settings, so it only runs when asked for by name.
 import Cocoa
 
@@ -44,7 +44,7 @@ let neutral = point(main, main.width - 5, main.height / 2)
 
 // A filter naming one suite skips opening the others' windows.
 let suites = [("hover", hoverSuite), ("snap", snapSuite), ("dock", dockSuite), ("scroll", scrollSuite), ("journey", journeySuite), ("taskbar", taskbarSuite), ("app", appSuite), ("feature", featureSuite),
-              ("real", realSuite),
+              ("tools", toolsSuite), ("real", realSuite),
               ("matrix", matrixSuite)]
 for (name, suite) in suites {
     if suites.contains(where: { only.hasPrefix($0.0) && $0.0 != name }) { continue }

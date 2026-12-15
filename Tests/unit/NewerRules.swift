@@ -1,3 +1,4 @@
+import Cocoa
 // Rules of the utilities added in 0.4.1.
 import Foundation
 
@@ -306,7 +307,112 @@ func displayRules() {
     check(DisplayRules.origin(of: CGSize(width: 100, height: 100), beside: CGSize(width: 200, height: 200), .left) == CGPoint(x: -100, y: 50)
           && DisplayRules.origins([1: CGPoint(x: 0, y: 0), 2: CGPoint(x: -100, y: 20)], makingMain: 2)
              == [1: CGPoint(x: 100, y: -20), 2: .zero], "arrangement arithmetic")
+    check(DisplayRules.profileTitle("VA2209 Series-88A411D7-238C-40C6-830E-4ACD43088300") == "VA2209 Series"
+          && DisplayRules.profileTitle("sRGB IEC61966-2.1") == "sRGB IEC61966-2.1"
+          && DisplayRules.profileTitle("Display P3") == "Display P3" && DisplayRules.profileTitle("VA221A-H") == "VA221A-H",
+          "a profile made for a screen loses its identifiers, other names stay")
+    let long = DisplayRules.profileTitle("An unusually long calibrated profile name for one monitor")
+    check(long.count <= 34 && long.contains("…") && long.hasPrefix("An unusually") && long.hasSuffix("monitor"), "long names are cut in the middle")
+    check(DisplayRules.profileOrder(["sRGB", "VA2209 Series", "Display P3"], for: "VA2209") == [1, 0, 2], "profiles named after the screen come first")
+    let labelled = DisplayRules.tickLabels(count: 12, current: 3, native: 11, room: 300)
+    check(labelled.contains(3) && labelled.contains(11) && labelled.contains(0)
+          && labelled.sorted().adjacentPairs.allSatisfy { Double($1 - $0) * 300 / 11 >= 74 }, "slider labels name the used and native size and never overlap")
+    check(DisplayRules.tickLabels(count: 1, current: 0, native: nil, room: 100) == [0] && DisplayRules.tickLabels(count: 0, current: 0, native: nil, room: 100).isEmpty,
+          "and cope with one size or none")
+    let fade = DisplayRules.fade(from: 1, to: 0.7, steps: 6)
+    check(fade.count == 6 && abs(fade.last! - 0.7) < 1e-9 && zip(fade, fade.dropFirst()).allSatisfy { $0 > $1 }, "a fade goes straight there in steps")
     let settings = DisplaySettings(defaults: defaults)
     check(settings.power.isOn && !settings.keys && !settings.extraDimming && settings.contrast.isEmpty,
           "Displays changes nothing until asked")
+}
+
+private extension Array {
+    var adjacentPairs: [(Element, Element)] { zip(self, dropFirst()).map { ($0, $1) } }
+}
+
+func usageRules() {
+    print("-- Network usage")
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "UTC")!
+    func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { cal.date(from: DateComponents(year: y, month: m, day: d, hour: h))! }
+    typealias B = NetworkRules.Bytes
+    let moved = NetworkUsage.delta(from: ["en0": B(down: 100, up: 10), "en1": B(down: 5, up: 5)],
+                                   to: ["en0": B(down: 600, up: 40), "en1": B(down: 5, up: 5), "en7": B(down: 9_000, up: 9_000)])
+    check(moved == ["en0": .init(down: 500, up: 30)], "what passed is the difference; an idle or new interface counts nothing yet")
+    let reset = NetworkUsage.delta(from: ["en0": B(down: 9_000, up: 900)], to: ["en0": B(down: 70, up: 7)])
+    check(reset == ["en0": .init(down: 70, up: 7)], "a counter that went back (a restart) counts from zero")
+
+    var ledger = NetworkUsage.Ledger()
+    NetworkUsage.add(["en0": .init(down: 100, up: 10)], on: at(2026, 12, 15), to: &ledger, cal)
+    NetworkUsage.add(["en0": .init(down: 50, up: 5), "utun3": .init(down: 1, up: 1)], on: at(2026, 12, 15, 23), to: &ledger, cal)
+    NetworkUsage.add(["en0": .init(down: 7, up: 7)], on: at(2026, 12, 16, 0), to: &ledger, cal)
+    NetworkUsage.add(["en0": .init(down: 1000, up: 0)], on: at(2025, 3, 2), to: &ledger, cal)
+    check(NetworkUsage.amount(onDay: at(2026, 12, 15), in: ledger, cal).total == 167
+          && NetworkUsage.amount(onDay: at(2026, 12, 15), in: ledger, interface: "en0", cal).down == 150, "a day adds up, for all or one interface")
+    check(NetworkUsage.amount(inMonth: at(2026, 12, 1), in: ledger, cal).total == 181 && ledger.since == "2025-03-02", "so does a month")
+    let days = NetworkUsage.series(ledger, range: .days, anchor: at(2026, 12, 20), cal)
+    check(days.count == 31 && days[14].amount.down == 151 && days[15].amount.down == 7 && days[0].amount.total == 0, "a month's chart has every day")
+    let months = NetworkUsage.series(ledger, range: .months, anchor: at(2026, 6, 1), cal)
+    check(months.count == 12 && months[11].amount.total == 181 && months[0].amount.total == 0, "a year's chart has every month")
+    let years = NetworkUsage.series(ledger, range: .years, anchor: at(2026, 6, 1), cal)
+    check(years.map(\.label) == ["2022", "2023", "2024", "2025", "2026"] && years[3].amount.down == 1000 && years[4].amount.total == 181,
+          "and the last five years")
+    check(NetworkUsage.series(ledger, range: .days, anchor: at(2026, 2, 1), cal).count == 28, "a short month has fewer bars")
+    check(NetworkUsage.interfaces(ledger) == ["en0", "utun3"], "interfaces seen are listed")
+
+    NetworkUsage.trim(&ledger, now: at(2026, 12, 15), cal)
+    check(ledger.days["2025-03-02"] != nil && ledger.months.isEmpty, "days inside the keep time stay as days")
+    NetworkUsage.trim(&ledger, now: at(2031, 1, 15), cal)
+    check(ledger.days["2026-12-15"] == nil && ledger.months["2026-12"]?["en0"]?.down == 157 && ledger.months["2025-03"] == nil,
+          "later days fold into months, and months are dropped after five years")
+    check(NetworkUsage.amount(inMonth: at(2026, 12, 1), in: ledger, cal).total == 181, "folding loses nothing")
+
+    check(NetworkUsage.dayKey(at(2026, 1, 5), cal) == "2026-01-05" && NetworkUsage.monthKey(at(2026, 1, 5), cal) == "2026-01", "keys are plain dates")
+    check(NetworkUsage.step(at(2026, 12, 15), range: .days, by: 1, cal) == at(2027, 1, 15) && NetworkUsage.step(at(2026, 6, 1), range: .years, by: -1, cal) == at(2021, 6, 1),
+          "the stepper moves a month, a year or five years")
+    let next = NetworkUsage.nextCheckpoint(after: at(2026, 12, 15, 23), cal)
+    check(next > at(2026, 12, 15, 23) && next <= at(2026, 12, 16, 0).addingTimeInterval(1), "the day change is a checkpoint")
+    check(NetworkUsage.nextCheckpoint(after: at(2026, 12, 15, 5), cal) == at(2026, 12, 15, 6), "and otherwise every hour")
+    check(NetworkUsage.csv(ledger).hasPrefix("period,interface,downloaded_bytes,uploaded_bytes\n2026-12,en0,157,"), "history exports as CSV")
+    var round = NetworkUsage.Ledger()
+    NetworkUsage.add(["en0": .init(down: 1, up: 2)], on: at(2026, 1, 1), to: &round, cal)
+    check((try? JSONDecoder().decode(NetworkUsage.Ledger.self, from: JSONEncoder().encode(round))) == round, "the ledger survives being saved")
+
+    print("-- Speed test arithmetic")
+    check(NetworkRules.chunks(of: 1_000_000_000) == Array(repeating: 100_000_000, count: 10) && NetworkRules.chunks(of: 250_000_000) == [100_000_000, 100_000_000, 50_000_000]
+          && NetworkRules.chunks(of: 0).isEmpty, "a large transfer is asked for in pieces of at most 100 MB")
+    check(NetworkRules.nextRequest(last: nil, seconds: nil, left: 50_000_000) == 1_000_000 && NetworkRules.nextRequest(last: nil, seconds: nil, left: 300_000) == 300_000,
+          "automatic starts with one megabyte")
+    check(NetworkRules.nextRequest(last: 1_000_000, seconds: 0.01, left: 900_000_000) == 8_000_000, "and grows at most eightfold")
+    check(NetworkRules.nextRequest(last: 40_000_000, seconds: 0.5, left: 900_000_000) == 80_000_000 && NetworkRules.nextRequest(last: 80_000_000, seconds: 0.1, left: 900_000_000) == 100_000_000,
+          "toward a second's worth, never beyond a piece")
+    check(NetworkRules.nextRequest(last: 40_000_000, seconds: 8, left: 900_000_000) == 5_000_000 && NetworkRules.nextRequest(last: 4_000_000, seconds: 8, left: 900_000_000) == 1_000_000
+          && NetworkRules.nextRequest(last: 40_000_000, seconds: 1, left: 3_000_000) == 3_000_000, "shrinks on a slow line, and stops at what is left")
+    check(NetworkRules.median([5, 1, 3]) == 3 && NetworkRules.median([4, 2]) == 3 && NetworkRules.median([]) == 0 && NetworkRules.jitter([10, 14, 10]) == 4 && NetworkRules.jitter([7]) == 0,
+          "median and jitter of round trips")
+    check(NetworkRules.bitsPerSecond(bytes: 12_500_000, seconds: 1) == 100_000_000 && NetworkRules.bitsPerSecond(bytes: 1, seconds: 0) == 0, "bits a second")
+    check(NetworkRules.linkSpeed(940_000_000) == "940 Mb/s" && NetworkRules.linkSpeed(4_200_000) == "4.2 Mb/s" && NetworkRules.linkSpeed(2_400_000_000) == "2.40 Gb/s", "speeds read as providers give them")
+    let meta = Data(#"{"city":"Singapore","colo":"SIN","asOrganization":"Test Telecom","clientIp":"1.2.3.4"}"#.utf8)
+    check(NetworkRules.server(fromMeta: meta) == .init(name: "Cloudflare", city: "Singapore", code: "SIN", provider: "Test Telecom")
+          && NetworkRules.server(fromMeta: meta)?.label == "Cloudflare, Singapore (SIN)", "the server is named from Cloudflare's answer")
+    let newer = Data(#"{"colo":{"iata":"FRA","city":"Frankfurt"}}"#.utf8)
+    check(NetworkRules.server(fromMeta: newer)?.label == "Cloudflare, Frankfurt (FRA)" && NetworkRules.server(fromMeta: Data("nope".utf8)) == nil, "also in the newer shape")
+    check(NetworkRules.appleServer(from: Data(#"{"test_endpoint":"sg1.aaplimg.com"}"#.utf8)) == "Apple, sg1.aaplimg.com" && NetworkRules.appleServer(from: Data("{}".utf8)) == "Apple",
+          "and Apple's by the host it used")
+
+    print("-- Menu bar background")
+    var plate = ReadoutBackground()
+    check(!plate.isFilled && plate.padding == 0 && plate.ink == .labelColor, "no background changes nothing")
+    plate.preset = .black
+    check(plate.ink == .white, "light lettering on black")
+    plate.preset = .white
+    check(plate.ink != .white && plate.ink != .labelColor, "dark lettering on white")
+    plate.preset = .custom
+    plate.custom = "#FFE08A"
+    check(ReadoutBackground.isLight(plate.base) && !ReadoutBackground.isLight(NSColor(hex: "#1B3A6B")!), "a custom color decides by its brightness")
+    plate.opacity = 0.3
+    check(plate.ink == .labelColor && plate.fill.alphaComponent == 0.3, "a mostly see-through plate lets the menu bar decide")
+    plate.opacity = 5
+    check(plate.fill.alphaComponent == 1, "opacity stays in range")
+    check(ReadoutBackground(stored: plate.stored).preset == .custom && ReadoutBackground(stored: ["preset": "nope", "opacity": 0.0]).opacity == 0.2, "it is saved and read back, bad values corrected")
 }

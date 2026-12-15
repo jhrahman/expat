@@ -2,6 +2,29 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-15
+
+Better Displays, data usage history and a configurable speed test.
+
+### Added
+
+- Network: daily, monthly and yearly data use, with a history chart in the settings (filters for download, upload and interface, Export as CSV, Clear history), and today and this month in the panel. Counted while Expat runs, from the kernel's counters, with no extra timer. Switch it off with Count data usage.
+- Speed test: runs in Expat against Cloudflare's test servers, with a time limit (5 to 60 s), automatic or fixed data up to 1000 MB each way, and 1, 4 or 6 connections. Shows live speed and progress, the server (city and code), your network provider, latency and jitter, and keeps the last ten results. Apple's test is still available.
+- Network menu bar item: a background of its own (transparent, black, white, graphite, colors or a custom color) with a shape and opacity. Lettering follows the color.
+- Displays: sizes marked under the resolution slider, with the size in use and the screen's own named, a "Let go to use" hint while dragging and a link back to the native size.
+- Displays: your Mac's screen and each monitor are in their own section with a tile, a chip for External and Main, and a colored edge.
+- Displays: HiDPI is remembered for a monitor and brought back when it is reconnected.
+- Uninstaller: an "All apps" back arrow (also Command and [) on the review and result pages.
+
+### Fixed
+
+- Displays: a long color profile name no longer squeezes "Color profile" into one letter per line. Names made for a screen lose their identifier, and profiles named after the screen are listed first.
+- Displays: changing the color profile no longer freezes the window, and the screen fades through the change. Dimming and text contrast kept the old profile's curve after a change; they now follow the new one.
+- Displays: GPU dithering is read back from the chip. The switch shows what the chip does, is one setting for every monitor, and says so if the Mac does not allow the change. It is applied again after sleep.
+- Displays: the Name field no longer takes the keyboard when the page opens.
+- Displays and Network pages stutter less: the color profiles, rotation, running tools and network interfaces are read when screens or networks change, not on every redraw while a slider moves.
+- Wide controls no longer squeeze the title of a settings row.
+
 ## [0.4.1] - 2026-12-12
 
 Adds ten features and a new menu bar panel. Coming from 0.4.0, install this version by hand once and allow Accessibility again. After that Expat can update itself and keeps the permission.

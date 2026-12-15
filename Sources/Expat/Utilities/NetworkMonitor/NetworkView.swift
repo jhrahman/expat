@@ -7,6 +7,8 @@ struct NetworkView: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            NetworkHistoryView(model: model, settings: settings)
+            SpeedTestSettings(settings: settings, model: model)
             Card {
                 SettingRow("Units", "Bytes, as file sizes; bits, as internet plans") {
                     Picker("Units", selection: $settings.config.bits) {
@@ -26,8 +28,10 @@ struct NetworkView: View {
                 SettingRow("Interface", "All counts Wi-Fi and Ethernet once; pick a VPN tunnel to see only that") {
                     Picker("Interface", selection: $settings.config.interface) {
                         Text("All").tag("")
-                        ForEach(NetworkReader.interfaces(), id: \.self) { Text($0).tag($0) }
-                        if !settings.config.interface.isEmpty && !NetworkReader.interfaces().contains(settings.config.interface) {
+                        ForEach(model.interfaces, id: \.self) { name in
+                            Text(model.interfaceLabels[name].map { "\(name) (\($0))" } ?? name).tag(name)
+                        }
+                        if !settings.config.interface.isEmpty && !model.interfaces.contains(settings.config.interface) {
                             Text("\(settings.config.interface) (away)").tag(settings.config.interface)
                         }
                     }
@@ -66,6 +70,8 @@ struct NetworkView: View {
                     Divider()
                     picker("Upload color", $settings.config.bar.upColor, ReadoutDrawing.Tint.allCases) { $0.label }
                 }
+                Divider()
+                ReadoutBackgroundRows(background: $settings.config.bar.background)
                 Divider()
                 SettingRow("Compact", "Smaller text, narrower item") {
                     SwitchControl("Compact", isOn: $settings.config.bar.compact)

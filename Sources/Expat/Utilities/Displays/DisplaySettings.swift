@@ -24,6 +24,8 @@ final class DisplaySettings: ObservableObject {
     @Published var contrast: [String: Double] { didSet { store(contrast, "contrast") } }
     /// GPU dithering switched off for monitors.
     @Published var noDithering: Bool { didSet { store(noDithering, "noDithering") } }
+    /// Monitors the user switched HiDPI on for, by name key, so it comes back after a reconnect.
+    @Published var sharp: [String: Bool] { didSet { store(sharp, "sharp") } }
     /// Monitors to send commands to though they never answer, by name key.
     @Published var blind: [String] { didSet { store(blind, "blind") } }
     /// Given names, by `DisplayRules.nameKey`.
@@ -50,6 +52,7 @@ final class DisplaySettings: ObservableObject {
         extraDimming = defaults.bool(forKey: "displays.extraDimming")
         contrast = defaults.dictionary(forKey: "displays.contrast") as? [String: Double] ?? [:]
         noDithering = defaults.bool(forKey: "displays.noDithering")
+        sharp = defaults.dictionary(forKey: "displays.sharp") as? [String: Bool] ?? [:]
         blind = defaults.stringArray(forKey: "displays.blind") ?? []
         names = defaults.dictionary(forKey: "displays.names") as? [String: String] ?? [:]
     }

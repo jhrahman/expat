@@ -38,7 +38,7 @@ And seven tools:
 
 | Tool | What it does |
 | --- | --- |
-| **Network** | Live traffic, session totals, your local IP address and a speed test. Can show in the menu bar. |
+| **Network** | Live traffic, daily and monthly data use with history, your local IP address and a speed test you can size by time and data. Can show in the menu bar, on a background of your choice. |
 | **System** | Processor, graphics, memory, temperatures, power and battery health with graphs, and the apps using the most energy. Can show in the menu bar. |
 | **Displays** | Brightness, monitor volume, sharper text on low resolution monitors, resolution, arrangement and more. |
 | **Volume Mixer** | A volume for each app, quieter or up to 400%. macOS 14.2 or newer. |
@@ -68,7 +68,7 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 ## Privacy and footprint
 
 - Accessibility is the only permission Expat asks for up front. It uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads what you type. The Volume Mixer asks for System Audio Recording when you first change a volume; the sound is passed through and never recorded. Keep Awake asks for an administrator only if you turn on the closed lid option.
-- It goes online for two things: a daily check of GitHub for a new version, which you can switch off, and speed tests you start. Nothing about you is sent or collected.
+- It goes online for two things: a daily check of GitHub for a new version, which you can switch off, and speed tests you start (against Cloudflare's test servers, or Apple's). Nothing about you is sent or collected.
 - It uses no processor time while you are not doing anything. The Network and System figures are only read while you can see them, unless you put them in the menu bar.
 - Small: a download of under 4 MB.
 - No third-party dependencies.

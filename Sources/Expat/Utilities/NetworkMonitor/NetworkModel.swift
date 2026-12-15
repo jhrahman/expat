@@ -19,8 +19,28 @@ final class NetworkModel: ObservableObject {
     @Published private(set) var interface = ""
     @Published private(set) var ip = ""
     @Published private(set) var speedTest = SpeedTest.idle
+    @Published private(set) var speedProgress: SpeedTester.Progress?
+    /// Why a test failed, in words.
+    @Published private(set) var speedMessage: String?
+    /// The last speed tests, newest first.
+    @Published private(set) var runs: [NetworkRules.SpeedResult] = []
+    /// Interfaces and how System Settings names them, read when something shows them and not on each redraw.
+    @Published private(set) var interfaces: [String] = []
+    @Published private(set) var interfaceLabels: [String: String] = [:]
+    /// Bumped when the ledger changes, so views showing it read it again.
+    @Published private(set) var usageRevision = 0
 
     private let settings: NetworkSettings
+    let usage: NetworkUsageStore
+    private let readCounters: () -> [String: NetworkRules.Bytes]
+    private let clock: () -> Date
+    private var usageMark: [String: NetworkRules.Bytes]?
+    private var usageTimer: DispatchWorkItem?
+    private var observers: [NSObjectProtocol] = []
+    private var tester: SpeedTester?
+    /// Where tests ask for a speed test server; tests of the app change it to one of their own.
+    var speedBase = SpeedTester.defaultBase
+    var speedConfiguration = URLSessionConfiguration.ephemeral
     private var running = false
     private var watchers = 0
     private var timer: DispatchSourceTimer?
@@ -33,20 +53,30 @@ final class NetworkModel: ObservableObject {
     private lazy var readout = MenuBarReadout(tab: "network")
     private var readoutShown = false
 
-    init(settings: NetworkSettings = .shared) {
+    init(settings: NetworkSettings = .shared, usage: NetworkUsageStore = .shared,
+         counters: @escaping () -> [String: NetworkRules.Bytes] = { NetworkReader.counters() }, clock: @escaping () -> Date = Date.init) {
         self.settings = settings
+        self.usage = usage
+        self.readCounters = counters
+        self.clock = clock
+        runs = settings.speedRuns
+        #if DEV
+        if let custom = UserDefaults.standard.string(forKey: "network.speedServer").flatMap(URL.init(string:)) { speedBase = custom }
+        #endif
     }
 
     func start() {
         guard !running else { return update() }
         running = true
         takeBaseline()
+        beginUsage()
         update()
     }
 
     func stop() {
         running = false
         cancelSpeedTest()
+        endUsage()
         update()
     }
 
@@ -55,6 +85,7 @@ final class NetworkModel: ObservableObject {
         watchers = max(0, watchers + (on ? 1 : -1))
         if on {
             if baseline == nil { takeBaseline() }
+            refreshInterfaces()
             refreshAddress()
             refreshTotals()
         }
@@ -66,7 +97,87 @@ final class NetworkModel: ObservableObject {
     /// After sleep or a network change the old reading says nothing about now.
     func reset() {
         previous = nil
-        if watchers > 0 { refreshAddress() }
+        checkpointUsage()
+        if watchers > 0 {
+            refreshInterfaces()
+            refreshAddress()
+        }
+    }
+
+    /// For views after the ledger was changed from outside, as when it is cleared.
+    func refreshUsage() { usageRevision += 1 }
+
+    private func refreshInterfaces() {
+        let found = NetworkReader.interfaces()
+        if found != interfaces { interfaces = found }
+        let labels = NetworkReader.labels()
+        if labels != interfaceLabels { interfaceLabels = labels }
+    }
+
+    // MARK: - Usage
+
+    /// Reads the kernel's counters and adds what passed since the last reading to today. Called when something
+    /// else already wakes up (a tick, sleep, a network change, midnight), and once an hour at the least, so
+    /// nothing runs just for this.
+    func checkpointUsage() {
+        guard running, settings.countUsage else { return }
+        let counters = readCounters()
+        if let mark = usageMark {
+            let delta = NetworkUsage.delta(from: mark, to: counters)
+            if !delta.isEmpty {
+                usage.record(delta, at: clock())
+                usageRevision += 1
+            }
+        }
+        usageMark = counters
+    }
+
+    private func beginUsage() {
+        guard settings.countUsage else { return }
+        checkpointUsage()
+        scheduleUsage()
+        guard observers.isEmpty else { return }
+        let center = NSWorkspace.shared.notificationCenter
+        observers = [
+            center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.checkpointUsage()
+                self?.usage.flush()
+            },
+            NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.checkpointUsage()
+                self?.usage.flush()
+                self?.usage.drain()
+            },
+        ]
+    }
+
+    private func endUsage() {
+        checkpointUsage()
+        usage.flush()
+        usageMark = nil
+        usageTimer?.cancel()
+        usageTimer = nil
+        let center = NSWorkspace.shared.notificationCenter
+        for observer in observers { center.removeObserver(observer); NotificationCenter.default.removeObserver(observer) }
+        observers = []
+    }
+
+    private func scheduleUsage() {
+        usageTimer?.cancel()
+        let when = NetworkUsage.nextCheckpoint(after: clock())
+        let item = DispatchWorkItem { [weak self] in
+            guard let self, self.running else { return }
+            self.checkpointUsage()
+            self.scheduleUsage()
+        }
+        usageTimer = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(when.timeIntervalSince(clock()), 1), execute: item)
+    }
+
+    /// The setting was switched: start or stop counting.
+    private func usageSettingChanged() {
+        if running && settings.countUsage && usageMark == nil && usageTimer == nil { beginUsage() }
+        else if !settings.countUsage && usageTimer != nil { endUsage() }
     }
 
     func resetSession() {
@@ -77,6 +188,7 @@ final class NetworkModel: ObservableObject {
 
     /// Starts, stops or re-times the timer, and shows or removes the menu bar item.
     func update() {
+        usageSettingChanged()
         let config = settings.config
         // Another interface: totals and graphs start over for it.
         if config.interface != source {
@@ -137,6 +249,7 @@ final class NetworkModel: ObservableObject {
             return
         }
         ticks += 1
+        checkpointUsage()
         if watchers > 0 {
             refreshTotals()
         }
@@ -173,16 +286,47 @@ final class NetworkModel: ObservableObject {
 
     // MARK: - Speed test
 
-    /// Apple's own test, against Apple's servers. Takes about twenty seconds.
+    /// Starts the test chosen in settings. It moves data only now, because the user asked.
     func runSpeedTest() {
-        guard process == nil else { return }
+        guard process == nil, tester == nil, speedTest != .running else { return }
+        speedMessage = nil
+        speedProgress = nil
+        if settings.speed.engine == .apple { return runAppleTest() }
+        let test = SpeedTester(base: speedBase, configuration: speedConfiguration)
+        tester = test
+        speedTest = .running
+        test.start(settings.speed.plan, progress: { [weak self] progress in
+            guard let self, self.tester === test else { return }
+            self.speedProgress = progress
+        }, finish: { [weak self] result in
+            guard let self, self.tester === test else { return }
+            self.tester = nil
+            self.speedProgress = nil
+            switch result {
+            case .success(let found): self.finished(found)
+            case .failure(let error):
+                self.speedMessage = error.localizedDescription
+                self.speedTest = .failed
+            }
+        })
+    }
+
+    private func finished(_ result: NetworkRules.SpeedResult) {
+        speedTest = .done(result)
+        runs = Array(([result] + runs).prefix(10))
+        settings.speedRuns = runs
+    }
+
+    /// Apple's own test, against Apple's servers. Takes up to the chosen number of seconds each way.
+    private func runAppleTest() {
         let test = Process()
         let pipe = Pipe()
         test.executableURL = URL(fileURLWithPath: "/usr/bin/networkQuality")
-        test.arguments = ["-c", "-M", "30"]
+        test.arguments = ["-c", "-M", "\(settings.speed.seconds)"]
         test.standardOutput = pipe
         test.standardError = FileHandle.nullDevice
         guard (try? test.run()) != nil else {
+            speedMessage = "Apple's test is not available on this Mac."
             speedTest = .failed
             return
         }
@@ -195,16 +339,33 @@ final class NetworkModel: ObservableObject {
                 // Cancelled ones have already been put aside.
                 guard self.process === test else { return }
                 self.process = nil
-                self.speedTest = NetworkRules.speed(from: data).map(SpeedTest.done) ?? .failed
+                guard var result = NetworkRules.speed(from: data) else {
+                    self.speedMessage = "The test could not finish. Check the connection and try again."
+                    self.speedTest = .failed
+                    return
+                }
+                result.server = NetworkRules.appleServer(from: data)
+                result.date = Date()
+                result.engine = "Apple"
+                self.finished(result)
             }
         }
     }
 
     func cancelSpeedTest() {
-        guard let process else { return }
-        self.process = nil
-        process.terminate()
-        speedTest = .idle
+        tester?.cancel()
+        tester = nil
+        speedProgress = nil
+        if let process {
+            self.process = nil
+            process.terminate()
+        }
+        if speedTest == .running { speedTest = .idle }
+    }
+
+    func clearRuns() {
+        runs = []
+        settings.speedRuns = []
     }
 
     #if DEV
@@ -217,6 +378,16 @@ final class NetworkModel: ObservableObject {
         session = .init(down: 1_830_000_000, up: 214_000_000)
         interface = "en0"
         ip = "192.168.1.20"
+        usage.demo()
+        interfaces = ["en0", "en5"]
+        interfaceLabels = ["en0": "Wi-Fi", "en5": "USB 10/100/1000 LAN"]
+        usageRevision += 1
+        let result = NetworkRules.SpeedResult(down: 412_000_000, up: 38_400_000, latency: 14, responsiveness: 0, jitter: 3,
+                                              server: "Cloudflare, Singapore (SIN)", provider: "Example Broadband", bytesDown: 100_000_000,
+                                              bytesUp: 48_000_000, date: Date().addingTimeInterval(-3600), engine: "Cloudflare")
+        runs = [result, NetworkRules.SpeedResult(down: 395_000_000, up: 36_100_000, latency: 15, responsiveness: 0, jitter: 4,
+                                                 server: "Cloudflare, Singapore (SIN)", date: Date().addingTimeInterval(-90_000), engine: "Cloudflare")]
+        speedTest = .done(result)
     }
     #endif
 }

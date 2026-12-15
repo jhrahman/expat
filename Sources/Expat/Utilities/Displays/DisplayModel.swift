@@ -28,6 +28,15 @@ struct DisplayState: Identifiable, Equatable {
     }
 }
 
+/// Tools that manage the same screens; two at once work against each other.
+enum DisplayRival {
+    static func running() -> String? {
+        let known = ["pro.betterdisplay.BetterDisplay": "BetterDisplay", "fyi.lunar.Lunar": "Lunar",
+                     "me.guillaumeb.MonitorControl": "MonitorControl"]
+        return NSWorkspace.shared.runningApplications.compactMap { $0.bundleIdentifier.flatMap { known[$0] } }.first
+    }
+}
+
 /// A change to the screen that goes back by itself unless the user keeps it.
 struct PendingChange: Equatable {
     let id = UUID()
@@ -49,11 +58,29 @@ final class DisplayModel: ObservableObject {
         didSet { if pending == nil && oldValue != nil { ask?(nil) } }
     }
     @Published private(set) var problem: String?
+    /// What views show about the system, read when screens change and not on every redraw: asking macOS
+    /// for these costs a disk scan or a framework load.
+    @Published private(set) var profiles: [ColorProfile] = []
+    @Published private(set) var activeProfile: [CGDirectDisplayID: URL] = [:]
+    @Published private(set) var rotatable: Set<CGDirectDisplayID> = []
+    /// A tool that manages the same screens, if one is running.
+    @Published private(set) var rival: String?
+    /// A profile is being applied to this display.
+    @Published private(set) var applyingProfile: Set<CGDirectDisplayID> = []
+    /// What the graphics chip holds for monitors, and whether it lets Expat change it.
+    @Published private(set) var ditherOn = true
+    @Published private(set) var ditherResult: DitherResult?
 
     let hardware: DisplayHardware
     let sound: MonitorSound
     private let settings: DisplaySettings
     private let bus = DispatchQueue(label: "expat.ddc", qos: .userInitiated)
+    private let colorQueue = DispatchQueue(label: "expat.profile", qos: .userInitiated)
+    /// Displays that HiDPI was already brought back on since they were connected.
+    private var sharpTried: Set<CGDirectDisplayID> = []
+    private var wakeObserver: NSObjectProtocol?
+    /// Seconds of the fade around a profile change; zero in tests that look at the end state only.
+    var fadeTime: TimeInterval = 0.32
     private var running = false
     private var watchers = 0
     private var undo: (() -> Void)?
@@ -79,6 +106,13 @@ final class DisplayModel: ObservableObject {
         running = true
         observe()
         refresh()
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            // The chip starts dithering again after sleep.
+            guard let self, self.running, self.settings.noDithering else { return }
+            self.hardware.setDithering(false)
+        }
     }
 
     /// Gives the screen back as it was.
@@ -89,7 +123,9 @@ final class DisplayModel: ObservableObject {
         for state in displays where settings.dimmed[state.key] != nil || settings.contrast[state.key] != nil {
             hardware.tone(dim: 1, contrast: 1, of: state.id)
         }
-        if settings.noDithering { hardware.setDithering(true) }
+        if settings.noDithering { hardware.setDithering(true); ditherOn = true }
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        wakeObserver = nil
         sound.stop()
         observe()
     }
@@ -97,7 +133,10 @@ final class DisplayModel: ObservableObject {
     func watch(_ on: Bool) {
         watchers = max(0, watchers + (on ? 1 : -1))
         observe()
-        if on { refresh() }
+        if on {
+            profiles = hardware.profiles()
+            refresh()
+        }
     }
 
     private static let callback: CGDisplayReconfigurationCallBack = { _, flags, context in
@@ -117,6 +156,8 @@ final class DisplayModel: ObservableObject {
 
     /// Changes come in bursts: read once they are over.
     func screensChanged() {
+        sharpTried = []
+        rotatable = []
         changed?.cancel()
         let item = DispatchWorkItem { [weak self] in
             (self?.hardware as? SystemDisplays)?.rescan()
@@ -163,6 +204,32 @@ final class DisplayModel: ObservableObject {
         }
         // A reconnected monitor starts dithering again.
         if running && settings.noDithering && hardware.dithering() == true { hardware.setDithering(false) }
+        readSystem(next)
+        bringBackSharpness(next)
+    }
+
+    /// The slow questions views would otherwise ask on every redraw. Only while something shows them.
+    private func readSystem(_ all: [DisplayState]) {
+        guard watchers > 0 else { return }
+        let known = Dictionary(all.compactMap { state in hardware.profile(of: state.id).map { (state.id, $0) } },
+                               uniquingKeysWith: { a, _ in a })
+        if known != activeProfile { activeProfile = known }
+        let turn = Set(all.filter { !$0.info.builtIn && hardware.canRotate($0.id) }.map(\.id))
+        if turn != rotatable { rotatable = turn }
+        let found = DisplayRival.running()
+        if found != rival { rival = found }
+        let on = hardware.dithering() ?? !settings.noDithering
+        if on != ditherOn { ditherOn = on }
+    }
+
+    /// A monitor the user chose HiDPI for goes back to it after macOS dropped the mode, as on reconnecting.
+    private func bringBackSharpness(_ all: [DisplayState]) {
+        guard running, pending == nil else { return }
+        for state in all where settings.sharp[state.key] == true && !state.info.builtIn && !sharpTried.contains(state.id)
+            && state.mode?.isSharp == false && !state.modes.isEmpty {
+            sharpTried.insert(state.id)
+            if canSharpen(state.id) { setHiDPI(true, of: state.id) }
+        }
     }
 
     /// Reads a monitor's settings again, after a setting of ours that changes what is offered.
@@ -260,18 +327,35 @@ final class DisplayModel: ObservableObject {
         objectWillChange.send()
     }
 
-    var dithering: Bool { !settings.noDithering }
+    /// Whether the chip dithers on monitors, as it says; the stored choice before it has been asked.
+    var dithering: Bool { ditherOn }
+
+    /// False when the chip kept the old value, so the switch is shown as something this Mac does not allow.
+    var ditherAllowed: Bool { ditherResult != .ignored }
 
     func setDithering(_ on: Bool) {
-        settings.noDithering = !on
-        hardware.setDithering(on)
-        objectWillChange.send()
+        let result = hardware.setDithering(on)
+        ditherResult = result
+        switch result {
+        case .ignored:
+            // Not remembered: it would be applied again and again to no effect.
+            settings.noDithering = false
+            ditherOn = hardware.dithering() ?? true
+        case .noMonitor:
+            // Kept for when a monitor is connected.
+            settings.noDithering = !on
+            ditherOn = on
+        case .applied, .unverified:
+            settings.noDithering = !on
+            ditherOn = on
+        }
     }
 
     /// The settings that most often help on a low resolution monitor, all of them instant.
     func improveText(of id: CGDirectDisplayID) {
         setTextContrast(DisplayRules.recommendedContrast, of: id)
         setDithering(false)
+        if ditherResult == .ignored { problem = "This Mac does not let apps switch dithering off; the rest was applied." }
         if !isSharp(id) { setHiDPI(true, of: id) }
     }
 
@@ -448,8 +532,51 @@ final class DisplayModel: ObservableObject {
         refresh()
     }
 
+    /// The profile is set on a queue of its own, as macOS takes a moment over it, and the screen fades through
+    /// the change so that the swap does not show as a jump.
     func setProfile(_ url: URL?, of id: CGDirectDisplayID) {
-        hardware.setProfile(url, of: id)
+        guard let state = state(id), !applyingProfile.contains(id), activeProfile[id] != url else { return }
+        applyingProfile.insert(id)
+        activeProfile[id] = url
+        let base = state.picture
+        let fade = fadeTime > 0 && pending == nil
+        let hardware = self.hardware
+        let contrast = settings.contrast[state.key] ?? 1
+        let swap: () -> Void = { [weak self] in
+            guard let self else { return }
+            self.colorQueue.async {
+                hardware.setProfile(url, of: id)
+                // The window server has loaded the new profile's curve: the old one is let go, and the dim goes
+                // straight back on, so the screen does not flash bright between the two.
+                hardware.profileApplied(of: id)
+                if fade { hardware.tone(dim: base * 0.7, contrast: contrast, of: id) }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    self.applyingProfile.remove(id)
+                    if fade { self.fadeTone(of: id, from: base * 0.7, to: base, duration: self.fadeTime * 0.62) }
+                    else { self.applyTone(id) }
+                    self.refresh()
+                }
+            }
+        }
+        guard fade else { return swap() }
+        fadeTone(of: id, from: base, to: base * 0.7, duration: self.fadeTime * 0.38, then: swap)
+    }
+
+    /// Steps a display's dimming from one level to another on one-shot timers.
+    private func fadeTone(of id: CGDirectDisplayID, from: Double, to: Double, duration: TimeInterval, then done: (() -> Void)? = nil) {
+        let levels = DisplayRules.fade(from: from, to: to, steps: 6)
+        let contrast = state(id).flatMap { settings.contrast[$0.key] } ?? 1
+        for (i, level) in levels.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration * Double(i + 1) / Double(levels.count)) { [weak self] in
+                guard let self else { return }
+                self.hardware.tone(dim: level, contrast: contrast, of: id)
+                if i == levels.count - 1 {
+                    if to >= from { self.applyTone(id) }
+                    done?()
+                }
+            }
+        }
     }
 
     /// Switching a monitor to another input takes this Mac off the screen, so it is taken back unless kept.
@@ -493,6 +620,7 @@ final class DisplayModel: ObservableObject {
     func setHiDPI(_ on: Bool, of id: CGDirectDisplayID) {
         guard let state = state(id), !state.info.builtIn, isSharp(id) != on, let current = state.mode else { return }
         revert()
+        settings.sharp[state.key] = on ? true : nil
         let target: DisplayRules.Mode?
         if on {
             // The same size if it can be sharp, else the nearest one that can.
@@ -506,6 +634,7 @@ final class DisplayModel: ObservableObject {
                                        sharp: false, refresh: current.refresh)
         }
         guard let target else {
+            settings.sharp[state.key] = nil
             problem = on ? "macOS offers this screen no sharp mode." : "The screen's own size is not on offer."
             return
         }
@@ -542,6 +671,7 @@ final class DisplayModel: ObservableObject {
         }
         if settings.noDithering { hardware.setDithering(true) }
         settings.noDithering = false
+        ditherOn = true
         settings.contrast = [:]
         for state in displays where !state.apple && state.controls[.brightness] == nil { update(state.id) { $0.brightness = 1 } }
         settings.dimmed = [:]
@@ -569,6 +699,12 @@ final class DisplayModel: ObservableObject {
         b.modes = [mode(1920, 1080, 2, 1), mode(1600, 900, 2, 2), mode(1280, 720, 2, 3)]
         b.mode = b.modes[0]
         displays = [b, a]
+        let own = URL(fileURLWithPath: "/Library/ColorSync/Profiles/Displays/VA2209 Series-88A411D7-238C-40C6-830E-4ACD43088300.icc")
+        profiles = [ColorProfile(name: "VA2209 Series-88A411D7-238C-40C6-830E-4ACD43088300", url: own),
+                    ColorProfile(name: "sRGB IEC61966-2.1", url: URL(fileURLWithPath: "/sRGB.icc")),
+                    ColorProfile(name: "Display P3", url: URL(fileURLWithPath: "/P3.icc"))]
+        activeProfile = [2: own]
+        rotatable = [2]
     }
     #endif
 }

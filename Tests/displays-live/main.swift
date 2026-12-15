@@ -33,7 +33,7 @@ final class Guarded: DisplayHardware {
     }
     func dithering() -> Bool? { real.dithering() }
     // Monitor connections only: the built-in screen's is never touched.
-    func setDithering(_ on: Bool) { real.setDithering(on) }
+    func setDithering(_ on: Bool) -> DitherResult { real.setDithering(on) }
     func apply(_ changes: [DisplayChange], permanently: Bool) -> Bool {
         for change in changes {
             let id: CGDirectDisplayID
@@ -50,7 +50,9 @@ final class Guarded: DisplayHardware {
     }
     func profiles() -> [ColorProfile] { real.profiles() }
     func profile(of id: CGDirectDisplayID) -> URL? { real.profile(of: id) }
-    func setProfile(_ url: URL?, of id: CGDirectDisplayID) {}
+    // The monitor only: a profile change to the MacBook screen is never made.
+    func setProfile(_ url: URL?, of id: CGDirectDisplayID) { if allowed(id, "profile") { real.setProfile(url, of: id) } }
+    func profileApplied(of id: CGDirectDisplayID) { if allowed(id, "profile reset") { real.profileApplied(of: id) } }
     func restore() { real.restore() }
     func canRotate(_ id: CGDirectDisplayID) -> Bool { real.canRotate(id) }
     func rotate(_ id: CGDirectDisplayID, to degrees: Int) {}
@@ -133,6 +135,41 @@ if hardware.dithering() == true {
     check(off == false && hardware.dithering() == true, "GPU dithering switches off for the monitor and back on")
 } else {
     skip("live: dithering is not on, or cannot be read")
+}
+
+print("-- Dithering, as read back")
+if hardware.dithering() != nil {
+    let was = hardware.dithering()!
+    let off = hardware.setDithering(!was)
+    pause(1)
+    check(off == .applied && hardware.dithering() == !was, "the chip reports the change it was asked for (\(off))")
+    check(hardware.setDithering(was) == .applied && hardware.dithering() == was, "and the old value back")
+} else {
+    skip("live: dithering cannot be read on this Mac")
+}
+
+print("-- Color profile")
+let profileBefore = hardware.profile(of: id)
+let others = hardware.profiles().filter { $0.url != profileBefore && $0.name.localizedCaseInsensitiveContains("srgb") }
+if let other = others.first {
+    // Where the picture's curve ends, with the picture dimmed to 70% first: does the change reset it?
+    hardware.tone(dim: 0.7, contrast: 1, of: id)
+    pause(1)
+    let dark = curve().top
+    let began = Date()
+    hardware.setProfile(other.url, of: id)
+    let took = Date().timeIntervalSince(began)
+    pause(1.5)
+    let after = curve().top
+    print("INFO  setting the profile took \(Int(took * 1000)) ms; the curve ended at \(String(format: "%.2f", dark)), then \(String(format: "%.2f", after)) (\(after > dark + 0.1 ? "reset by the change" : "kept"))")
+    check(hardware.profile(of: id) == other.url, "the profile is set (\(other.name))")
+    hardware.tone(dim: 1, contrast: 1, of: id)
+    hardware.setProfile(profileBefore, of: id)
+    pause(1.5)
+    check(hardware.profile(of: id) == profileBefore, "and put back")
+    check(abs(curve().top - bright.top) < 0.02, "with the picture's curve as it was")
+} else {
+    skip("live: no other sRGB profile to try")
 }
 
 print("-- Resolution")

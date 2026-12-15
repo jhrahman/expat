@@ -6,9 +6,9 @@ cd "$(dirname "$0")"
 T=$(mktemp -d)
 swiftc -swift-version 5 -o $T/unit Tests/unit/*.swift \
   Sources/Expat/Core/{AppSettings,Utility,ScreenGeometry,ReservedSpace,RecentFocus}.swift \
-  Sources/Expat/App/Updates/UpdateRules.swift Sources/Expat/DesignSystem/{Theme,Graphs,MenuBarReadout,ReadoutFont,Components}.swift Sources/Expat/Core/SettingsRouter.swift \
+  Sources/Expat/App/Updates/UpdateRules.swift Sources/Expat/DesignSystem/{Theme,Graphs,MenuBarReadout,ReadoutFont,ReadoutBackground,Components}.swift Sources/Expat/Core/SettingsRouter.swift \
   Sources/Expat/Utilities/QuitOnClose/{QuitRules,QuitSettings}.swift \
-  Sources/Expat/Utilities/NetworkMonitor/{NetworkRules,NetworkSettings}.swift \
+  Sources/Expat/Utilities/NetworkMonitor/{NetworkRules,NetworkSettings,NetworkUsage,SpeedTest}.swift \
   Sources/Expat/Utilities/SystemMonitor/{SystemRules,SystemSettings}.swift Sources/Expat/Utilities/Uninstaller/UninstallRules.swift \
   Sources/Expat/Core/AppBundle.swift Sources/Expat/Utilities/ColorPicker/ColorRules.swift \
   Sources/Expat/Utilities/KeepAwake/{KeepAwakeRules,KeepAwakeSettings}.swift \
@@ -24,8 +24,8 @@ $T/unit
 # The bar, drawn offscreen in every style. Needs no screen, mouse or permission; images land in build/render.
 mkdir -p build/render
 swiftc -swift-version 5 -o $T/render Tests/render/*.swift Sources/Expat/Utilities/Taskbar/{TaskbarRules,TaskbarBarView}.swift \
-  Sources/Expat/Core/{Utility,SettingsRouter,AppBundle}.swift Sources/Expat/DesignSystem/{Theme,Graphs,MenuBarReadout,ReadoutFont,Components}.swift \
-  Sources/Expat/Utilities/NetworkMonitor/{NetworkRules,NetworkSettings,NetworkBarImage}.swift \
+  Sources/Expat/Core/{Utility,SettingsRouter,AppBundle}.swift Sources/Expat/DesignSystem/{Theme,Graphs,MenuBarReadout,ReadoutFont,ReadoutBackground,Components}.swift \
+  Sources/Expat/Utilities/NetworkMonitor/{NetworkRules,NetworkSettings,NetworkBarImage,NetworkUsage,SpeedTest}.swift \
   Sources/Expat/Utilities/SystemMonitor/{SystemRules,SystemSettings,SystemBarImage}.swift
 $T/render build/render
 

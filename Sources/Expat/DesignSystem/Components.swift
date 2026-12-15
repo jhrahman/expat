@@ -24,10 +24,10 @@ struct SettingRow<Control: View>: View {
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title)
+                // Never squeezed to a letter a line by a wide control beside it.
+                Text(title).lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary) }
             }
-            .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
             Spacer(minLength: 8)
             control

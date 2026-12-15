@@ -237,19 +237,19 @@ Switch it on with its tile in the panel. A row under the tiles says what it is d
 
 ## Displays
 
-Open the panel and go to the **Displays** tab. Each screen has its brightness and a resolution slider, and monitors have a **HiDPI** switch.
+Open the panel and go to the **Displays** tab. Each screen has its brightness and a resolution slider, and monitors have a **HiDPI** switch. In the settings, your Mac's own screen and each monitor have their own section, with a tile that says which is which.
 
 **Sharper text on a low resolution monitor**
 
 On monitors below 4K, such as 1080p or 1440p ones, text can look thin and rough next to a MacBook screen. **HiDPI** draws the screen with twice the pixels and scales it down, which smooths it. The monitor still has the same number of pixels, so it will not look like a Retina screen.
 
 1. Switch **HiDPI** on. It applies at once. The screen's signal does not change, so it cannot go black.
-2. Drag the **resolution slider**: left makes everything bigger, right gives more room. With HiDPI on, every size is sharp.
+2. Drag the **resolution slider**: left makes everything bigger, right gives more room. The sizes are marked under the slider, with the one in use ("Now") and the screen's own ("Native") named, so you can see what you are choosing. The screen changes when you let go. With HiDPI on, every size is sharp.
 3. Switch HiDPI off to compare, or to go back to the screen's own pixels.
 
-If the switch is greyed out, macOS has no sharp mode for that screen.
+If the switch is greyed out, macOS has no sharp mode for that screen. Expat remembers that you switched HiDPI on for a monitor and brings it back when the monitor is reconnected.
 
-**Clearer text** (in the Displays settings, **Apply**) goes further: it makes dark text a little heavier and switches off the graphics chip's dithering. **Reset** puts them back. Your monitor's own menu may also have a sharpness setting.
+**Clearer text** (in the Displays settings, **Apply**) goes further: it makes dark text a little heavier and switches off the graphics chip's dithering. **Reset** puts them back. **GPU dithering** is read back from the chip, so the switch shows what the chip really does. If a Mac does not let apps change it, the switch says so and stays off limits. Your monitor's own menu may also have a sharpness setting.
 
 **What to expect**
 
@@ -268,7 +268,8 @@ Many monitors let Expat change their brightness and speaker volume over the cabl
 | Name | A name of your own, to tell monitors apart |
 | Brightness, Contrast, Sharpness, Speaker volume | What your monitor lets Expat change |
 | Make main, Mirror, Position, Rotation | How your screens are arranged |
-| Color profile, Input | The monitor's colors and which connector it shows |
+| Color profile | The monitor's colors. The menu lists profiles named after the screen first and shows the one in use with a tick. The screen fades briefly while the change happens |
+| Input | Which connector the monitor shows |
 | Brightness keys | Change the screen under the pointer, or all screens, in whole, half or quarter steps |
 | Volume keys | Control the monitor when sound goes to it |
 | Extra dimming | The bottom of the slider darkens below the monitor's minimum. Never to black |
@@ -318,9 +319,18 @@ Anything a running program is using is left alone, as are password managers, dow
 
 ## Network
 
-The **Network** tab of the panel shows what is coming in and going out right now, how much since Expat started, and your Mac's address on your network.
+The **Network** tab of the panel shows what is coming in and going out right now, how much since Expat started, how much you used today and this month, and your Mac's address on your network.
 
-**Speed test** measures your connection with Apple's own test. It takes about twenty seconds and uses a fair amount of data.
+**Data usage.** Expat counts the data that goes through your Mac's network interfaces for each day, while Expat is running, and keeps it for two years (months for five). **Details**, in the panel, opens the history in the Network settings: daily bars for a month, monthly bars for a year, or yearly bars. Choose **Download**, **Upload** or **Both**, and one network interface or all of them. Point at a bar for its figures. **Export as CSV** saves everything, and **Clear history** removes it. The totals are kept in a small file in `~/Library/Application Support/Expat`. Switch **Count data usage** off and nothing is counted or saved. Traffic while Expat was not running is not counted.
+
+**Speed test** measures your connection when you press **Start**. By default it uses Cloudflare's public test servers: it checks the round trip time, then downloads, then uploads, and shows which server answered (city and code) and your network provider. In the settings you choose:
+
+- **Longest each way**: 5 to 60 seconds
+- **Data**: *Automatic* starts small and grows to what your connection can use, up to the limit. *Fixed* moves exactly the size you pick
+- **Data limit or size**: 10 MB up to 1000 MB each way
+- **Connections**: 1, 4 or 6 at once, as a fast line needs several
+
+A test can use up to twice the limit, because it goes both ways, and Expat says so before you start. **Apple** is the other choice: Apple's own `networkQuality` test against Apple's servers, which picks its own amount of data. Your last ten results are kept.
 
 **Settings**
 
@@ -333,6 +343,7 @@ The **Network** tab of the panel shows what is coming in and going out right now
 | Font, size, weight, italic, text color | The item's lettering |
 | Interface, Smooth the figures | Which connection is measured, and whether numbers are steadied |
 | Shows, Style, Icons, Color, Compact | How that item looks. The preview changes as you choose |
+| Background | Transparent, or a solid color behind the item (black, white, graphite, a color of your own), with a shape and an opacity. Lettering turns light or dark to stay readable |
 
 ## System
 
@@ -358,7 +369,7 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 
 1. Open the panel and click **Uninstall an app…**.
 2. Drop an app on the box, or pick one from the list.
-3. Look through the files. Each says why it was found. Ticked ones are certainly the app's; read the rest before ticking them.
+3. Look through the files. Each says why it was found. Ticked ones are certainly the app's; read the rest before ticking them. The arrow at the top (**All apps**, or Command and [) goes back to the list.
 4. Click **Move to Trash**.
 
 **What to expect**
@@ -393,7 +404,7 @@ Your Mac sometimes forgets the permission when an app is updated. In the Accessi
 No. Expat is small and only does something when you move or click the mouse.
 
 **Does it collect anything about me?**
-No. Expat goes online only to ask GitHub whether there is a newer version, which you can switch off, and to run speed tests you start. Nothing about you is sent.
+No. Expat goes online only to ask GitHub whether there is a newer version, which you can switch off, and to run speed tests you start, which go to Cloudflare's test servers unless you chose Apple's test. Nothing about you is sent.
 
 **A window came to the front when I didn't want it to.**
 Check that **Bring hovered window to front** is off. Some apps, like IntelliJ IDEA, may still move forward on their own.
