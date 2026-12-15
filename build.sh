@@ -17,7 +17,7 @@ else
   # The bundle ID is still the HoverFocus one, so settings carry over from 0.1.0.
   APP=build/Expat.app; NAME=Expat; ID=com.hoverfocus.app; EXE=Expat
   ARCHS=(arm64 x86_64); FLAGS=()
-  rm -rf build/Expat.app build/Expat.dmg build/HoverFocus.dmg build/obj build/dmg
+  rm -rf build/Expat.app build/Expat.dmg build/obj build/dmg
 fi
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/obj
@@ -70,7 +70,6 @@ mkdir build/dmg && cp -R $APP build/dmg/ && ln -s /Applications build/dmg/Applic
 hdiutil create -quiet -volname Expat -srcfolder build/dmg -ov -format UDZO build/Expat.dmg
 rm -rf build/dmg
 # Download links from HoverFocus 0.1.0 ask for this name, so releases carry both.
-cp build/Expat.dmg build/HoverFocus.dmg
 lipo -archs $APP/Contents/MacOS/Expat
 
 # Only this version's files are replaced; other versions are left alone.
@@ -81,5 +80,5 @@ rm -rf "$OUT/$RELEASE.app"
 cp -R $APP "$OUT/$RELEASE.app"
 cp build/Expat.dmg "$OUT/$RELEASE.dmg"
 ditto -c -k --keepParent $APP "$OUT/$RELEASE.zip"
-echo "Built $APP, build/Expat.dmg and build/HoverFocus.dmg"
+echo "Built $APP and build/Expat.dmg"
 echo "Saved $OUT"

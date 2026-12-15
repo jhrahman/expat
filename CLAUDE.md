@@ -15,7 +15,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ## Commands
 
 ```sh
-./build.sh                 # builds build/Expat.app (universal, ad-hoc signed), build/Expat.dmg and a HoverFocus.dmg copy,
+./build.sh                 # builds build/Expat.app (universal, ad-hoc signed), build/Expat.dmg,
                            # plus a versioned copy in "App Versions/Expat vX.Y.Z/"
 ./build.sh dev             # only build/dev/Expat Dev.app (com.hoverfocus.app.dev), for testing
 ./test.sh                  # unit tests and offscreen drawing of the Taskbar and menu bar items; no permissions or mouse needed
@@ -188,8 +188,8 @@ Do not click inside the user's real apps. The only exception is a click the user
 ## Git
 
 - Work on `main` unless told otherwise. Commit only when asked. Every commit is authored as jhrahman, with no co-author or tool attribution lines.
-- `build/`, `App Versions/`, `Expat-handoff/`, `.DS_Store` and editor folders are ignored. Never commit the DMG or the built app. Publish `Expat.dmg` as a GitHub Release asset with exactly that name (the README links to it), and attach `HoverFocus.dmg` too so links from 0.1.0 keep working.
-- Releasing: bump `VERSION` in `build.sh`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` and `build/HoverFocus.dmg` attached. The release asset must be named `Expat.dmg` and signed with the "Expat Release" certificate in `.signing/`, or the updater refuses it. Signing needs no password. Never recreate that certificate: everyone would have to grant Accessibility again.
+- `build/`, `App Versions/`, `Expat-handoff/`, `.DS_Store` and editor folders are ignored. Never commit the DMG or the built app. Publish `Expat.dmg` as a GitHub Release asset with exactly that name (the README links to it). Nothing else is attached: the old HoverFocus.dmg name was dropped in 0.4.2.
+- Releasing: bump `VERSION` in `build.sh`, move the changelog entries under the new version, run `./build.sh`, then publish a GitHub Release tagged `vX.Y.Z` with `build/Expat.dmg` attached. The release asset must be named `Expat.dmg` and signed with the "Expat Release" certificate in `.signing/`, or the updater refuses it. Signing needs no password. Never recreate that certificate: everyone would have to grant Accessibility again.
 - Do not commit personal data: home-folder paths, email addresses, tokens or certificates. Scan before committing.
 
 ## Website
