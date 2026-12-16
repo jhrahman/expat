@@ -134,7 +134,7 @@ header.stuck .get.small { opacity: 1; visibility: visible; transform: none; }
 .chapters { grid-column: 1; grid-row: 1; }
 .mac-wrap { position: sticky; top: 84px; }
 .mac-fit { position: relative; width: 100%; aspect-ratio: 960 / 640; margin-inline: auto; }
-.mac-fit.compact { aspect-ratio: 520 / 540; }
+.mac-fit.compact { aspect-ratio: 440 / 500; }
 .mac-note { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13.5px; color: var(--ink-2); min-height: 2.4em; }
 .mac-note b { color: var(--ink); font-weight: 700; }
 .no-js .mac-col { display: none; }
@@ -166,7 +166,7 @@ header.stuck .get.small { opacity: 1; visibility: visible; transform: none; }
 /* ---- The Mac: drawn at a fixed size and scaled to its frame, so it behaves the same everywhere. ---- */
 .mac { --m-win: #f5f1e8; --m-card: #fffdf8; --m-side: #eae4d7; --m-ink: #1c1c1e; --m-ink2: #6c6c72; --m-line: rgba(28, 28, 30, .11); --m-acc: #2f7fee; --m-sel: #2563c9; --m-glass: rgba(247, 243, 235, .82); --m-field: #ebe5d9; --m-bar: rgba(247, 243, 235, .72);
   position: absolute; left: 0; top: 0; width: 960px; height: 640px; transform-origin: 0 0; overflow: hidden; border-radius: 16px; color: var(--m-ink); text-align: left; font: 400 13px/1.35 -apple-system, "SF Pro Text", system-ui, Figtree, sans-serif; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; background: #222; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 40px 60px -30px var(--shadow); touch-action: manipulation; }
-.mac.compact { width: 520px; height: 540px; font-size: 13.5px; border-radius: 22px; }
+.mac.compact { width: 440px; height: 500px; font-size: 13.5px; border-radius: 22px; }
 .mac[data-look="dark"] { --m-win: #1b1c1e; --m-card: #27292c; --m-side: #232426; --m-ink: #f2f2f4; --m-ink2: #9d9da6; --m-line: rgba(255, 255, 255, .1); --m-glass: rgba(34, 35, 38, .82); --m-field: #161718; --m-bar: rgba(24, 25, 28, .66); }
 .mac button { font: inherit; color: inherit; }
 .mac :focus-visible { outline: 2px solid var(--m-acc); outline-offset: 2px; border-radius: 6px; }
@@ -207,6 +207,17 @@ header.stuck .get.small { opacity: 1; visibility: visible; transform: none; }
 .mac .swatches { display: flex; gap: 8px; margin: 4px 0 12px; } .mac .swatches s { flex: 1; height: 46px; border-radius: 8px; }
 .mac .ghost { position: absolute; border-radius: 12px; border: 2px solid #fff; background: rgba(255, 255, 255, .24); opacity: 0; transform: scale(.94); transition: opacity .2s ease, transform .3s cubic-bezier(.16, 1, .3, 1); pointer-events: none; z-index: 20; }
 .mac .ghost.show { opacity: 1; transform: none; }
+.mac .alttab { position: absolute; left: 50%; top: 40%; display: flex; gap: 6px; padding: 10px; border-radius: 18px; background: var(--m-glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .6), 0 0 0 1px var(--m-line); opacity: 0; transform: translate(-50%, -50%) scale(.96); transition: opacity .12s ease, transform .16s cubic-bezier(.16, 1, .3, 1); pointer-events: none; z-index: 85; }
+.mac .alttab.show { opacity: 1; transform: translate(-50%, -50%); }
+.mac .alttab .at { width: 96px; padding: 10px 4px 8px; border-radius: 12px; text-align: center; font-size: 11.5px; font-weight: 500; color: var(--m-ink); transition: background .12s ease, box-shadow .12s ease; }
+.mac .alttab .at.sel { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.mac .alttab .at .app { display: block; width: 44px; height: 44px; margin: 0 auto 6px; }
+.mac .keyhint { position: absolute; left: 50%; top: 34%; min-width: 230px; padding: 12px 22px 14px; border-radius: 14px; text-align: center; font-weight: 500; background: var(--m-glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .6), 0 0 0 1px var(--m-line); color: var(--m-ink); opacity: 0; transform: translate(-50%, 0); transition: opacity .12s ease; pointer-events: none; z-index: 86; }
+.mac .keyhint.show { opacity: 1; }
+.mac .keyhint i { display: block; height: 5px; margin-top: 10px; border-radius: 3px; background: rgba(127, 127, 127, .3); overflow: hidden; }
+.mac .keyhint i b { display: block; height: 100%; width: 0; background: var(--accent); }
+.mac .keyhint.fill i b { width: 100%; transition: width var(--hold, .8s) linear; }
+.mac .keyhint:not(.bar) i { display: none; }
 
 /* Dock and taskbar */
 .mac .dock, .mac .taskbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: flex; gap: 10px; align-items: flex-end; padding: 8px 10px; height: 60px; border-radius: 18px; background: rgba(240, 244, 252, .26); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .32); z-index: 40; transition: opacity .35s ease, transform .45s cubic-bezier(.16, 1, .3, 1); }
@@ -361,15 +372,25 @@ header.stuck .get.small { opacity: 1; visibility: visible; transform: none; }
 .awakebar.show { opacity: 1; visibility: visible; transition: opacity .25s ease; }
 .sim-tag { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); font-size: 10.5px; padding: 2px 9px; border-radius: 99px; background: rgba(0, 0, 0, .35); color: #fff; z-index: 3; pointer-events: none; letter-spacing: .04em; }
 
-/* Phones and narrow windows: one column, the Mac as a band that stays at the top while the text moves under it. */
+/* Phones and narrow windows: one column. The Mac is not pinned: it moves into the chapter being tried (see stage() in the script),
+   full width, so the text and the Mac never share a small screen. Other chapters show the real app's settings instead. */
 @media (max-width: 1000px) {
   .story { grid-template-columns: 1fr; gap: 0; }
-  .mac-col, .chapters { grid-column: 1; }
-  .mac-col { grid-row: 1; position: sticky; top: 66px; z-index: 10; padding: 8px 20px 6px; margin-inline: -20px; background: var(--wall); box-shadow: 0 10px 14px -12px var(--shadow); }
+  .chapters { grid-column: 1; grid-row: 1; }
+  .story > .mac-col { display: none; }
+  .mac-col { position: static; margin: 24px 0 0; padding: 0; background: none; box-shadow: none; }
   .mac-wrap { position: static; }
-  .chapters { grid-row: 2; }
-  .chapter { min-height: 58svh; padding: 28px 0; scroll-margin-top: calc(66px + min(54svh, 560px) + 50px); }
-  .mac-note { font-size: 12.5px; }
+  .mac-note { font-size: 13px; }
+  .chapter { min-height: 0; padding: 34px 0; scroll-margin-top: 78px; justify-content: flex-start; }
+  .chapter#meet { min-height: 0; }
+  .js .chapter { opacity: 1; }
+  .chapter figure.fallback { display: block; margin-top: 22px; }
+  .chapter.staged figure.fallback { display: none; }
+  .chapters h3.group { padding-top: 30px; }
+}
+@media (max-width: 700px) {
+  .mac-col { margin-inline: -20px; }
+  .mac-note { padding-inline: 20px; }
 }
 
 .hero .lead + .get, .hero .get { margin-top: 0; }
@@ -422,6 +443,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   <symbol id="i-dock" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18M15 8l-3 3-3-3"/></symbol>
   <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
   <symbol id="i-bar" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/></symbol>
+  <symbol id="i-switcher" viewBox="0 0 24 24"><rect width="13" height="11" x="3" y="9" rx="2"/><path d="M7 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
   <symbol id="i-quit" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
   <symbol id="i-awake" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
   <symbol id="i-display" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
@@ -467,12 +490,12 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
 <main id="main">
   <div class="hero wrap">
     <h1><span>Your Windows habits,</span> <span>at home on Mac.</span></h1>
-    <p class="lead">Try them on the Mac beside the text. Expat brings them to your Mac, each with its own switch.</p>
+    <p class="lead">Try them on the Mac on this page. Expat brings them to your Mac, each with its own switch.</p>
     <a class="get" id="get" href="https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg">
       <svg class="icon"><use href="#i-download"/></svg>Download for Mac
     </a>
     <p class="fine">Free and open source. macOS 13 or newer, Apple silicon and Intel.</p>
-    <p class="fine">New in 0.4.2: <a href="#tools">data use by day and month, a speed test you can size, and light or dark</a>.</p>
+    <p class="fine">New in 0.4.3: <a href="#tools">snap to edges and corners, a switcher for windows, cut and paste in Finder, and a search for every setting</a>.</p>
 
   </div>
 
@@ -487,7 +510,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
           <article class="chapter" id="meet" data-scene="meet" data-name="Meet Expat">
             <h2><svg class="icon"><use href="#i-toggle"/></svg>Meet Expat</h2>
             <p class="habit-line">One menu bar icon, one switch for each habit.</p>
-            <p>Click the Expat icon in the Mac beside this text. Each tile switches one habit or tool on or off, and the small button next to it opens its settings. Habits start off, so you only get the ones you choose.</p>
+            <p>Click the Expat icon in the Mac on this page. Each tile switches one habit or tool on or off, and the small button next to it opens its settings. Habits start off, so you only get the ones you choose.</p>
             <dl><div><dt>Starts</dt><dd>Hover Focus on, the rest off</dd></div><div><dt>Size</dt><dd>Under 4 MB</dd></div></dl>
             <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md">Read the user guide</a></div>
             
@@ -503,9 +526,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
           </article>
           <article class="chapter" id="snap" data-scene="snap" data-name="Window Snap">
             <h2><svg class="icon"><use href="#i-snap"/></svg>Window Snap</h2>
-            <p class="habit-line">Drag a window to the top and it fills the screen.</p>
-              <p>Drag it away again and the old size comes back. An outline shows where it will land, on any screen.</p>
-              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Delay, outline, restoring size</dd></div></dl>
+            <p class="habit-line">Drag a window to an edge, a corner or the top, or use the keys.</p>
+              <p>Halves from the sides, quarters from the corners, the whole screen from the top. Win+Arrow style keys do the same, and the green button fills the screen. Drag it away again and the old size comes back. An outline shows where it will land, on any screen.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Sides and corners, delay, outline, shortcut keys, the green button</dd></div></dl>
             <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#window-snap">Read how it works</a></div>
             <figure class="fallback"><img class="only-light" src="assets/shots/snap-light.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/snap-dark.png" alt="Window Snap settings" width="1000" height="901" loading="lazy"></figure>
           </article>
@@ -533,6 +556,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
             <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#taskbar">Read how it works</a></div>
             <figure class="fallback"><img class="only-light" src="assets/shots/taskbar-light.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/taskbar-dark.png" alt="Taskbar settings" width="1000" height="901" loading="lazy"></figure>
           </article>
+          <article class="chapter" id="switcher" data-scene="switcher" data-name="Switcher">
+            <h2><svg class="icon"><use href="#i-switcher"/></svg>Switcher</h2>
+            <p class="habit-line">Alt Tab between windows, not just apps.</p>
+              <p>Hold ⌥ and press Tab. A quick tap goes back to the window you used last; hold it and every window appears, newest first. Let go to switch. It shows icons and titles, so it needs no Screen Recording.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Shortcut, which displays, minimized windows, left-out apps</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#switcher">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/switcher-light.png" alt="Switcher settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/switcher-dark.png" alt="Switcher settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
           <article class="chapter" id="quit" data-scene="quit" data-name="Quit on Close">
             <h2><svg class="icon"><use href="#i-quit"/></svg>Quit on Close</h2>
             <p class="habit-line">Close the last window and the app quits.</p>
@@ -540,6 +571,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
               <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Which apps, how long to wait</dd></div></dl>
             <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#quit-on-close">Read how it works</a></div>
             <figure class="fallback"><img class="only-light" src="assets/shots/quitOnClose-light.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/quitOnClose-dark.png" alt="Quit on Close settings" width="1000" height="901" loading="lazy"></figure>
+          </article>
+          <article class="chapter" id="keys" data-scene="keys" data-name="Keyboard">
+            <h2><svg class="icon"><use href="#i-keys"/></svg>Keyboard</h2>
+            <p class="habit-line">Cut and paste files in Finder, and a guard for ⌘Q.</p>
+              <p>⌘X and ⌘V move files in Finder the way Explorer does. Quit Guard asks you to hold ⌘Q (or press it twice), so a slip of the finger never closes an app. The app still asks about unsaved work.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Finder keys, hold or press twice, excluded apps</dd></div></dl>
+            <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#keyboard">Read how it works</a></div>
+            <figure class="fallback"><img class="only-light" src="assets/shots/keys-light.png" alt="Keyboard settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/keys-dark.png" alt="Keyboard settings" width="1000" height="901" loading="lazy"></figure>
           </article>
           <h3 class="group">Screen and sound</h3>
           <article class="chapter" id="displays" data-scene="displays" data-name="Displays">
@@ -716,7 +755,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
     { id: 'dock', name: 'Dock Click', icon: 'dock' },
     { id: 'scroll', name: 'Scrolling', icon: 'scroll' },
     { id: 'taskbar', name: 'Taskbar', icon: 'taskbar' },
+    { id: 'switcher', name: 'Switcher', icon: 'switcher' },
     { id: 'quit', name: 'Quit on Close', icon: 'quit' },
+    { id: 'keys', name: 'Keyboard', icon: 'keys' },
     { id: 'awake', name: 'Keep Awake', icon: 'awake' },
     { id: 'displays', name: 'Displays', icon: 'display', on: true, tool: true },
     { id: 'mixer', name: 'Volume Mixer', icon: 'mixer', tool: true },
@@ -748,10 +789,11 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   /* A tiny builder, and delegated events: every control in the Mac names its action in data-act. */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var storyEl = $('.story'), macCol = $('.mac-col'), fit = $('.mac-fit'), mac, cursor, scale = 1, compact = false, hintEl = $('.mac-note [data-hint]');
+  var stacked = matchMedia('(max-width: 1000px)');
   var wins = {}, apps = {}, topZ = 10, focused = null, run = 0, resting = null, drag = null;
   var HOME = {
     wide: { notes: { x: 34, y: 62, w: 300, h: 214 }, web: { x: 232, y: 142, w: 380, h: 272 }, chat: { x: 392, y: 56, w: 236, h: 160 }, full: { x: 6, y: 32, w: 948, h: 516 } },
-    tight: { notes: { x: 12, y: 40, w: 238, h: 172 }, web: { x: 120, y: 118, w: 300, h: 214 }, chat: { x: 270, y: 44, w: 232, h: 140 }, full: { x: 6, y: 32, w: 508, h: 410 } }
+    tight: { notes: { x: 10, y: 40, w: 204, h: 150 }, web: { x: 92, y: 110, w: 252, h: 190 }, chat: { x: 226, y: 46, w: 202, h: 128 }, full: { x: 6, y: 32, w: 428, h: 370 } }
   };
   function homes() { return compact ? HOME.tight : HOME.wide; }
   function hint(text) { if (hintEl) hintEl.textContent = text; }
@@ -773,7 +815,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
       win('notes', 'Notes', '<div class="swatches"><s style="background:#2F7FEE"></s><s style="background:#F38BA8"></s><s style="background:#35C46B"></s><s style="background:#F5BD4F"></s></div><div class="row" style="width:62%"></div><div class="row"></div><div class="row" style="width:88%"></div><div class="row" style="width:74%"></div><div class="row" style="width:92%"></div>') +
       win('web', 'Browser', '<div class="roll">' + roll + '</div>', ' data-scroll') +
       win('chat', 'Chat', '<div class="card-row"><u></u><div><div class="row"></div><div class="row" style="width:55%"></div></div></div><div class="card-row"><u></u><div><div class="row" style="width:70%"></div><div class="row"></div></div></div><div class="card-row"><u></u><div><div class="row"></div></div></div>') +
-      '<div class="ghost"></div>' +
+      '<div class="ghost"></div><div class="alttab" role="status" aria-live="polite"></div><div class="keyhint" role="status" aria-live="polite"></div>' +
       '<div class="dock" role="toolbar" aria-label="Dock"><button class="app a-notes" data-app="notes" aria-label="Notes in the Dock"><svg><use href="#i-note"/></svg></button><button class="app a-web" data-app="web" aria-label="Browser in the Dock"><svg><use href="#i-globe"/></svg></button><button class="app a-chat" data-app="chat" aria-label="Chat in the Dock"><svg><use href="#i-chat"/></svg></button><span class="sep"></span>' +
       link('a-dl', 'Download Expat', 'https://github.com/jhrahman/expat/releases/latest/download/Expat.dmg', 'i-download') + link('a-gh', 'Expat on GitHub', 'https://github.com/jhrahman/expat', 'i-globe') + link('a-guide', 'User guide', 'https://github.com/jhrahman/expat/blob/main/user-guide.md', 'i-note') + '</div>' +
       '<div class="taskbar" role="toolbar" aria-label="Taskbar">' + tb('notes', 'Notes', 'a-notes') + tb('web', 'Browser', 'a-web') + tb('chat', 'Chat', 'a-chat') + '</div>' +
@@ -785,13 +827,13 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
 
   /* Fit: drawn at a fixed size, scaled to the room it has. */
   function size() {
-    var avail = macCol.clientWidth - (innerWidth <= 1000 ? 40 : 0);
+    var avail = macCol.clientWidth;
     if (avail <= 0) return;
     var wasCompact = compact;
     compact = innerWidth < 700;
-    var dw = compact ? 520 : 960, dh = compact ? 540 : 640;
-    var maxH = innerWidth <= 1000 ? Math.min(innerHeight * (compact ? .5 : .54), 560) : innerHeight - 170;
-    scale = Math.min(avail / dw, Math.max(maxH, 280) / dh);
+    var dw = compact ? 440 : 960, dh = compact ? 500 : 640;
+    // Stacked, the Mac has the full width of its chapter; beside the text it also has to fit the window's height.
+    scale = stacked.matches ? avail / dw : Math.min(avail / dw, Math.max(innerHeight - 170, 280) / dh);
     fit.style.width = Math.floor(dw * scale) + 'px';
     fit.style.height = Math.floor(dh * scale) + 'px';
     fit.classList.toggle('compact', compact);
@@ -883,12 +925,53 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
 
   var FULL_HINT = 'Filled. Drag it down again for the old size.';
   function ghost() { return $('.ghost', mac); }
-  function toTop(w) {
+  /* Where a layout puts a window: the whole area, a half or a quarter of it. */
+  function snapRect(zone) {
+    var f = homes().full, hw = Math.floor(f.w / 2), hh = Math.floor(f.h / 2);
+    var r = {
+      left: { x: f.x, y: f.y, w: hw, h: f.h }, right: { x: f.x + hw, y: f.y, w: f.w - hw, h: f.h },
+      topLeft: { x: f.x, y: f.y, w: hw, h: hh }, topRight: { x: f.x + hw, y: f.y, w: f.w - hw, h: hh },
+      bottomLeft: { x: f.x, y: f.y + hh, w: hw, h: f.h - hh }, bottomRight: { x: f.x + hw, y: f.y + hh, w: f.w - hw, h: f.h - hh }
+    };
+    return r[zone] || f;
+  }
+  /* The zone under the pointer, in the Mac's own units: the top fills, the sides give halves, corners quarters. */
+  function zoneAt(px, py) {
+    var W = mac.clientWidth, H = mac.clientHeight, edge = 22, corner = 36, band = Math.max(60, H * .12);
+    if (py < 40) return px < corner ? 'topLeft' : px > W - corner ? 'topRight' : 'fill';
+    var side = px < edge ? 'Left' : px > W - edge ? 'Right' : null;
+    if (!side) return null;
+    return py < 40 + band ? 'top' + side : py > H - band ? 'bottom' + side : side.toLowerCase();
+  }
+  function snapTo(w, zone) {
     if (!w.full) w.full = rect(w);
     w.el.classList.add('smooth');
-    place(w, homes().full);
-    hint(FULL_HINT);
+    place(w, snapRect(zone));
+    hint(zone === 'fill' ? FULL_HINT : /^(top|bottom)/.test(zone) ? 'A quarter of the screen. Drag it away for the old size.' : 'Half the screen. Drag it away for the old size.');
   }
+  function toTop(w) { snapTo(w, 'fill'); }
+
+  /* The switcher and the quit hint: the same few windows, in the order they were used. */
+  var NAMES = { notes: 'Notes', web: 'Browser', chat: 'Chat' }, GLYPH = { notes: 'i-note', web: 'i-globe', chat: 'i-chat' }, alt = null;
+  function recent() { return Object.keys(wins).map(function (id) { return wins[id]; }).filter(inView).sort(function (a, b) { return b.z - a.z; }); }
+  function altDraw() {
+    $('.alttab', mac).innerHTML = alt.list.map(function (w, i) {
+      return '<div class="at' + (i === alt.sel ? ' sel' : '') + '"><span class="app a-' + w.id + '"><svg><use href="#' + GLYPH[w.id] + '"/></svg></span>' + NAMES[w.id] + '</div>';
+    }).join('');
+  }
+  function altShow(sel) { alt = { list: recent(), sel: sel }; altDraw(); $('.alttab', mac).classList.add('show'); }
+  function altMove() { if (alt) { alt.sel = (alt.sel + 1) % alt.list.length; altDraw(); } }
+  function altHide() { alt = null; if (mac) $('.alttab', mac).classList.remove('show'); }
+  function altCommit() { var w = alt && alt.list[alt.sel]; altHide(); if (w) { w.el.classList.add('smooth'); focus(w, true); } return w; }
+  function keyHint(text, holdMs) {
+    var el = $('.keyhint', mac);
+    el.innerHTML = esc(text) + '<i><b></b></i>';
+    el.classList.toggle('bar', !!holdMs);
+    el.classList.remove('fill');
+    el.classList.add('show');
+    if (holdMs) { el.style.setProperty('--hold', holdMs + 'ms'); void el.offsetWidth; el.classList.add('fill'); }
+  }
+  function keyHintHide() { if (mac) $('.keyhint', mac).classList.remove('show', 'fill'); }
 
   function wireDesk() {
     Object.keys(wins).forEach(function (id) {
@@ -902,7 +985,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
       w.el.addEventListener('pointerdown', function () { stop(); clearTimeout(resting); focus(w, true); });
       bar.addEventListener('pointerdown', function (e) {
         if (e.button > 0 || e.target.closest('[data-act]')) return;
-        drag = { w: w, x: e.clientX, y: e.clientY, r: rect(w), top: false };
+        drag = { w: w, x: e.clientX, y: e.clientY, r: rect(w), zone: null };
         w.el.classList.remove('smooth');
         bar.setPointerCapture(e.pointerId);
       });
@@ -917,15 +1000,15 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         }
         var W = mac.clientWidth, H = mac.clientHeight;
         place(w, { x: Math.max(-drag.r.w + 60, Math.min(W - 60, drag.r.x + dx)), y: Math.max(28, Math.min(H - 90, drag.r.y + dy)), w: drag.r.w, h: drag.r.h });
-        drag.top = S.on.snap && (e.clientY - box.top) / scale < 40;
-        ghost().classList.toggle('show', drag.top);
-        if (drag.top) { var f = homes().full, g = ghost().style; g.left = f.x + 'px'; g.top = f.y + 'px'; g.width = f.w + 'px'; g.height = f.h + 'px'; }
+        drag.zone = S.on.snap ? zoneAt((e.clientX - box.left) / scale, (e.clientY - box.top) / scale) : null;
+        ghost().classList.toggle('show', !!drag.zone);
+        if (drag.zone) { var f = snapRect(drag.zone), g = ghost().style; g.left = f.x + 'px'; g.top = f.y + 'px'; g.width = f.w + 'px'; g.height = f.h + 'px'; }
       });
       var end = function () {
         if (!drag || drag.w !== w) return;
         ghost().classList.remove('show');
-        if (drag.top) toTop(w);
-        else if (!S.on.snap && (rect(w).y < 36)) hint('Window Snap is off, so the window stays small. Switch it on in the panel.');
+        if (drag.zone) snapTo(w, drag.zone);
+        else if (!S.on.snap && (rect(w).y < 36 || rect(w).x < 4 || rect(w).x + rect(w).w > mac.clientWidth - 4)) hint('Window Snap is off, so the window stays small. Switch it on in the panel.');
         drag = null;
       };
       bar.addEventListener('pointerup', end);
@@ -996,7 +1079,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
     run++;
     if (cursor) cursor.classList.remove('show');
     $$('.try.playing').forEach(function (b) { b.classList.remove('playing'); });
-    if (mac) { $('.ghost', mac).classList.remove('show'); mac.classList.remove('picking'); $('.loupe', mac).classList.remove('show'); }
+    if (mac) { $('.ghost', mac).classList.remove('show'); mac.classList.remove('picking'); $('.loupe', mac).classList.remove('show'); altHide(); keyHintHide(); }
     pickOn = false;
   }
   function wait(ms) { var mine = run; return new Promise(function (ok, no) { setTimeout(function () { mine === run ? ok() : no(); }, still ? 0 : ms); }); }
@@ -1150,14 +1233,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         row('Launch at Login', 'Start Expat when you log in', sw('local', true, 'Launch at Login')) + row('Start hidden at login', 'Don\'t open this window', sw('local', true, 'Start hidden at login')) +
         row('Show Dock icon', 'Show Expat in the Dock', sw('local', false, 'Show Dock icon')) + row('Show menu bar icon', 'Quick switches for each feature', sw('local', true, 'Show menu bar icon'))) +
       card(row('Accessibility access', 'Granted. Needed to focus and move windows.', '<button class="btn" data-act="pretend">Open Settings</button>')) +
-      card(row('Version 0.4.2', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates daily', 'Asks GitHub for the latest version. Nothing about you is sent.', sw('local', true, 'Check for updates daily')));
+      card(row('Version 0.4.3', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates daily', 'Asks GitHub for the latest version. Nothing about you is sent.', sw('local', true, 'Check for updates daily')));
   };
   function habit(id, summary, rows) { return head(id, TOOL[id].name, summary) + card(rows); }
   PAGES.hover = function () { return habit('hover', 'Focus follows the mouse, without changing the stacking order', row('Delay', 'How long to rest on a window first', seg('local', ['None', '150 ms', '300 ms'], '150 ms', 'Delay')) + row('Raise the window too', 'Off keeps the stacking order as it is', sw('local', false, 'Raise the window too')) + row('Skip some apps', 'Apps that raise themselves', sw('local', true, 'Skip some apps'))); };
-  PAGES.snap = function () { return habit('snap', 'Drag a window to the top to fill the screen', row('Delay', 'Hold at the top edge before it fills', seg('local', ['None', '300 ms'], 'None', 'Delay')) + row('Show an outline', 'Where the window will land', sw('local', true, 'Show an outline')) + row('Restore the old size', 'When you drag it away again', sw('local', true, 'Restore the old size'))); };
+  PAGES.snap = function () { return habit('snap', 'Snap windows to edges, corners and keys, like Windows', row('Sides and corners', 'Halves from the side edges, quarters from the corners', sw('local', true, 'Sides and corners')) + row('Delay before preview', 'Prevents accidental snaps', seg('local', ['Instant', '100', '250', '500 ms'], '100', 'Delay before preview')) + row('Show preview overlay', 'Outline where the window will land', sw('local', true, 'Show preview overlay')) + row('Restore size when dragged away', 'Return to the previous size', sw('local', true, 'Restore size when dragged away')) + row('Arrow shortcuts', 'Snap the focused window from the keyboard', sw('local', true, 'Arrow shortcuts')) + row('Shortcut keys', 'Held together with the arrows', seg('local', ['⌃⌥', '⌃⌘', '⌥⌘'], '⌃⌥', 'Shortcut keys')) + row('Green button fills the screen', 'Instead of full screen. Hold ⌥ for macOS full screen', sw('local', true, 'Green button fills the screen'))); };
   PAGES.dock = function () { return habit('dock', 'Click the active app\'s Dock icon to minimize it', row('Which windows', 'This screen only, or every screen', seg('local', ['This screen', 'Every screen'], 'This screen', 'Which windows')) + row('Ignore full screen apps', '', sw('local', true, 'Ignore full screen apps'))); };
   PAGES.scroll = function () { return habit('scroll', 'Smooth wheel scrolling and reverse direction', row('Reverse direction', 'Scroll the wheel the other way, apart from the trackpad', sw('scrollrev', S.scrollReverse, 'Reverse direction')) + row('Smoothness', '', seg('local', ['Low', 'Medium', 'High'], 'Medium', 'Smoothness')) + row('Only for a mouse', 'Leave the trackpad alone', sw('local', true, 'Only for a mouse'))); };
   PAGES.taskbar = function () { return habit('taskbar', 'A window bar on each screen, without the Dock', row('Style', '', seg('local', ['Floating', 'Full width'], 'Full width', 'Style')) + row('Buttons', '', seg('local', ['Icons', 'Names', 'Both'], 'Both', 'Buttons')) + row('Hide itself', 'Until the pointer reaches the edge', sw('local', false, 'Hide itself'))); };
+  PAGES.switcher = function () { return habit('switcher', 'Switch between windows with ⌥ Tab, like Alt+Tab', row('Shortcut', 'Held together with Tab', seg('local', ['⌥ Tab', '⌃ Tab'], '⌥ Tab', 'Shortcut')) + row('Windows from', 'Which displays the switcher lists', seg('local', ['All displays', 'This display'], 'All displays', 'Windows from')) + row('Include minimized windows', 'They come last, and bring the window back', sw('local', true, 'Include minimized windows')) + row('Excluded apps', 'Their windows are not listed', '<button class="btn" data-act="pretend">Add app</button>')); };
+  PAGES.keys = function () { return habit('keys', 'Cut and paste files in Finder, and a guard for ⌘Q', row('Cut and paste files', '⌘X, then ⌘V in another folder moves the files', sw('local', true, 'Cut and paste files')) + row('Return opens', 'Like Enter in Explorer. Rename stays on F2', sw('local', false, 'Return opens')) + row('F2 renames', 'Rename the selected file', sw('local', false, 'F2 renames')) + row('Delete moves to Trash', '⌘Z brings the file back', sw('local', false, 'Delete moves to Trash')) + row('Guard ⌘Q', 'A slip of the finger no longer closes an app', sw('local', true, 'Guard ⌘Q')) + row('To quit', 'Hold the keys, or press them twice', seg('local', ['Hold', 'Press twice'], 'Hold', 'To quit')) + row('Hold for', 'How long ⌘Q is held', seg('local', ['0.5 s', '0.8 s', '1.2 s'], '0.8 s', 'Hold for'))); };
   PAGES.quit = function () { return habit('quit', 'Closing an app\'s last window quits it', row('Apps', 'All except the ones you choose', seg('local', ['Chosen apps', 'All except'], 'All except', 'Apps')) + row('Keep apps with minimized windows', '', sw('local', true, 'Keep apps with minimized windows'))); };
   PAGES.awake = function () {
     return habit('awake', 'Stops your Mac sleeping until you say so', row('Keep awake for', 'Until you switch it off, or for a set time', sel('awakefor', ['Until I say', '1 hour', '4 hours', 'While charging'], S.awakeFor, 'Keep awake for')) + row('Keep the screen on too', '', sw('local', true, 'Keep the screen on too')) + row('With the lid closed', 'Asks for an administrator password', sw('local', false, 'With the lid closed'))) +
@@ -1450,7 +1535,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   ACT.lookset = function (el) { setLook(el.dataset.v.toLowerCase()); };
   ACT.quitdemo = function () { toast('Quit Expat', 'Disabled in this demo, so you cannot lose it.'); };
   ACT.pretend = function () { toast('Open System Settings', 'Not in this demo. Expat needs Accessibility to move windows.'); };
-  ACT.update = function () { toast('Expat 0.4.2', 'You have the latest version.'); };
+  ACT.update = function () { toast('Expat 0.4.3', 'You have the latest version.'); };
   ACT.local = function (el) {
     if (el.classList.contains('sw')) el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true');
     else { $$('button', el.parentNode).forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); }
@@ -1641,6 +1726,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         w.full = rect(w); w.el.classList.add('smooth'); place(w, { x: 120, y: 26, w: w.full.w, h: w.full.h });
         var f = homes().full, g = ghost().style; g.left = f.x + 'px'; g.top = f.y + 'px'; g.width = f.w + 'px'; g.height = f.h + 'px'; ghost().classList.add('show');
         await point(mac, .5, .04); await wait(250); ghost().classList.remove('show'); toTop(w);
+        await wait(900); w.el.classList.add('smooth'); place(w, w.full); await wait(500);
+        await point(bar, .5, .5);
+        var h = snapRect('left'), g2 = ghost().style; g2.left = h.x + 'px'; g2.top = h.y + 'px'; g2.width = h.w + 'px'; g2.height = h.h + 'px'; ghost().classList.add('show');
+        await point(mac, .01, .5); await wait(250); ghost().classList.remove('show'); snapTo(w, 'left');
       }
     },
     dock: {
@@ -1673,6 +1762,27 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         closeAll(); ensure('quit'); var w = wins.chat; if (w.away || w.gone) restore(w); focus(w, true);
         await point($('[data-act="close"]', w.el), .5, .5); closeWin(w); await wait(1200);
         await point(q('.dock [data-app="chat"], .taskbar [data-app="chat"]'), .5, .5); restore(w);
+      }
+    },
+    switcher: {
+      enter: function () { closeAll(); hint('Hold ⌥ and press Tab. Switcher starts off; switch it on in the panel.'); },
+      play: async function () {
+        closeAll(); ensure('switcher');
+        ['web', 'chat', 'notes'].forEach(function (id) { var w = wins[id]; if (w.away || w.gone) restore(w); focus(w, true); });
+        await wait(500); hint('A quick tap of ⌥ Tab goes to the last window. Hold it for the list.');
+        altShow(1); await wait(900); altMove(); hint('Tab moves on. Newest first.'); await wait(900);
+        var w = altCommit(); hint('Let go of ⌥ and ' + (w ? NAMES[w.id] : 'that window') + ' comes forward, and only that window.'); await wait(700);
+      }
+    },
+    keys: {
+      enter: function () { closeAll(); hint('Press and hold ⌘Q. Keyboard starts off, so Chat would quit at once.'); },
+      play: async function () {
+        closeAll(); ensure('keys'); var w = wins.chat; if (w.away || w.gone) restore(w); focus(w, true);
+        await wait(500); keyHint('Hold ⌘Q to quit Chat', 0); hint('A quick ⌘Q only shows this. Nothing quits.'); await wait(1100);
+        keyHintHide(); await wait(400);
+        keyHint('Hold ⌘Q to quit Chat', 800); hint('Held long enough, the app quits through its own Quit command.'); await wait(1000);
+        keyHintHide(); w.gone = true; w.quit = true; w.el.classList.add('gone'); if (focused === w) focused = null; mark();
+        toast('Keyboard', 'Chat quit after ⌘Q was held.'); await wait(1300); restore(w);
       }
     },
     displays: {
@@ -1747,6 +1857,25 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   };
 
   /* ======================= The story ======================= */
+  /* Stacked (phones, narrow windows): the Mac sits inside the chapter that is being tried, under its buttons. Moving it keeps
+     the chapter where it was on the screen, so nothing jumps, and then brings the Mac into view. */
+  var stageHome = macCol.parentNode;
+  function stage(chapter) {
+    if (!stacked.matches || !chapter || macCol.parentNode === chapter) return;
+    var before = chapter.getBoundingClientRect().top;
+    $$('.chapter.staged').forEach(function (c) { c.classList.remove('staged'); });
+    $('.links', chapter).after(macCol);
+    chapter.classList.add('staged');
+    size();
+    var shift = chapter.getBoundingClientRect().top - before;
+    if (shift) scrollBy(0, shift);
+    requestAnimationFrame(function () { macCol.scrollIntoView({ block: 'center', behavior: still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  }
+  function unstage() {
+    $$('.chapter.staged').forEach(function (c) { c.classList.remove('staged'); });
+    stageHome.appendChild(macCol);
+    size();
+  }
   function go(id) {
     if (!SC[id] || current === id) return;
     current = id;
@@ -1762,10 +1891,11 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
     var mine = run;
     SC[id].play().then(function () { return wait(500); }).then(function () { if (mine === run) { cursor.classList.remove('show'); if (btn) btn.classList.remove('playing'); } }, function () {});
   }
-  $$('.try').forEach(function (b) { b.addEventListener('click', function () { var id = b.closest('.chapter').dataset.scene; if (current !== id) go(id); playScene(id, b); }); });
+  $$('.try').forEach(function (b) { b.addEventListener('click', function () { var chapter = b.closest('.chapter'), id = chapter.dataset.scene; stage(chapter); if (current !== id) go(id); playScene(id, b); }); });
   var chapters = $$('.chapter');
   var spy = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) go(e.target.dataset.scene); });
+    // Stacked, a scene only changes when its Try it is pressed, never while scrolling past.
+    entries.forEach(function (e) { if (e.isIntersecting && !stacked.matches) go(e.target.dataset.scene); });
   }, { rootMargin: innerWidth <= 1000 ? '-62% 0px -30% 0px' : '-42% 0px -42% 0px' });
   chapters.forEach(function (c) { spy.observe(c); });
   $('[data-reset]').addEventListener('click', function () { stop(); closeAll(); freshState(); resetDesk(); mac.classList.remove('taskbar-on'); $('.tint', mac).style.opacity = 0; look_(); applyLook(); renderPanel(); renderSettings(); $('.sleepveil', mac).classList.remove('on'); hint('Everything is back as it started.'); });
@@ -1794,6 +1924,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   for (var h0 = 0; h0 < 30; h0++) { hist.dn.push(5e5 + 2e6 * Math.abs(Math.sin(h0 / 5))); hist.up.push(1e5 + 2e5 * Math.abs(Math.cos(h0 / 7))); hist.cpu.push(20 + 30 * Math.abs(Math.sin(h0 / 4))); hist.mem.push(62 + 5 * Math.sin(h0 / 9)); hist.tmp.push(46 + 5 * Math.abs(Math.sin(h0 / 6))); hist.pwr.push(5 + 5 * Math.abs(Math.sin(h0 / 5))); }
   liveNow();
   if (chapters[0]) go(chapters[0].dataset.scene);
+  if (stacked.matches) stage(chapters[0]);
+  stacked.addEventListener('change', function (e) { if (e.matches) { stage($('.chapter.now') || chapters[0]); } else { unstage(); } size(); });
 
   /* ======================= Self test (?selftest) ======================= */
   async function selftest() {
@@ -1802,8 +1934,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
     function ok(c, m) { out.push((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; }
     var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     try {
-      ok(!!mac && $$('.tile', mac).length === 14, 'the Mac is built, with a tile for each of the 14 tools');
-      ok($$('.chapter').length === 16 && $$('.try').length === 16, 'every chapter has Try it');
+      ok(!!mac && $$('.tile', mac).length === 16, 'the Mac is built, with a tile for each of the 16 tools');
+      ok($$('.chapter').length === 18 && $$('.try').length === 18, 'every chapter has Try it');
       openPanel(true, 'controls');
       q('[data-act="tool"][data-id="snap"]').click();
       ok(S.on.snap === true && q('[data-act="tool"][data-id="snap"]').getAttribute('aria-checked') === 'true', 'a tile switches Window Snap on');
@@ -1825,8 +1957,17 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
       var w = wins.notes, bar = $('.bar-top', w.el), box = mac.getBoundingClientRect(), br = bar.getBoundingClientRect();
       var ev = function (t, x, y) { return new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, bubbles: true, button: 0 }); };
       bar.setPointerCapture = function () {};
-      bar.dispatchEvent(ev('pointerdown', br.left + 20, br.top + 5)); bar.dispatchEvent(ev('pointermove', br.left + 22, box.top + 2)); bar.dispatchEvent(ev('pointerup', br.left + 22, box.top + 2));
+      bar.dispatchEvent(ev('pointerdown', br.left + 20, br.top + 5)); bar.dispatchEvent(ev('pointermove', br.left + 120, box.top + 2)); bar.dispatchEvent(ev('pointerup', br.left + 120, box.top + 2));
       ok(!!w.full && Math.abs(rect(w).w - homes().full.w) < 1, 'dragging to the top fills the screen when Window Snap is on');
+      // The sides and corners give halves and quarters, and the keys of the two new chapters behave.
+      var fullRect = homes().full;
+      snapTo(w, 'left'); ok(Math.abs(rect(w).w - Math.floor(fullRect.w / 2)) < 1 && Math.abs(rect(w).h - fullRect.h) < 1, 'the left edge gives the left half');
+      snapTo(w, 'bottomRight'); ok(Math.abs(rect(w).h - Math.floor(fullRect.h / 2)) < 1 && rect(w).x > fullRect.x + 10, 'a corner gives a quarter');
+      ok(zoneAt(2, 300) === 'left' && zoneAt(mac.clientWidth - 2, 300) === 'right' && zoneAt(300, 5) === 'fill' && zoneAt(5, 5) === 'topLeft' && zoneAt(300, 300) === null, 'the zones follow the pointer');
+      resetDesk(); setOn('switcher', true, true); focus(wins.web, true); focus(wins.chat, true); focus(wins.notes, true);
+      altShow(1); ok(alt.list[0] === wins.notes && alt.list[1] === wins.chat && $$('.alttab .at', mac).length === 3 && $$('.alttab .at.sel', mac).length === 1, 'the switcher lists the windows, newest first, one selected');
+      altMove(); ok(alt.sel === 2, 'Tab moves the selection'); altCommit(); ok(focused === wins.web && !$('.alttab', mac).classList.contains('show'), 'letting go switches to the chosen window');
+      keyHint('Hold ⌘Q to quit Chat', 800); ok($('.keyhint', mac).classList.contains('show') && $('.keyhint', mac).classList.contains('bar'), 'Quit Guard shows a bar while ⌘Q is held'); keyHintHide();
       aim = 0; setOn('scroll', false, true); scrollBy(60); ok(aim === 60 && at === 60, 'Scrolling off: the wheel jumps'); aim = 0; at = 0;
       setOn('taskbar', true, true); mac.classList.add('taskbar-on'); ok(mac.classList.contains('taskbar-on'), 'the Taskbar replaces the Dock');
       setOn('taskbar', false, true);

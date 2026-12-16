@@ -44,6 +44,15 @@ struct GeneralView: View {
             }
             if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
             Card { AccessibilityRow() }
+            Card("Settings", footer: "Moving to a new Mac? Export here, then import on the other one. The file holds your choices, not what Expat has seen, and not Accessibility access.") {
+                SettingRow("Export settings", "Save your choices to a file") {
+                    Button("Export…") { SettingsTransfer.export { toast.show($0) } }
+                }
+                Divider()
+                SettingRow("Import settings", "Replace your choices with a file's. Expat restarts") {
+                    Button("Import…") { SettingsTransfer.importFile() }
+                }
+            }
             UpdatesCard()
         }
         .onChange(of: settings.appearance) { toast.show("Appearance: \($0.label)") }

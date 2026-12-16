@@ -10,7 +10,9 @@ enum WindowDetector {
     /// The normal app window under `point` (CG global coordinates, top-left origin), or nil when the
     /// cursor is over something hover focus must leave alone: the Dock, menu bar, desktop, an open
     /// menu, a popup, or our own windows. Works the same on every display.
-    static func window(at point: CGPoint) -> HoverWindow? {
+    /// `clickThroughOutlines`: Expat's own outline and glow panels (Window Snap) never take the mouse, so they
+    /// are looked through: the window under them is what a click reaches.
+    static func window(at point: CGPoint, clickThroughOutlines: Bool = false) -> HoverWindow? {
         let me = ProcessInfo.processInfo.processIdentifier
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         // The list is ordered front to back.
@@ -27,6 +29,7 @@ enum WindowDetector {
                 return nil
             }
             if (w[kCGWindowAlpha as String] as? Double ?? 1) < 0.05 { continue }
+            if clickThroughOutlines, pid == me, layer == Int(CGWindowLevelForKey(.floatingWindow)) || layer == Int(CGWindowLevelForKey(.floatingWindow)) + 1 { continue }
             guard let d = w[kCGWindowBounds as String] as? NSDictionary,
                   let b = CGRect(dictionaryRepresentation: d), b.contains(point) else { continue }
             // Full-display overlays (e.g. the Dock's invisible full-screen window) sit above every app

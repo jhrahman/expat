@@ -33,6 +33,15 @@ final class SnapPreview {
         }
     }
 
+    /// Shows the outline at `frame` for a moment, to point out where a shortcut has just put a window.
+    func flash(_ frame: CGRect, from window: CGRect) {
+        show(frame, from: window)
+        let current = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { [weak self] in
+            if self?.generation == current { self?.hide() }
+        }
+    }
+
     func hide() {
         // Called on every click, so it must not create the panel.
         guard let panel, panel.isVisible else { return }

@@ -7,7 +7,7 @@ struct HoverFocusView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Card { illustration.frame(maxWidth: .infinity).padding(16) }
+            Card { HoverDemo(delay: settings.delay, raise: settings.raiseOnFocus).padding(16) }
             Card {
                 SettingRow("Hover delay", "How long the pointer has to rest") {
                     Picker("Hover delay", selection: $settings.delay) {
@@ -38,19 +38,6 @@ struct HoverFocusView: View {
         .onChange(of: settings.raiseOnFocus) { toast.show($0 ? "Hovered windows come to front" : "Hovered windows stay in place") }
     }
 
-    private var illustration: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8).stroke(Color.secondary, lineWidth: 1.5)
-                .frame(width: 96, height: 60).offset(x: -30, y: -6)
-            RoundedRectangle(cornerRadius: 8).fill(Theme.accent.opacity(0.18))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.accent, lineWidth: 2))
-                .frame(width: 96, height: 56).offset(x: 30, y: 8)
-            Image(systemName: "cursorarrow").font(.system(size: 26)).offset(x: 46, y: 14)
-        }
-        .frame(height: 74)
-        .accessibilityHidden(true)
-    }
-
     private var frontSummary: String {
         if !SkyLight.isAvailable { return "This macOS can't focus a window without moving it" }
         return settings.raiseOnFocus ? "On brings it in front of the others" : "Off keeps windows where they are"
@@ -77,5 +64,68 @@ struct HoverFocusView: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
         .frame(width: 340)
+    }
+}
+
+/// Two overlapping windows on the page: rest the pointer on one and, after the delay you have set, it takes
+/// focus. The windows keep their stacking unless "Bring hovered window to front" is on. Nothing is ever focused
+/// for real.
+private struct HoverDemo: View {
+    let delay: HoverFocusSettings.Delay
+    let raise: Bool
+    @State private var focused = 1
+    @State private var pending: DispatchWorkItem?
+    @State private var front = 1
+    @State private var caption = "Rest the pointer on a window"
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                // Drawn back to front: the one named `front` is on top.
+                ForEach([0, 1].sorted { $0 == front ? false : $1 == front ? true : $0 < $1 }, id: \.self) { index in
+                    window(index)
+                }
+            }
+            .frame(width: 230, height: 96)
+            Text(caption).font(.callout).foregroundStyle(.secondary).frame(minHeight: 20)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Hover Focus demo: rest the pointer on a window to focus it")
+    }
+
+    private func window(_ index: Int) -> some View {
+        let isFocused = focused == index
+        return RoundedRectangle(cornerRadius: 9)
+            .fill(isFocused ? Theme.accent.opacity(0.2) : Theme.window)
+            .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(isFocused ? Theme.accent : Color.secondary.opacity(0.6), lineWidth: isFocused ? 2 : 1.5))
+            .overlay(alignment: .top) {
+                Capsule().fill(isFocused ? Theme.accent : Color.secondary.opacity(0.45)).frame(height: 4).padding(.horizontal, 10).padding(.top, 7)
+            }
+            .frame(width: 130, height: 72)
+            .offset(x: index == 0 ? -42 : 42, y: index == 0 ? -8 : 8)
+            .contentShape(Rectangle())
+            .onHover { inside in inside ? enter(index) : leave(index) }
+    }
+
+    private func enter(_ index: Int) {
+        pending?.cancel()
+        guard focused != index else { return }
+        caption = delay == .instant ? "" : "Waiting \(delay.label)…"
+        let item = DispatchWorkItem {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
+                focused = index
+                if raise { front = index }
+            }
+            caption = raise ? "Focused, and brought to the front" : "Focused. The stacking did not change"
+        }
+        pending = item
+        if delay == .instant { item.perform() } else { DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delay.rawValue), execute: item) }
+    }
+
+    private func leave(_ index: Int) {
+        pending?.cancel()
+        if focused != index { caption = "Rest the pointer on a window" }
     }
 }

@@ -4,9 +4,10 @@
 # "./build.sh dev" only builds build/dev/Expat Dev.app for testing.
 set -e
 cd "$(dirname "$0")"
-VERSION=0.4.2
+VERSION=0.4.3
 RELEASE="Expat v$VERSION"
-SOURCES=(Sources/**/*.swift)
+./Tools/gen_search.sh
+SOURCES=(Sources/**/*.swift build/gen/SearchIndex.swift)
 
 # The dev build has its own name, bundle ID and settings, so it never disturbs the installed app.
 if [[ $1 == dev ]]; then
@@ -22,7 +23,7 @@ fi
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/obj
 for arch in $ARCHS; do
-  swiftc -Osize -swift-version 5 $FLAGS -target $arch-apple-macos13.0 -o build/obj/$arch $SOURCES
+  swiftc -Osize -wmo -swift-version 5 $FLAGS -target $arch-apple-macos13.0 -o build/obj/$arch $SOURCES
 done
 lipo -create build/obj/${^ARCHS} -output "$APP/Contents/MacOS/$EXE"
 rm -rf build/obj

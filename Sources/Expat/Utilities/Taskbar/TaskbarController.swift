@@ -246,7 +246,7 @@ final class TaskbarController {
             if action == .show { app?.unhide() }
             if action == .restore { asked[id] = (false, now + 0.5) }
             WindowTracker.shared.window(id) { [queue] ax in
-                queue.async { Self.focus(ax, pid: window.pid, current: current) }
+                queue.async { WindowFocus.bringForward(ax, pid: window.pid, current: current) }
             }
         }
         // A request made while an animation runs can be dropped, so look once more.
@@ -269,15 +269,6 @@ final class TaskbarController {
                 ax.setMinimized(true)
             }
         }
-    }
-
-    /// Gives one window focus and brings it, and only it, to the front.
-    private static func focus(_ window: AXWindow, pid: pid_t, current: CGWindowID?) {
-        if window.isMinimized { window.setMinimized(false) }
-        if !SkyLight.focusWithoutRaise(pid: pid, windowID: window.id, currentWindowID: current) {
-            NSRunningApplication(processIdentifier: pid)?.activate(options: [])
-        }
-        window.raise()
     }
 
     /// The window lost focus a moment ago, with nothing to show the user meant it to.

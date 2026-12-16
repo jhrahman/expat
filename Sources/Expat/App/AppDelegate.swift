@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let i = CommandLine.arguments.firstIndex(of: "--render"), i + 1 < CommandLine.arguments.count {
             RenderMode.run(into: CommandLine.arguments[i + 1])
         }
+        if CommandLine.arguments.contains("--measure") { RenderMode.measure() }
         if let i = CommandLine.arguments.firstIndex(of: "--shots"), i + 1 < CommandLine.arguments.count {
             RenderMode.shots(into: CommandLine.arguments[i + 1])
         }
@@ -166,7 +167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             w.titleVisibility = .hidden
             w.isReleasedWhenClosed = false
             w.delegate = self
-            w.setContentSize(NSSize(width: 710, height: 640))
+            w.contentMinSize = NSSize(width: 600, height: 440)
+            w.setContentSize(NSSize(width: 900, height: 640))
             w.center()
             // Back where it was last time, if that is still on a screen. (AppKit's own frame restoring moves
             // the window to whichever display is current.)

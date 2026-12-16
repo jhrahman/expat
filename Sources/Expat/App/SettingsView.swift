@@ -1,118 +1,126 @@
 import SwiftUI
 
-/// The settings window: a sidebar built from the registry, and the selected tab.
+/// The settings window: navigation built from the registry, a search that reaches every setting, and the
+/// selected page. It reads its own width once and tells the pages through the environment.
 struct SettingsView: View {
     static let general = SettingsRouter.general
 
     @ObservedObject private var router = SettingsRouter.shared
-    private var selection: String { router.selection }
     @StateObject private var toast = Toast()
+    @StateObject private var search = SearchModel(index: SettingsSearch.makeIndex())
+    @State private var flashed: String?
+    @State private var scrollTarget: String?
+    @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var selection: String { router.selection }
 
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-            detail
+        GeometryReader { proxy in
+            let size = SettingsSize.of(width: proxy.size.width)
+            let page = SettingsSize.pageWidth(window: proxy.size.width)
+            HStack(spacing: 0) {
+                SettingsNavigation(size: size, selection: selection, select: select, search: search,
+                                   searchFocused: $searchFocused, open: openCurrent)
+                detail(size)
+            }
+            .environment(\.settingsSize, size)
+            .environment(\.stackRows, page < SettingsSize.stackBelow)
+            .environment(\.flashedSetting, flashed)
         }
-        // Flexible height, so the content also fills the strip under the transparent title bar.
-        .frame(width: 710)
-        .frame(minHeight: 448, idealHeight: 620, maxHeight: .infinity)
+        // Flexible in both directions, so the content also fills the strip under the transparent title bar.
+        .frame(minWidth: 600, idealWidth: 900, maxWidth: .infinity, minHeight: 440, idealHeight: 640, maxHeight: .infinity)
         .background(Theme.window)
         .environmentObject(toast)
         .ignoresSafeArea()
+        .background(findShortcut)
     }
 
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Image(nsImage: Theme.image("expat-icon")).resizable().frame(width: 32, height: 32)
-                Text("Expat").font(.headline)
-            }
-            .padding(.horizontal, 6)
-            .padding(.bottom, 12)
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 4) {
-                    SidebarRow(name: "General", icon: "utility-general", selected: selection == Self.general) { router.selection = Self.general }
-                    ForEach(UtilityGroup.allCases, id: \.self) { group in
-                        let members = Registry.utilities.filter { $0.group == group }
-                        if !members.isEmpty {
-                            Text(group.title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                                .padding(.horizontal, 8).padding(.top, 10)
-                            ForEach(members, id: \.id) { utility in
-                                UtilityRow(utility: utility, power: utility.power, selected: selection == utility.id) { router.selection = utility.id }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .padding(8)
-        .padding(.top, 30)
-        .frame(width: 180)
-        .background(Theme.sidebar)
+    /// ⌘F puts the cursor in the search field.
+    private var findShortcut: some View {
+        Button("Search settings") { searchFocused = true }
+            .keyboardShortcut("f", modifiers: .command)
+            .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
     }
 
-    private var detail: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-                Group {
-                    if let utility = Registry.utilities.first(where: { $0.id == selection }) {
-                        UtilityPage(utility: utility, power: utility.power).id(utility.id)
-                    } else {
-                        GeneralView()
-                    }
+    private func select(_ id: String) {
+        search.clear()
+        router.selection = id
+    }
+
+    private func detail(_ size: SettingsSize) -> some View {
+        VStack(spacing: 0) {
+            if size == .compact {
+                HStack {
+                    Spacer()
+                    SearchField(model: search, focus: $searchFocused, open: openCurrent).frame(maxWidth: 260)
                 }
-                .padding(20)
+                .padding(.top, 12).padding(.horizontal, 16)
             }
+            ZStack {
+                if search.isSearching {
+                    SearchResults(model: search, open: open).transition(.opacity)
+                } else {
+                    pageScroll(size).transition(.opacity)
+                }
+            }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: search.isSearching)
             HStack {
                 Spacer()
                 if let message = toast.message {
                     Label(message, systemImage: "checkmark.circle.fill")
                         .font(.caption.weight(.medium)).foregroundStyle(.green)
-                        .transition(.opacity)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .frame(height: 20)
             .padding([.horizontal, .bottom], 12)
         }
-        .padding(.top, 12)
+        .padding(.top, size == .compact ? 0 : 12)
     }
-}
 
-private struct SidebarRow: View {
-    let name: String
-    let icon: String
-    let selected: Bool
-    var state: String?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(nsImage: Theme.image(icon)).resizable().frame(width: 20, height: 20)
-                Text(name).lineLimit(1).fixedSize()
-                Spacer(minLength: 0)
-                if let state { Text(state).font(.caption).opacity(0.7) }
+    private func pageScroll(_ size: SettingsSize) -> some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                Color.clear.frame(height: 0).id("page-top")
+                Group {
+                    if let utility = Registry.utilities.first(where: { $0.id == selection }) {
+                        UtilityPage(utility: utility, power: utility.power)
+                    } else {
+                        GeneralView()
+                    }
+                }
+                .id(selection)
+                .frame(maxWidth: size == .wide ? SettingsSize.columnWidth : .infinity)
+                .frame(maxWidth: .infinity)
+                .padding(20)
             }
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
-            .background(selected ? Theme.selection : .clear)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .contentShape(Rectangle())
+            .onChange(of: selection) { _ in reader.scrollTo("page-top", anchor: .top) }
+            .onChange(of: scrollTarget) { target in
+                guard let target else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { reader.scrollTo(target, anchor: .center) }
+                scrollTarget = nil
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
-}
 
-private struct UtilityRow: View {
-    let utility: Utility
-    @ObservedObject var power: UtilitySwitch
-    let selected: Bool
-    let action: () -> Void
+    private func openCurrent() {
+        if let entry = search.current { open(entry) }
+    }
 
-    var body: some View {
-        SidebarRow(name: utility.name, icon: utility.icon, selected: selected, state: power.isOn ? "On" : "Off", action: action)
+    /// Opens the page of a search result, scrolls to the setting and lights it up for a moment.
+    private func open(_ entry: SearchEntry) {
+        search.clear()
+        router.selection = entry.page
+        searchFocused = false
+        // The page builds first, so there is something to scroll to.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            scrollTarget = settingAnchor(entry.title)
+            flashed = entry.title
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                if flashed == entry.title { flashed = nil }
+            }
+        }
     }
 }
 
@@ -124,16 +132,21 @@ private struct UtilityPage: View {
     @EnvironmentObject var toast: Toast
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(nsImage: Theme.image(utility.icon)).resizable().frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
                 PageTitle(utility.name, utility.summary)
-                Spacer()
+                Spacer(minLength: 8)
                 SwitchControl("Enable \(utility.name)", isOn: $power.isOn)
             }
             if utility.permissions.contains(.accessibility) && !permission.isTrusted {
                 Card { AccessibilityRow() }
             }
+            // A habit that is off still shows its settings, quieter, so they can be set before switching it on.
             utility.settingsView()
+                .opacity(utility.group == .habit && !power.isOn ? 0.55 : 1)
+                .animation(.easeOut(duration: 0.15), value: power.isOn)
         }
         .onChange(of: power.isOn) { toast.show($0 ? "\(utility.name) on" : "\(utility.name) off") }
     }
@@ -151,7 +164,7 @@ struct PageTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.title2.bold())
-            Text(summary).foregroundStyle(.secondary)
+            Text(summary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

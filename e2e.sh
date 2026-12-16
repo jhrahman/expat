@@ -55,23 +55,31 @@ if pgrep -xq Mos; then
 fi
 trap 'restore_settings; [[ -n $reopen ]] && open /Applications/Expat.app; [[ -n $reopen_mos ]] && open -b com.caldis.Mos' EXIT
 
-# Save what the matrix is going to change, before it changes anything.
+# Settings a run changes are written to the restore file first, and put back when the run ends, however it ends.
+save() {
+  local value
+  if value=$(defaults read $1 $2 2>/dev/null); then
+    case $(defaults read-type $1 $2) in
+      *boolean) echo "defaults write $1 $2 -bool $([[ $value == 1 ]] && echo true || echo false)" ;;
+      *) echo "defaults write $1 $2 -string '$value'" ;;
+    esac
+  else
+    echo "defaults delete $1 $2 2>/dev/null || true"
+  fi
+}
 if [[ $1 == matrix* ]]; then
-  save() {
-    local value
-    if value=$(defaults read $1 $2 2>/dev/null); then
-      case $(defaults read-type $1 $2) in
-        *boolean) echo "defaults write $1 $2 -bool $([[ $value == 1 ]] && echo true || echo false)" ;;
-        *) echo "defaults write $1 $2 -string '$value'" ;;
-      esac
-    else
-      echo "defaults delete $1 $2 2>/dev/null || true"
-    fi
-  }
   {
     for key in orientation autohide magnification; do save com.apple.dock $key; done
     save com.apple.WindowManager EnableTopTilingByEdgeDrag
     echo "killall Dock"
   } > $RESTORE
+else
+  # macOS's own edge tiling acts on the same drags as Window Snap, so the cases would test the two together.
+  # It is switched off for the run.
+  {
+    for key in EnableTilingByEdgeDrag EnableTopTilingByEdgeDrag; do save com.apple.WindowManager $key; done
+  } > $RESTORE
+  defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+  defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
 fi
 caffeinate -d $OUT/driver "$PWD" "$1"

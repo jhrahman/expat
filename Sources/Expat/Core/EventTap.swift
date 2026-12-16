@@ -27,6 +27,7 @@ final class EventTap {
             // macOS switches off a tap that was too slow once; switch it back on. Not if Accessibility access
             // has been taken away: forcing the tap on then can freeze mouse input.
             if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+                Log.debug("event tap was switched off by macOS (\(type == .tapDisabledByTimeout ? "too slow" : "user input"))")
                 if AXIsProcessTrusted(), let port = tap.port { CGEvent.tapEnable(tap: port, enable: true) }
                 return Unmanaged.passUnretained(event)
             }

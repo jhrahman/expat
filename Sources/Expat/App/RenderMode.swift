@@ -16,13 +16,63 @@ enum RenderMode {
             NSApp.appearance = NSAppearance(named: appearance)
             for tab in [SettingsRouter.general] + Registry.utilities.map(\.id) {
                 SettingsRouter.shared.selection = tab
-                save(SettingsView().frame(height: 1100), to: out.appendingPathComponent("settings-\(name)-\(tab).png"))
+                save(SettingsView().frame(width: 900, height: 1100), to: out.appendingPathComponent("settings-\(name)-\(tab).png"))
+            }
+            // The window at other widths: icon rail, sidebar, and the column held in the middle.
+            for width in [600, 800, 1000, 1400] {
+                for tab in [SettingsRouter.general, "snap", "scroll", "displays"] {
+                    SettingsRouter.shared.selection = tab
+                    save(SettingsView().frame(width: CGFloat(width), height: 800),
+                         to: out.appendingPathComponent("settings-\(name)-\(tab)-w\(width).png"))
+                }
             }
             for tab in [PanelView.controls] + Registry.utilities.compactMap({ $0.power.isOn ? $0.panelTab()?.id : nil }) {
                 save(PanelView(selection: tab).background(Theme.window), to: out.appendingPathComponent("panel-\(name)-\(tab).png"))
             }
         }
         exit(0)
+    }
+
+    /// "--measure": the memory the settings window costs once it has been used. One settings view is laid out
+    /// page by page the way a visit would, with no images kept, then let go of the way closing the window does.
+    static func measure() -> Never {
+        NetworkModel.shared.fill()
+        SystemModel.shared.fill()
+        MixerModel.shared.fill()
+        DisplayModel.shared.fill()
+        UninstallerModel.shared.fill()
+        malloc_zone_pressure_relief(nil, 0)
+        print("idle, before any window: \(footprint()) MB")
+        let index = SettingsSearch.makeIndex()
+        print("  search index built (\(index.entries.count) entries): \(footprint()) MB")
+        _ = Registry.utilities.map(\.name)
+        print("  registry touched: \(footprint()) MB")
+        var host: NSHostingView<SettingsView>? = NSHostingView(rootView: SettingsView())
+        print("  view created: \(footprint()) MB")
+        host?.frame = NSRect(x: 0, y: 0, width: Double(ProcessInfo.processInfo.environment["MEASURE_WIDTH"] ?? "") ?? 900, height: 700)
+        for tab in [SettingsRouter.general] + Registry.utilities.map(\.id) {
+            SettingsRouter.shared.selection = tab
+            host?.layoutSubtreeIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            print("  \(tab): \(footprint()) MB")
+        }
+        print("after visiting every page: \(footprint()) MB")
+        host = nil
+        SettingsRouter.shared.selection = SettingsRouter.general
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        malloc_zone_pressure_relief(nil, 0)
+        print("after closing the window and handing pages back: \(footprint()) MB")
+        exit(0)
+    }
+
+    /// The memory this process is charged for, in whole megabytes, as Activity Monitor counts it.
+    private static func footprint() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
     }
 
     /// "--shots <folder>": the settings window as it looks on screen, one per tab and appearance, with demo
@@ -41,7 +91,7 @@ enum RenderMode {
             NSApp.appearance = NSAppearance(named: appearance)
             for tab in Registry.utilities.map(\.id) {
                 SettingsRouter.shared.selection = tab
-                save(SettingsView().frame(height: 640)
+                save(SettingsView().frame(width: 960, height: 865)
                         .environment(\.controlActiveState, .key)
                         .overlay(TrafficLights(), alignment: .topLeading)
                         .clipShape(RoundedRectangle(cornerRadius: 11)),

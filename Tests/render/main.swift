@@ -46,6 +46,31 @@ func firstX(_ position: TaskbarRules.Position) -> CGFloat {
 }
 check(firstX(.left) == 6 && abs(firstX(.center) - 513) < 2 && firstX(.right) > 1000, "buttons follow the chosen position")
 
+// The window switcher's tiles: wrapping when the screen is narrow, and one tile alone.
+let tileItems = (0..<9).map { SwitcherTile(title: titles[$0 % titles.count], appName: "TextEdit", icon: icon) }
+for (name, count, width) in [("wide", 5, CGFloat(1600)), ("wrapped", 9, 700), ("single", 1, 700)] {
+    if let rep = SwitcherPanel.render(Array(tileItems.prefix(count)), selection: min(1, count - 1), maxWidth: width) {
+        try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("switcher-\(name).png"))
+        check(rep.pixelsWide > 100 && Double(rep.pixelsWide) / (name == "wide" ? 1.0 : 1.0) > 0, "the switcher draws \(name)")
+    } else {
+        check(false, "the switcher draws \(name)")
+    }
+}
+let badged = tileItems.prefix(4).enumerated().map { SwitcherTile(title: $1.title, appName: $1.appName, icon: $1.icon, display: $0 % 2 + 1) }
+if let rep = SwitcherPanel.render(badged, selection: 1, maxWidth: 1600) {
+    try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("switcher-badges.png"))
+}
+let narrow = SwitcherPanel.render(Array(tileItems), selection: 0, maxWidth: 700)!
+let wideOne = SwitcherPanel.render(Array(tileItems), selection: 0, maxWidth: 1600)!
+check(narrow.pixelsWide < wideOne.pixelsWide && narrow.pixelsHigh > wideOne.pixelsHigh, "a narrow screen wraps the tiles into rows")
+
+// The first time the panel is drawn has to be quick: 40 windows, the most it ever lists.
+let forty = (0..<40).map { SwitcherTile(title: titles[$0 % titles.count], appName: "TextEdit", icon: icon) }
+let began = Date()
+_ = SwitcherPanel.render(forty, selection: 1, maxWidth: 1500)
+let took = Date().timeIntervalSince(began) * 1000
+check(took < 50, String(format: "the switcher draws 40 windows the first time in %.0f ms", took))
+
 // Magnification, drawn with the pointer over the second icon.
 func drawn(_ view: NSView) -> NSBitmapImageRep {
     let image = view.bitmapImageRepForCachingDisplay(in: view.bounds)!

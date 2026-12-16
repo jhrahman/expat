@@ -43,7 +43,7 @@ func point(_ screen: CGRect, _ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x:
 let neutral = point(main, main.width - 5, main.height / 2)
 
 // A filter naming one suite skips opening the others' windows.
-let suites = [("hover", hoverSuite), ("snap", snapSuite), ("dock", dockSuite), ("scroll", scrollSuite), ("journey", journeySuite), ("taskbar", taskbarSuite), ("app", appSuite), ("feature", featureSuite),
+let suites = [("hover", hoverSuite), ("snap", snapSuite), ("dock", dockSuite), ("scroll", scrollSuite), ("journey", journeySuite), ("taskbar", taskbarSuite), ("switcher", switcherSuite), ("keys", keysSuite), ("app", appSuite), ("feature", featureSuite),
               ("tools", toolsSuite), ("real", realSuite),
               ("matrix", matrixSuite)]
 for (name, suite) in suites {

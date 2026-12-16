@@ -8,7 +8,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.4.2 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.4.3 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -21,6 +21,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 ./test.sh                  # unit tests and offscreen drawing of the Taskbar and menu bar items; no permissions or mouse needed
 ./headless.sh              # services against fixtures and probes, UI rendered offscreen, smoke test; run after every change
 ./displays-live.sh         # live checks on the external monitor; records and restores the screens
+./Tools/gen_search.sh      # writes build/gen/SearchIndex.swift for the settings search; build.sh, test.sh and headless.sh run it
 ./Tools/make_signing_cert.sh  # once: the release certificate, in its own keychain in .signing/ (ignored, back it up)
 ./e2e.sh                   # end-to-end tests against the dev build; ask the user before running
 # Icon masters are in Expat-icons/ (local, ignored). The app carries 64 px copies of the tab icons.
@@ -45,11 +46,13 @@ All source is under `Sources/Expat/` (file names must be unique across folders):
 
 | Folder | Contents |
 | --- | --- |
-| `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `MenuPanel` and `PanelView`, `SettingsView` (sidebar shell, page header), `GeneralView`, `LoginItem`, `MoveToApplications`, `RenderMode` (dev only) |
+| `App/` | `main`, `AppDelegate` (menu bar, settings window, Dock and menu bar visibility), `MenuPanel` and `PanelView`, `SettingsView` (shell, page header, size classes), `SettingsNavigation` (sidebar and icon rail), `SettingsSearchView` (field and results), `SettingsSearch` and `SearchExtras` (index assembly and hand-written keywords), `SettingsTransfer` and `SettingsTransferRules` (export and import), `GeneralView`, `LoginItem`, `MoveToApplications`, `RenderMode` (dev only) |
 | `App/Updates/` | `UpdateRules` (pure), `UpdateInstaller` (verify and swap), `Updater` (daily check), `UpdatesView` |
-| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `SettingsRouter` (open a settings tab or the panel), `AudioTap`, `AudioDSP` (look-ahead limiter), `AudioSystem`, `AudioPermission`, `AudioOutput`, `OutputGain`, `Log` (opt-in) |
-| `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), `Panel`, `Graphs`, `MenuBarReadout` (a utility's own menu bar item), `OnScreen` (run only while visible), brand icons |
-| `Utilities/WindowSnap/` | `SnapRules` (pure decisions, unit tested), `WindowSnapper` (drag tracking on the `hoverfocus.snap` queue), `SnapPreview`, settings and view |
+| `Core/` | `Utility` protocol and `UtilitySwitch`, `Registry`, `EventHub` (the one global mouse monitor), `EventTap` (a modifying tap on its own thread, for utilities that must change events), `AppSettings`, `AccessibilityPermission`, `WindowTracker` (all app windows, event driven, only while subscribed), `ReservedSpace` (strips of a display that window filling stays clear of), `RecentFocus` (what still counts as focused after the pointer travelled), `FocusHandoff` (keeps minimizing from rearranging other windows), `AXWindow` (move and resize other apps' windows), `ScreenGeometry` (display frames in CG coordinates), `WindowDetector` (window under the cursor, ignores system UI), `SkyLight` (private calls loaded with `dlsym`), `SettingsRouter` (open a settings tab or the panel), `HotKey` (Carbon global shortcuts, no permission), `WindowFocus` (bring one window forward, shared by the Taskbar and the switcher), `AudioTap`, `AudioDSP` (look-ahead limiter), `AudioSystem`, `AudioPermission`, `AudioOutput`, `OutputGain`, `Log` (opt-in) |
+| `DesignSystem/` | `Theme` (brand colors, image loading), `Components` (card, row, switch, toast), `SizeClass` (settings window size classes and environment values), `SearchRules` (pure, timed in unit tests), `SearchModel`, `KeyHint` (a message that never takes focus), `KeyCap`, `Panel`, `Graphs`, `MenuBarReadout` (a utility's own menu bar item), `OnScreen` (run only while visible), brand icons |
+| `Utilities/WindowSnap/` | `SnapRules` (drag decisions) and `SnapLayout` (layouts, zones across displays, the arrow table; both pure and unit tested), `WindowSnapper` (drag tracking, shortcuts and the shared "previous frame" memory on the `hoverfocus.snap` queue), `GreenButton` (its own tap), `SnapPreview`, `SnapGlow`, `SnapMap` (the page's map of the displays), settings and view |
+| `Utilities/WindowSwitcher/` (shown as "Switcher") | `SwitcherRules` (pure: order, filter, the session state machine), `WindowSwitcher` (key tap, session, commits through `WindowFocus`), `SwitcherPanel` (AppKit tiles, drawn offscreen by `Tests/render`), settings and view |
+| `Utilities/Keys/` | `KeysRules` (pure: Finder keys, Quit Guard), `KeyHandler` (one key tap), settings and view |
 | `Utilities/DockClick/` | `DockRules` (pure decisions, unit tested), `DockItem` (which Dock icon is at a point), `DockClicker` (on the `hoverfocus.dock` queue), settings and view |
 | `Utilities/Scrolling/` | `ScrollRules` (pure decisions and the glide, unit tested), `Scroller` (event tap handling and `CVDisplayLink` animation), settings and view |
 | `Utilities/Taskbar/` | `TaskbarRules` (pure, unit tested), `TaskbarController`, `TaskbarPanel`, `TaskbarBarView` (plain AppKit, drawn offscreen by `Tests/render`), settings and view |
@@ -175,6 +178,23 @@ Do not click inside the user's real apps. The only exception is a click the user
 - Data usage comes from the kernel's 64 bit counters read at checkpoints (ticks that already run, sleep, network change, quit, midnight, hourly), never a timer of its own; `NetworkUsage.delta` counts a counter that went backwards from zero and a new interface from its second reading. The ledger is `~/Library/Application Support/Expat/network-usage.json` (`Expat Dev` for the dev build).
 - `./e2e.sh tools` opens the Network, Displays and Uninstaller pages with the other utilities on. The 0.4.2 headed run (all suites): 143 passed, 8 skipped (cases not written yet).
 - The Cloudflare test uses `/meta`, `/__down?bytes=` and `/__up`. Tests run it against a `URLProtocol` stub (`SpeedStub`), never the internet, except Apple's test in `NetworkSuite`.
+
+## Behaviours verified for 0.4.3
+
+The 0.4.3 headed run (every suite except the matrix): 167 passed, 12 skipped (cases not written yet, or needing a real Finder, Chrome or a person).
+
+- An `EventTap` handler swallows an event by returning nil. A closure written `self?.handle(type, event) ?? event` turns that nil back into the event, so nothing is ever swallowed. Write `guard let self else { return event }; return self.handle(...)`. This hid in the Displays keys, the green button, the Switcher and Keyboard until the e2e run showed ⌘Q still quitting.
+- Swallowing the down and the up of a click on a window's green button in a session tap stops macOS going full screen, also when the tap asks Accessibility what is under the pointer first. It takes about 20 ms. Option is let through.
+- A global hot key (Carbon `RegisterEventHotKey`) only fires for a synthetic arrow key if the event carries the function and numeric pad flags a real arrow key has. The e2e driver adds them (`KeyDriver`).
+- macOS 26 has its own edge tiling (`EnableTilingByEdgeDrag`, on by default here) that acts on the same drags as Window Snap. `e2e.sh` switches it and the menu bar one off for a run and restores them through `.e2e-restore.sh`. The Window Snap page warns about both.
+- A window against the top of its display cannot follow the pointer up, so it reports no move and a drag of it never snapped. A drag that began in its title bar and went 8 pt counts as a move (`SnapRules.isPinnedToTop`).
+- Expat's own outline and glow panels (levels floating and floating + 1) never take the mouse. `WindowDetector.window(at:clickThroughOutlines:)` looks through them: otherwise a click in the half second after a snap was taken for a click on Expat.
+- Window Snap zones: 6 pt deep where the pointer stops, 30 pt where another display touches that edge (checked per edge, over the range the displays share), corners 36 pt along the top and `max(60, 12% of height)` along the sides. Top corners win over top fill. Checked on the owner's two displays.
+- Arrow shortcuts (halves, fill, restore, quarters, next display with and without shift) and the green button (fill, restore, Option for macOS) work on probe windows.
+- Window Switcher: a quick tap goes to the last window, holding shows the panel, Esc cancels, and it is inert when off. Keyboard: a short ⌘Q does not quit, a held one quits through `NSRunningApplication.terminate()`, letting go early cancels.
+- `./headless.sh` idle: about 0 s of processor time in 20 s, 14 MB (15 MB with both menu bar items). The settings window costs about 4 MB more than in 0.4.2 on its first layout (`ExpatDev --measure`; the page by page totals there are inflated in both). The release arm64 binary grew by about 317 KB, and `build.sh` now compiles with `-wmo`, which makes it smaller than 0.4.2's.
+
+Not checked: Finder cut and paste, Return, F2 and Delete in a real Finder; ⌃ Tab; the Switcher with windows on two displays or minimized; press twice for ⌘Q; ⌘ Tab is not offered because whether a session tap can take it from macOS has not been tried. The settings window memory with the installed release was not measured.
 
 ## Conventions
 

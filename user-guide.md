@@ -12,7 +12,9 @@ Expat brings a few handy Windows habits to your Mac. This guide shows you how to
 - [Dock Click](#dock-click)
 - [Scrolling](#scrolling)
 - [Taskbar](#taskbar)
+- [Switcher](#switcher)
 - [Quit on Close](#quit-on-close)
+- [Keyboard](#keyboard)
 - [Keep Awake](#keep-awake)
 - [Displays](#displays)
 - [Volume Mixer](#volume-mixer)
@@ -71,19 +73,38 @@ For example, a video is playing on your second screen while you work on the firs
 
 **Off until you turn it on.**
 
-Make a window fill the screen by dragging it to the top.
+Put a window where you want it by dragging it to an edge or a corner, or with the keyboard.
+
+**Dragging**
 
 1. Grab a window by its title bar, the strip along the top.
-2. Drag it to the very top of the screen.
-3. When you see an outline, let go.
+2. Drag it to the top of a screen to fill it, to the left or right edge for a half, or into a corner for a quarter.
+3. A soft glow shows the zone you have reached. Hold still for a moment and an outline shows where the window will go. Let go to snap.
 
-To get the old size back, drag the window down again.
+To get the old size back, drag the window away again.
+
+**Keyboard**
+
+With the shortcut keys held (⌃⌥ unless you change them):
+
+| Keys | What happens |
+| --- | --- |
+| ← or → | The left or right half. Press it again on a half to carry the window to the next screen that way |
+| ↑ | Fill the screen. From a half, the top quarter on that side |
+| ↓ | Gives the old size back. From a half, the bottom quarter. At the bottom, minimizes |
+| ⇧ with ← or → | Moves the window to the next screen and keeps its layout |
+
+The outline flashes where the window went, so you can see it land on another screen.
+
+**The green button**
+
+With *Green button fills the screen* on, the green button fills the screen instead of going full screen. Click it again for the old size. Hold ⌥ while clicking for macOS full screen.
 
 **What to expect**
 
-- The window fills the screen, but you can still see the menu bar and the Dock. It isn't full screen mode.
-- Changed your mind? Move the mouse back down before letting go.
-- It works on every screen you have connected.
+- The window fills the visible area, so the menu bar and the Dock stay visible. It isn't full screen mode.
+- Changed your mind? Move the pointer back before letting go.
+- It works on every screen you have connected. Where two screens meet, the edge zone is wider and you have to rest on it for a moment, so moving a window across never snaps it by mistake.
 - Some small windows and pop-up boxes have a fixed size, so they stay as they are.
 - Expat forgets the old sizes when you quit it.
 
@@ -91,11 +112,17 @@ To get the old size back, drag the window down again.
 
 | Setting | What it means |
 | --- | --- |
-| Delay before preview | How long you hold the window at the top before the outline appears |
-| Show preview overlay | Shows the outline of where the window will go |
-| Restore size when dragged away | Gives a window its old size back when you drag it down |
+| Sides and corners | Halves from the side edges and quarters from the corners, besides the top |
+| Delay before preview | How long you hold the window in a zone before the outline appears |
+| Show preview overlay | Shows the glow, the outline and the flash after a shortcut |
+| Restore size when dragged away | Gives a window its old size back when you drag it away |
+| Arrow shortcuts | The keyboard shortcuts above |
+| Shortcut keys | ⌃⌥, ⌃⌘ or ⌥⌘ |
+| Green button fills the screen | The green button fills the screen instead of full screen |
 
-Your Mac has a similar built-in option called **Drag windows to menu bar to fill screen**. If it's on, Expat tells you in this tab. Turn the Mac one off so the two don't get in each other's way.
+The map at the top of the tab shows your own screens. Hover a zone to see what it gives and which keys do the same, and click it to watch a sample window go there.
+
+Your Mac has similar built-in options: **Drag windows to menu bar to fill screen**, and dragging to the edges. If either is on, Expat tells you in this tab. Turn the Mac ones off so the two don't get in each other's way.
 
 ## Dock Click
 
@@ -193,6 +220,31 @@ If you use more than one screen, this gives each screen without the Dock its own
 | Keep windows above the bar | Shortens windows that reach under it |
 | Excluded apps | Leaves some apps off the bar |
 
+## Switcher
+
+**Off until you turn it on.**
+
+Switch between your windows, not just your apps.
+
+1. Hold ⌥ and press Tab. A quick tap and release takes you to the window you used last, with nothing shown.
+2. Keep holding ⌥ and the windows appear. Press Tab again (⇧ Tab to go back), use the arrow keys, or move the pointer, to choose one.
+3. Let go of ⌥ to switch. Esc cancels, and clicking a window switches to it.
+
+**What to expect**
+
+- Windows are listed with the one you used most recently first. Minimized windows come last, and bring the window back when you pick them.
+- It shows icons and titles, so it needs no Screen Recording permission.
+- ⌘ Tab stays macOS's own app switcher.
+
+**Settings**
+
+| Setting | What it means |
+| --- | --- |
+| Shortcut | ⌥ Tab or ⌃ Tab |
+| Windows from | All displays, or only the display the pointer is on |
+| Include minimized windows | Lists them after the open ones |
+| Excluded apps | Their windows are never listed |
+
 ## Quit on Close
 
 **Off until you turn it on.**
@@ -215,6 +267,23 @@ On Windows, closing a program's last window closes the program. This does the sa
 | --- | --- |
 | Which apps quit | Only the apps you list, or every app except those |
 | Wait before quitting | Time to open another window before the app quits |
+
+## Keyboard
+
+**Off until you turn it on.**
+
+Two keyboard habits from Windows.
+
+**Cut and paste files in Finder.** Select files, press ⌘X, open another folder and press ⌘V: the files move there. A note appears after the cut. Copy something else and the cut is forgotten. In a name or a search box the keys type as usual.
+
+Three more Finder keys can be switched on: **Return opens** the selected file, **F2 renames** it (hold fn unless your Mac uses F1, F2 as standard function keys), and **Delete moves it to the Trash** (⌘Z brings it back).
+
+**Quit Guard.** A slip of the finger on ⌘Q no longer quits an app. Choose *Hold* (⌘Q held for half a second to 1.2 seconds, with a bar that fills) or *Press twice* (⌘Q again within a second). The app quits through its own Quit command, so it still asks about unsaved work. Apps in *Excluded apps* quit at once.
+
+**What to expect**
+
+- Passwords typed into a secure field hide keys from every utility, so ⌘Q is not guarded there.
+- Finder's own ⌘Q does nothing, so it is never guarded.
 
 ## Keep Awake
 
@@ -383,7 +452,7 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 
 ## General settings
 
-**Appearance** sets how Expat's window and panel look: *System* follows macOS, or you can keep it *Light* (warm paper tones) or *Dark* (dark ash) whatever macOS is set to.
+**Appearance** sets how Expat's window and panel look: *System* follows macOS, or you can keep it *Light* or *Dark* whatever macOS is set to.
 
 | Setting | What it means |
 | --- | --- |
@@ -395,6 +464,12 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 | Check for updates daily | Looks once a day. Installing is always up to you |
 
 Hid both icons? Just open Expat from Applications again and the settings window comes back.
+
+**Search.** Press ⌘F, or click the box at the top of the sidebar, and type. Every setting is searched, and choosing a result opens its page and lights up the setting. ↑ and ↓ move through the results, Return opens one and Esc clears the box.
+
+**Window size.** The settings window can be resized and remembers its size. When it is narrow, the sidebar becomes a column of icons.
+
+**Moving to a new Mac.** *Export settings* saves your choices to a file. On the other Mac, *Import settings* reads it, asks you to confirm, and restarts Expat. The file holds your choices only, not what Expat has seen (such as data use history), and not Accessibility access, which you grant again on the new Mac.
 
 ## Common questions
 

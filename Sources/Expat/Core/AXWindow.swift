@@ -107,11 +107,17 @@ struct AXWindow {
     }
 
     /// Position, size, then position again: a window crossing displays is first clamped to the old one.
+    /// Some apps still hold the size of the display they came from, so the size is asked for once more if
+    /// the window did not take it.
     func setFrame(_ frame: CGRect) {
         withoutEnhancedInterface {
             setPosition(frame.origin)
             setSize(frame.size)
             setPosition(frame.origin)
+            if let now = self.frame, abs(now.width - frame.width) > 4 || abs(now.height - frame.height) > 4 {
+                setSize(frame.size)
+                setPosition(frame.origin)
+            }
         }
     }
 

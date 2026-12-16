@@ -20,7 +20,11 @@ final class DisplayKeys {
             return
         }
         guard tap == nil, let system = CGEventType(rawValue: 14) else { return } // system-defined events
-        let tap = EventTap(types: [system]) { [weak self] _, event in self?.handle(event) ?? event }
+        // Swallowing is returning nil, so a gone `self` is the only time the event is handed back untouched.
+        let tap = EventTap(types: [system]) { [weak self] _, event in
+            guard let self else { return event }
+            return self.handle(event)
+        }
         if tap.start() { self.tap = tap }
     }
 

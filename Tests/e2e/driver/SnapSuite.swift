@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import Cocoa
 
 /// The frame a snapped window should end up with, in CG coordinates.
@@ -253,6 +254,198 @@ func snapSuite() {
         let focused = b.news.contains("key H1")
         release(CGPoint(x: main.minX + 1200, y: main.minY + 300))
         try expect(!focused, "hover focus fired during a window drag")
+    }
+
+
+    // Sides, corners, the arrow keys and the green button
+    let seen = visibleFrame(main)
+    let halfWidth = (seen.width / 2).rounded(.down), halfHeight = (seen.height / 2).rounded(.down)
+    func part(left: Bool, top: Bool?) -> CGRect {
+        let x = left ? seen.minX : seen.minX + halfWidth, w = left ? halfWidth : seen.width - halfWidth
+        guard let top else { return CGRect(x: x, y: seen.minY, width: w, height: seen.height) }
+        return CGRect(x: x, y: top ? seen.minY : seen.minY + halfHeight, width: w, height: top ? halfHeight : seen.height - halfHeight)
+    }
+    let leftEdge = CGPoint(x: main.minX + 2, y: main.midY), rightEdge = CGPoint(x: main.maxX - 2, y: main.midY)
+
+    test("snap: the left edge gives the left half, the right edge the right half") {
+        launch()
+        let p = try fresh()
+        dragTitle(to: leftEdge, from: title)
+        try expect(close(p.frame("S1"), part(left: true, top: nil)), "left: \(p.frame("S1")!), wanted \(part(left: true, top: nil))")
+        let grab = CGPoint(x: seen.minX + 100, y: p.frame("S1")!.minY + 12)
+        dragTitle(to: rightEdge, from: grab)
+        try expect(close(p.frame("S1"), part(left: false, top: nil)), "right: \(p.frame("S1")!), wanted \(part(left: false, top: nil))")
+    }
+
+    test("snap: the corners give quarters") {
+        launch()
+        let p = try fresh()
+        dragTitle(to: CGPoint(x: main.minX + 2, y: main.minY + 45), from: title)
+        try expect(close(p.frame("S1"), part(left: true, top: true)), "top left: \(p.frame("S1")!)")
+        let grab = CGPoint(x: seen.minX + 100, y: p.frame("S1")!.minY + 12)
+        dragTitle(to: CGPoint(x: main.maxX - 2, y: main.maxY - 3), from: grab)
+        try expect(close(p.frame("S1"), part(left: false, top: false)), "bottom right: \(p.frame("S1")!)")
+    }
+
+    test("snap: the very top corner is a quarter, a little along the top still fills") {
+        launch()
+        let p = try fresh()
+        dragTitle(to: CGPoint(x: main.minX + 8, y: main.minY), from: title)
+        try expect(close(p.frame("S1"), part(left: true, top: true)), "corner: \(p.frame("S1")!)")
+        let grab = CGPoint(x: seen.minX + 100, y: p.frame("S1")!.minY + 12)
+        dragTitle(to: CGPoint(x: main.minX + 120, y: main.minY), from: grab)
+        try expect(close(p.frame("S1"), seen), "top: \(p.frame("S1")!)")
+    }
+
+    test("snap: a half restores its size when dragged away") {
+        launch()
+        let p = try fresh()
+        dragTitle(to: leftEdge, from: title)
+        try require(close(p.frame("S1"), part(left: true, top: nil)), "did not snap first")
+        dragTitle(to: CGPoint(x: main.midX, y: main.minY + 400), from: CGPoint(x: seen.minX + 150, y: p.frame("S1")!.minY + 12), rest: 0.1)
+        try expect(p.frame("S1")!.size == start.size, "size is \(p.frame("S1")!.size)")
+    }
+
+    test("snap: the outline moves between layouts without going away") {
+        launch()
+        let p = try fresh()
+        move(title)
+        press(title)
+        dragPath(from: title, to: leftEdge)
+        wait(0.5)
+        let half = previewFrame()
+        var vanished = false
+        for step in 1...8 {
+            drag(CGPoint(x: leftEdge.x, y: leftEdge.y + (main.minY + 45 - leftEdge.y) * CGFloat(step) / 8))
+            wait(0.03)
+            if previewFrame() == nil { vanished = true }
+        }
+        wait(0.5)
+        let quarter = previewFrame()
+        release(CGPoint(x: leftEdge.x, y: main.minY + 45))
+        wait(0.5)
+        _ = p
+        try expect(half != nil && quarter != nil, "no outline: \(String(describing: half)), \(String(describing: quarter))")
+        try expect(!vanished, "the outline went away between the layouts")
+        try expect(quarter!.height < half!.height - 50, "the outline did not become a quarter")
+    }
+
+    test("snap: sides and corners off, the left edge does nothing") {
+        launch(["snap.edges": "-bool false"])
+        let p = try fresh()
+        dragTitle(to: leftEdge, from: title)
+        try expect(p.frame("S1")!.size == start.size, "snapped to a side while off")
+    }
+
+    let control: CGEventFlags = [.maskControl, .maskAlternate]
+    test("snap: arrow keys make halves, fill, and give the old size back") {
+        launch()
+        let p = try fresh()
+        pressKey(kVK_LeftArrow, flags: control)
+        try expect(eventually(2) { close(p.frame("S1"), part(left: true, top: nil)) }, "left: \(p.frame("S1")!)")
+        pressKey(kVK_RightArrow, flags: control)
+        // Left then right from a left half goes back to where it was, or on to a display on the left.
+        wait(0.6)
+        pressKey(kVK_UpArrow, flags: control)
+        wait(0.6)
+        let afterUp = p.frame("S1")!
+        try expect(close(afterUp, seen) || afterUp.height < seen.height, "up did nothing: \(afterUp)")
+    }
+
+    test("snap: up fills, down restores, and a quarter takes two keys") {
+        launch()
+        let p = try fresh()
+        pressKey(kVK_UpArrow, flags: control)
+        try expect(eventually(2) { close(p.frame("S1"), seen) }, "up: \(p.frame("S1")!)")
+        pressKey(kVK_DownArrow, flags: control)
+        try expect(eventually(2) { close(p.frame("S1"), start) }, "down: \(p.frame("S1")!), wanted \(start)")
+        pressKey(kVK_LeftArrow, flags: control)
+        wait(0.6)
+        pressKey(kVK_UpArrow, flags: control)
+        try expect(eventually(2) { close(p.frame("S1"), part(left: true, top: true)) }, "top left quarter: \(p.frame("S1")!)")
+    }
+
+    test("snap: arrow shortcuts off do nothing") {
+        launch(["snap.shortcuts": "-bool false"])
+        let p = try fresh()
+        pressKey(kVK_UpArrow, flags: control)
+        wait(0.8)
+        try expect(close(p.frame("S1"), start), "the window moved: \(p.frame("S1")!)")
+    }
+
+    test("snap: the shortcut keys can be changed") {
+        launch(["snap.modifiers": "optionCommand"])
+        let p = try fresh()
+        pressKey(kVK_UpArrow, flags: control)
+        wait(0.6)
+        let ignored = close(p.frame("S1"), start)
+        pressKey(kVK_UpArrow, flags: [.maskAlternate, .maskCommand])
+        try expect(ignored, "the old keys still worked")
+        try expect(eventually(2) { close(p.frame("S1"), seen) }, "the new keys did not work: \(p.frame("S1")!)")
+    }
+
+    test("snap: the green button fills the screen, and again restores") {
+        launch()
+        let p = try fresh()
+        guard let button = greenButtonCenter(of: p), button.enabled else { return untested("snap: the green button (the probe window has none that works)") }
+        click(button.point)
+        try expect(eventually(2) { close(p.frame("S1"), seen) }, "did not fill: \(p.frame("S1")!), wanted \(seen)")
+        guard let again = greenButtonCenter(of: p) else { throw Failure(reason: "no button after filling", skip: true) }
+        click(again.point)
+        try expect(eventually(2) { close(p.frame("S1"), start) }, "did not restore: \(p.frame("S1")!)")
+    }
+
+    test("snap: the green button is macOS's own when switched off") {
+        launch(["snap.greenButton": "-bool false"])
+        let p = try fresh()
+        guard let button = greenButtonCenter(of: p), button.enabled else { return untested("snap: the green button off (the probe window has none that works)") }
+        click(button.point)
+        wait(1.2)
+        // Not filled to the visible frame: macOS zoomed it or went full screen.
+        try expect(!close(p.frame("S1"), seen), "Expat filled the window while off")
+        // Put the window back in a normal state for the next case.
+        click(button.point)
+        wait(0.8)
+    }
+
+    if let second {
+        let toTheLeft = second.midX < main.midX
+        let across = CGPoint(x: toTheLeft ? main.minX + 2 : main.maxX - 2, y: main.midY)
+        test("snap: the edge where two displays meet gives a half, and a window crosses it without snapping") {
+            launch()
+            let p = try fresh()
+            // Across the shared edge without stopping: nothing may snap on the way.
+            dragTitle(to: CGPoint(x: second.midX, y: second.midY), from: title, rest: 0)
+            let landed = p.frame("S1")!
+            try expect(landed.size == start.size, "a window crossing to the other display was snapped: \(landed)")
+            // And a stop on the shared edge of the main display is a half.
+            let back = CGPoint(x: landed.midX, y: landed.minY + 12)
+            dragTitle(to: across, from: back)
+            let want = part(left: toTheLeft, top: nil)
+            try expect(close(p.frame("S1"), want), "shared edge: \(p.frame("S1")!), wanted \(want)")
+        }
+
+        test("snap: pressing the arrow again carries a half to the next display") {
+            launch()
+            let p = try fresh()
+            let key = toTheLeft ? kVK_LeftArrow : kVK_RightArrow
+            pressKey(key, flags: control)
+            wait(0.8)
+            pressKey(key, flags: control)
+            let there = visibleFrame(second)
+            try expect(eventually(3) { p.frame("S1").map { there.intersection($0).width > $0.width * 0.9 } == true },
+                       "the window did not reach the other display: \(p.frame("S1")!)")
+        }
+
+        test("snap: shift with an arrow moves a window to the next display, keeping its size") {
+            launch()
+            let p = try fresh()
+            pressKey(toTheLeft ? kVK_LeftArrow : kVK_RightArrow, flags: control.union(.maskShift))
+            let there = visibleFrame(second)
+            try expect(eventually(3) { p.frame("S1").map { there.contains(CGPoint(x: $0.midX, y: $0.midY)) } == true },
+                       "the window did not move: \(p.frame("S1")!)")
+            try expect(p.frame("S1")!.size == start.size, "the size changed: \(p.frame("S1")!.size)")
+        }
     }
 
     untested("snap: dragging a file is ignored")

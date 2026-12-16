@@ -2,10 +2,30 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.4.3] - Unreleased
+## [0.4.3] - 2026-12-16
+
+Full Window Snap, a window switcher, Windows-style keys, settings export and import, and a new settings window.
+
+### Added
+
+- Window Snap: drag to the left or right edge for a half, or to a corner for a quarter, besides the top for the whole display. On two displays the edge where they meet is wider, so crossing it with a window never snaps by mistake. A soft glow shows the zone you have reached, and the outline moves between layouts as you move the pointer.
+- Window Snap: arrow shortcuts like Windows. With ⌃⌥ (or ⌃⌘, ⌥⌘) held, left and right make halves, up fills, down gives the old size back or minimizes. Press a half again to carry the window to the next display; add ⇧ to move a window to the next display and keep its layout. The outline flashes where the window went.
+- Window Snap: the green button fills the display in place of macOS full screen. Hold ⌥ for macOS full screen. A second click gives the old size back.
+- Window Snap settings show a map of your own displays. Hover a zone to see its layout and shortcut, click it to watch a sample window take that place.
+- Switcher (new): ⌥ Tab (or ⌃ Tab) switches between windows, not just apps, in the order you used them. A quick tap goes to the last window you used. Hold to see every window; Tab, ⇧ Tab, the arrows or the pointer choose, and letting go switches. Choose which displays it lists, whether minimized windows are listed, and which apps are left out. No Screen Recording needed.
+- Keyboard (new): ⌘X and ⌘V cut and move files in Finder, with optional Return to open, F2 to rename and Delete to move to the Trash. Quit Guard asks you to hold ⌘Q or press it twice before an app quits, with exceptions for apps you choose.
+- General: Export settings and Import settings, for moving to a new Mac. The file holds your choices and nothing about what Expat has seen.
+- Settings: a search box (⌘F) that finds every setting and opens it, highlighted. It answers as you type.
+
+### Changed
+
+- Settings window: it can be resized, remembers its size, and fits narrow windows with an icon rail and wide ones with a centered column. Each utility shows a dot for on or off, pages open with their icon, and a utility that is off shows its settings quieter, ready to set up. Cards have headings and notes. The light theme is a neutral grey instead of warm paper.
+- Window Snap now also snaps to sides and corners, and its shortcuts and green button are on once you turn the utility on. Switch each off in its settings.
 
 ### Fixed
 
+- Displays: a brightness or volume key that Expat handled also reached macOS, so both acted. Expat now takes the key.
+- Window Snap: a window that sat against the top of the screen, such as one in a top quarter, could not be dragged to the top edge to fill. It can now.
 - Displays: HiDPI, text contrast, brightness and names come back after a logout or restart even when the monitor reports a different identity. Settings follow a monitor of the same panel size when it is the only candidate. HiDPI is tried again on the next screen change if macOS had not listed its sharp modes yet.
 
 ## [0.4.2] - 2026-12-15

@@ -31,6 +31,12 @@ old.power.isOn = true
 old.delay = .instant
 check(defaults.bool(forKey: "enabled") && defaults.integer(forKey: "delayMs") == 0, "changes are saved under the same keys")
 
+searchTests()
+snapLayoutTests()
+switcherTests()
+keysTests()
+transferTests()
+
 // Window Snap preferences
 defaults.removePersistentDomain(forName: domain)
 let snap = WindowSnapSettings(defaults: defaults)

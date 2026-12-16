@@ -13,6 +13,18 @@ enum SnapRules {
         return .none
     }
 
+    /// The strip along the top of a window that moves it when dragged.
+    static let titleBarHeight: CGFloat = 40
+    /// How far the pointer has to go before a drag of a window that cannot move is taken as a drag.
+    static let pinnedDragDistance: CGFloat = 8
+
+    /// Whether a window sits against the top of the display it is on, where macOS will not let it go any higher.
+    static func isPinnedToTop(_ frame: CGRect, displays: [Display], tolerance: CGFloat = 3) -> Bool {
+        guard let display = displays.first(where: { $0.frame.intersects(frame) && $0.frame.contains(CGPoint(x: frame.midX, y: frame.minY + 1)) })
+            ?? displays.first(where: { $0.frame.intersects(frame) }) else { return false }
+        return abs(frame.minY - display.visible.minY) <= tolerance
+    }
+
     static let zoneHeight: CGFloat = 6
     /// Taller where another display sits above, because the pointer does not stop at that edge.
     static let stackedZoneHeight: CGFloat = 30

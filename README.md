@@ -27,11 +27,13 @@ Expat 0.1.0 was called HoverFocus.
 | Utility | What it does | Default |
 | --- | --- | --- |
 | **Hover Focus** | Rest the pointer on a window and it gets focus, so your first click counts. Windows stay where they are in the stack. | On |
-| **Window Snap** | Drag a window to the top of a display to fill it. Drag it away to get its old size back. | Off |
+| **Window Snap** | Drag a window to the top, a side or a corner to fill, halve or quarter it, or use Win+Arrow style keys. The green button fills the screen. Drag it away to get its old size back. | Off |
 | **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. With several screens, only the windows on the Dock's screen. | Off |
 | **Scrolling** | Smooth mouse wheel scrolling, and your choice of direction for mouse and trackpad. | Off |
 | **Taskbar** | A Dock-style bar of open windows on each screen without the Dock. Click one to focus, minimize or restore just that window. | Off |
+| **Switcher** | ⌥ Tab switches between windows, in the order you used them, not just between apps. | Off |
 | **Quit on Close** | Closing an app's last window quits it, for the apps you choose. | Off |
+| **Keyboard** | ⌘X and ⌘V cut and move files in Finder, and ⌘Q has to be held or pressed twice before an app quits. | Off |
 | **Keep Awake** | Keeps your Mac from sleeping: until you say, for a time, or while apps, power or a display are present. | Off |
 
 And seven tools:
@@ -46,7 +48,7 @@ And seven tools:
 | **Cleaner** | Clear caches, logs and app leftovers, by hand or on a schedule. |
 | **Uninstaller** | Remove an app together with its caches, preferences and helpers, after reviewing them. |
 
-Click the menu bar icon for a panel with a switch for each feature.
+Click the menu bar icon for a panel with a switch for each feature. The settings window has a search box (⌘F) and can export your choices to a file for another Mac.
 
 All of them work across multiple displays.
 
