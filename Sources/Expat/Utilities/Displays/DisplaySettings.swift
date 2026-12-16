@@ -36,9 +36,44 @@ final class DisplaySettings: ObservableObject {
         set { defaults.set(newValue, forKey: "displays.dimmed") }
     }
 
+    private var moving = false
+
     private func store(_ value: Any, _ key: String) {
         defaults.set(value, forKey: "displays.\(key)")
-        onChange?()
+        if !moving { onChange?() }
+    }
+
+    /// The native panel size of each monitor key seen, to tell a monitor that changed identity from a new one.
+    var seen: [String: String] {
+        get { defaults.dictionary(forKey: "displays.seen") as? [String: String] ?? [:] }
+        set { defaults.set(newValue, forKey: "displays.seen") }
+    }
+
+    /// Every monitor key something is saved for.
+    var savedKeys: Set<String> {
+        Set(sharp.keys).union(contrast.keys).union(dimmed.keys).union(names.keys).union(blind)
+    }
+
+    func hasSettings(_ key: String) -> Bool { savedKeys.contains(key) }
+
+    /// A monitor came back under another key: what was saved for the old one is now the new one's. Anything
+    /// already under the new key stays.
+    func move(from old: String, to new: String) {
+        moving = true
+        defer { moving = false }
+        if let value = sharp[old] { if sharp[new] == nil { sharp[new] = value }; sharp[old] = nil }
+        if let value = contrast[old] { if contrast[new] == nil { contrast[new] = value }; contrast[old] = nil }
+        if let value = names[old] { if names[new] == nil { names[new] = value }; names[old] = nil }
+        if let value = dimmed[old] {
+            var all = dimmed
+            if all[new] == nil { all[new] = value }
+            all[old] = nil
+            dimmed = all
+        }
+        if blind.contains(old) { blind = blind.filter { $0 != old } + (blind.contains(new) ? [] : [new]) }
+        var all = seen
+        all[old] = nil
+        seen = all
     }
 
     init(defaults: UserDefaults = .standard) {

@@ -287,6 +287,18 @@ func displayRules() {
     let a = DisplayRules.Identity(vendor: 1, model: 2, serial: 9), b = DisplayRules.Identity(vendor: 1, model: 2, serial: 0)
     check(DisplayRules.nameKey(a, among: [a, b], index: 0) == "1:2:9" && DisplayRules.nameKey(a, among: [a, a], index: 1) == "1:2:port1"
           && DisplayRules.nameKey(b, among: [b], index: 0) == "1:2:port0", "names follow the serial when it tells monitors apart")
+    let panel = "1080x1920"
+    check(DisplayRules.carryOver(key: "n", panel: panel, connected: ["n"], saved: ["o"], seen: ["o": panel], externals: 1) == "o",
+          "a monitor with a new identity takes what the same panel had saved")
+    check(DisplayRules.carryOver(key: "n", panel: panel, connected: ["n"], saved: ["o", "p"], seen: ["o": panel, "p": panel], externals: 1) == nil,
+          "two candidates: nothing is guessed")
+    check(DisplayRules.carryOver(key: "n", panel: panel, connected: ["n"], saved: ["o"], seen: ["o": "800x600"], externals: 1) == nil,
+          "another panel size is another monitor")
+    check(DisplayRules.carryOver(key: "n", panel: panel, connected: ["n", "o"], saved: ["o"], seen: ["o": panel], externals: 2) == nil,
+          "a key still connected is never taken")
+    check(DisplayRules.carryOver(key: "n", panel: panel, connected: ["n"], saved: ["o"], seen: [:], externals: 1) == "o"
+          && DisplayRules.carryOver(key: "n", panel: panel, connected: ["n", "x"], saved: ["o"], seen: [:], externals: 2) == nil,
+          "settings from before panels were recorded move only with a single external monitor")
     func mode(_ w: Int, _ scale: Int, _ hz: Double, _ id: Int32) -> DisplayRules.Mode {
         .init(width: w, height: w * 9 / 16, pixelWidth: w * scale, pixelHeight: w * 9 / 16 * scale, refresh: hz, id: id)
     }

@@ -172,6 +172,7 @@ final class DisplayModel: ObservableObject {
     func refresh() {
         let all = hardware.displays()
         let identities = all.map(\.identity)
+        if running { carrySettingsOver(all, identities) }
         var next: [DisplayState] = []
         for (index, info) in all.enumerated() {
             let key = DisplayRules.nameKey(info.identity, among: identities, index: index)
@@ -208,6 +209,28 @@ final class DisplayModel: ObservableObject {
         bringBackSharpness(next)
     }
 
+    /// A monitor that reports another identity than before keeps what was saved for it. Only a lookup in
+    /// settings already in memory, and only for a monitor not recorded yet or without settings.
+    private func carrySettingsOver(_ all: [DisplayInfo], _ identities: [DisplayRules.Identity]) {
+        let keys = all.enumerated().map { DisplayRules.nameKey($0.element.identity, among: identities, index: $0.offset) }
+        let externals = all.filter { !$0.builtIn }.count
+        var seen = settings.seen
+        let before = seen
+        for (index, info) in all.enumerated() where !info.builtIn {
+            let key = keys[index]
+            let panel = "\(Int(min(info.native.width, info.native.height)))x\(Int(max(info.native.width, info.native.height)))"
+            if seen[key] == nil || !settings.hasSettings(key),
+               let old = DisplayRules.carryOver(key: key, panel: panel, connected: Set(keys), saved: settings.savedKeys,
+                                                seen: seen, externals: externals) {
+                Log.debug("displays: \(old) is now \(key), its settings follow")
+                settings.move(from: old, to: key)
+                seen[old] = nil
+            }
+            seen[key] = panel
+        }
+        if seen != before { settings.seen = seen }
+    }
+
     /// The slow questions views would otherwise ask on every redraw. Only while something shows them.
     private func readSystem(_ all: [DisplayState]) {
         guard watchers > 0 else { return }
@@ -227,8 +250,11 @@ final class DisplayModel: ObservableObject {
         guard running, pending == nil else { return }
         for state in all where settings.sharp[state.key] == true && !state.info.builtIn && !sharpTried.contains(state.id)
             && state.mode?.isSharp == false && !state.modes.isEmpty {
+            // Not tried for good until macOS lists a sharp mode: the next screen change looks again.
+            guard canSharpen(state.id) else { continue }
             sharpTried.insert(state.id)
-            if canSharpen(state.id) { setHiDPI(true, of: state.id) }
+            Log.debug("displays: HiDPI back on for \(state.key)")
+            setHiDPI(true, of: state.id)
         }
     }
 

@@ -131,6 +131,20 @@ enum DisplayRules {
         return "\(id.vendor):\(id.model):" + (real ? "\(id.serial)" : "port\(index)")
     }
 
+    /// A monitor can report another identity after a restart or a new cable, which would strand what was
+    /// saved for it. The settings of a key that is not connected now go to this one when it is the only
+    /// candidate and the same panel size. Nil when unsure. A key saved before panels were recorded counts
+    /// only when it is the sole candidate and one external monitor is connected.
+    static func carryOver(key: String, panel: String, connected: Set<String>, saved: Set<String>,
+                          seen: [String: String], externals: Int) -> String? {
+        let gone = saved.subtracting(connected).subtracting([key])
+        let same = gone.filter { seen[$0] == panel }
+        if same.count == 1 { return same.first }
+        if !same.isEmpty { return nil }
+        let unknown = gone.filter { seen[$0] == nil }
+        return externals == 1 && unknown.count == 1 ? unknown.first : nil
+    }
+
     // MARK: - Resolutions
 
     struct Mode: Equatable, Hashable {

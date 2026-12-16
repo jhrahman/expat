@@ -365,6 +365,29 @@ func displaySuite() {
     check(eventually { model.isSharp(2) }, "and brought back after a reconnect")
     model.setHiDPI(false, of: 2)
     check(settings.sharp.isEmpty, "switching it off forgets it")
+    // A monitor that reports another identity after a restart keeps its settings, and back again.
+    model.setHiDPI(true, of: 2)
+    settings.contrast["2:256:1"] = 1.15
+    settings.names["2:256:1"] = "Desk"
+    model.refresh()
+    let first = fake.all[1]
+    func identify(_ vendor: UInt32) {
+        fake.all[1] = DisplayInfo(id: first.id, name: first.name, builtIn: false, identity: .init(vendor: vendor, model: 256, serial: 1),
+                                  frame: first.frame, isMain: true, mirrors: 0, rotation: 0, native: first.native)
+        fake.current[2] = plain
+        fake.remember()
+        model.screensChanged()
+    }
+    identify(0)
+    check(eventually { model.isSharp(2) && settings.sharp["0:256:1"] == true }, "HiDPI follows a monitor that changed identity")
+    check(settings.contrast["0:256:1"] == 1.15 && settings.names["0:256:1"] == "Desk" && settings.savedKeys == ["0:256:1"],
+          "and so do contrast and its name, with nothing left under the old key")
+    identify(2)
+    check(eventually { model.isSharp(2) && settings.sharp["2:256:1"] == true && settings.savedKeys == ["2:256:1"] },
+          "and back when the old identity returns")
+    settings.names = [:]
+    model.setHiDPI(false, of: 2)
+    settings.contrast = [:]
     model.restoreAll()
     check(settings.dimmed.isEmpty && settings.contrast.isEmpty, "Restore displays forgets everything")
 

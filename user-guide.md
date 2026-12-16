@@ -247,6 +247,8 @@ On monitors below 4K, such as 1080p or 1440p ones, text can look thin and rough 
 2. Drag the **resolution slider**: left makes everything bigger, right gives more room. The sizes are marked under the slider, with the one in use ("Now") and the screen's own ("Native") named, so you can see what you are choosing. The screen changes when you let go. With HiDPI on, every size is sharp.
 3. Switch HiDPI off to compare, or to go back to the screen's own pixels.
 
+HiDPI, text contrast, brightness and a monitor's name are remembered across restarts and logins. If a monitor reports itself differently after a restart, Expat matches it to the same panel size and keeps its settings.
+
 If the switch is greyed out, macOS has no sharp mode for that screen. Expat remembers that you switched HiDPI on for a monitor and brings it back when the monitor is reconnected.
 
 **Clearer text** (in the Displays settings, **Apply**) goes further: it makes dark text a little heavier and switches off the graphics chip's dithering. **Reset** puts them back. **GPU dithering** is read back from the chip, so the switch shows what the chip really does. If a Mac does not let apps change it, the switch says so and stays off limits. Your monitor's own menu may also have a sharpness setting.

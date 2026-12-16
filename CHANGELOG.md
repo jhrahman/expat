@@ -2,6 +2,12 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - Unreleased
+
+### Fixed
+
+- Displays: HiDPI, text contrast, brightness and names come back after a logout or restart even when the monitor reports a different identity. Settings follow a monitor of the same panel size when it is the only candidate. HiDPI is tried again on the next screen change if macOS had not listed its sharp modes yet.
+
 ## [0.4.2] - 2026-12-15
 
 Better Displays, data usage history and a configurable speed test.
