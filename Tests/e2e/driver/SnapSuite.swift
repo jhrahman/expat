@@ -277,6 +277,22 @@ func snapSuite() {
         try expect(close(p.frame("S1"), part(left: false, top: nil)), "right: \(p.frame("S1")!), wanted \(part(left: false, top: nil))")
     }
 
+    test("snap: a hand that slides on past the left edge and back 40 pt still gets the left half") {
+        launch()
+        let p = try fresh()
+        // Real drags overshoot: the pointer goes onto the display beside this one, then comes back a little.
+        move(title)
+        press(title)
+        dragPath(from: title, to: CGPoint(x: main.minX - 40, y: main.midY))
+        wait(0.3)
+        drag(CGPoint(x: main.minX + 40, y: main.midY))
+        wait(0.5)
+        print("      preview: \(String(describing: previewFrame()))")
+        release(CGPoint(x: main.minX + 40, y: main.midY))
+        wait(0.6)
+        try expect(close(p.frame("S1"), part(left: true, top: nil)), "left: \(p.frame("S1")!), wanted \(part(left: true, top: nil))")
+    }
+
     test("snap: the corners give quarters") {
         launch()
         let p = try fresh()

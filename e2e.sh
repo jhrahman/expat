@@ -79,7 +79,10 @@ else
   {
     for key in EnableTilingByEdgeDrag EnableTopTilingByEdgeDrag; do save com.apple.WindowManager $key; done
   } > $RESTORE
-  defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
-  defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+  # E2E_KEEP_TILING=1 leaves it as it is, to see Window Snap next to it as users have it.
+  if [[ -z $E2E_KEEP_TILING ]]; then
+    defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+    defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+  fi
 fi
 caffeinate -d $OUT/driver "$PWD" "$1"

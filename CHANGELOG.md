@@ -24,6 +24,7 @@ Full Window Snap, a window switcher, Windows-style keys, settings export and imp
 
 ### Fixed
 
+- Window Snap: the zones where two displays meet are 48 pt deep instead of 30, so the half and quarter layouts along that seam are much easier to reach before the pointer crosses over.
 - Displays: a brightness or volume key that Expat handled also reached macOS, so both acted. Expat now takes the key.
 - Window Snap: a window that sat against the top of the screen, such as one in a top quarter, could not be dragged to the top edge to fill. It can now.
 - Displays: HiDPI, text contrast, brightness and names come back after a logout or restart even when the monitor reports a different identity. Settings follow a monitor of the same panel size when it is the only candidate. HiDPI is tried again on the next screen change if macOS had not listed its sharp modes yet.

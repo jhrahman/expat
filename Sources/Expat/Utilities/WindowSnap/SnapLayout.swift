@@ -46,7 +46,7 @@ enum SnapLayout: Equatable, CaseIterable {
 
     /// Depth of a zone along an edge where the pointer stops, and along one it passes through to another display.
     static let outerDepth: CGFloat = 6
-    static let sharedDepth: CGFloat = 30
+    static let sharedDepth: CGFloat = 48
     /// How far along the top edge a corner reaches. Small, so the rest of the top edge still fills.
     static let topCorner: CGFloat = 36
 
