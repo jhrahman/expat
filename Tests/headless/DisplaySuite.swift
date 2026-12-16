@@ -104,6 +104,12 @@ private final class FakeSound: MonitorSound {
 }
 
 func displaySuite() {
+    // A gray profile is of the display class too, and handing one to a display aborts the process (a crash in 0.4.3).
+    let profiles = "/System/Library/ColorSync/Profiles/"
+    check(SystemDisplays.isRGB(URL(fileURLWithPath: profiles + "sRGB Profile.icc")), "an RGB profile can go on a display")
+    check(!SystemDisplays.isRGB(URL(fileURLWithPath: profiles + "Generic Gray Profile.icc")), "a gray profile cannot")
+    check(!SystemDisplays.isRGB(URL(fileURLWithPath: profiles + "Generic Gray Gamma 2.2 Profile.icc")), "nor the gamma 2.2 gray one")
+    check(!SystemDisplays.isRGB(URL(fileURLWithPath: "/nonexistent.icc")), "nor a file that is not there")
     print("-- Displays (made-up screens)")
     let fake = FakeDisplays()
     let settings = DisplaySettings(defaults: testDefaults)

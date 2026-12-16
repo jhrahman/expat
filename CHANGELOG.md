@@ -24,6 +24,7 @@ Full Window Snap, a window switcher, Windows-style keys, settings export and imp
 
 ### Fixed
 
+- Displays: choosing Generic Gray Profile (or any gray profile) for a display crashed the app, because macOS aborts when a display is given one. Only RGB profiles are offered now, and a gray one is never applied.
 - Window Snap: the zones where two displays meet are 48 pt deep instead of 30, so the half and quarter layouts along that seam are much easier to reach before the pointer crosses over.
 - Displays: a brightness or volume key that Expat handled also reached macOS, so both acted. Expat now takes the key.
 - Window Snap: a window that sat against the top of the screen, such as one in a top quarter, could not be dragged to the top edge to fill. It can now.

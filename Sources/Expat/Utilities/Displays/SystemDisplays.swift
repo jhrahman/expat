@@ -347,11 +347,22 @@ final class SystemDisplays: DisplayHardware {
                     == kColorSyncSigDisplayClass.takeUnretainedValue() as String,
                   let url = info[kColorSyncProfileURL.takeUnretainedValue() as String] as? URL,
                   let name = info[kColorSyncProfileDescription.takeUnretainedValue() as String] as? String else { return true }
+            guard SystemDisplays.isRGB(url) else { return true }
             context!.assumingMemoryBound(to: [ColorProfile].self).pointee.append(ColorProfile(name: name, url: url))
             return true
         }
         withUnsafeMutablePointer(to: &found) { ColorSyncIterateInstalledProfiles(collect, nil, $0, nil) }
         return found.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// A display takes an RGB profile only. The gray ones ("Generic Gray Profile") are also of the display class,
+    /// but giving one to a display makes the window server abort the whole process (seen on macOS 26). The data
+    /// colour space is the four bytes at offset 16 of an ICC header.
+    static func isRGB(_ url: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? handle.close() }
+        guard (try? handle.seek(toOffset: 16)) != nil, let space = try? handle.read(upToCount: 4) else { return false }
+        return space == Data("RGB ".utf8)
     }
 
     private func uuid(_ id: CGDirectDisplayID) -> CFUUID? { CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue() }
@@ -367,6 +378,7 @@ final class SystemDisplays: DisplayHardware {
     /// Safe to call from any thread: it touches nothing of this object's.
     func setProfile(_ url: URL?, of id: CGDirectDisplayID) {
         guard let uuid = uuid(id) else { return }
+        if let url, !SystemDisplays.isRGB(url) { return Log.debug("profile \(url.lastPathComponent) is not an RGB profile, not applied") }
         let value: Any = url.map { $0 as CFURL } ?? kCFNull as Any
         let profiles = [kColorSyncDeviceDefaultProfileID.takeUnretainedValue() as String: value,
                         kColorSyncProfileUserScope.takeUnretainedValue() as String: kCFPreferencesCurrentUser as Any]
