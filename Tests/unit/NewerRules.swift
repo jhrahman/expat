@@ -33,6 +33,17 @@ func newerRules() {
     check(UpdateRules.isNewer("0.4.2", than: "0.4.1") && UpdateRules.isNewer("0.10.0", than: "0.9.9")
           && !UpdateRules.isNewer("0.4.1", than: "0.4.1") && !UpdateRules.isNewer("0.4", than: "0.4.0")
           && UpdateRules.isNewer("1.0", than: "0.9"), "versions compare by number")
+    let noon = Date(timeIntervalSince1970: 1_800_000_000)
+    check(UpdateRules.shouldNotify(now: noon, lastNotice: nil, skipped: nil, version: "0.4.4"), "the first notice is shown")
+    check(!UpdateRules.shouldNotify(now: noon, lastNotice: noon.addingTimeInterval(-3 * 3600), skipped: nil, version: "0.4.4"),
+          "no second notice within hours")
+    check(UpdateRules.shouldNotify(now: noon, lastNotice: noon.addingTimeInterval(-11.5 * 3600), skipped: nil, version: "0.4.4"),
+          "a second notice the same day, about 12 hours later")
+    check(!UpdateRules.shouldNotify(now: noon, lastNotice: nil, skipped: "0.4.4", version: "0.4.4")
+          && UpdateRules.shouldNotify(now: noon, lastNotice: nil, skipped: "0.4.4", version: "0.4.5"), "a skipped version stays quiet, a newer one does not")
+    check(UpdateRules.percent(received: 50, total: 200) == 25 && UpdateRules.percent(received: 5, total: 0) == 0
+          && UpdateRules.percent(received: 300, total: 200) == 100, "download percentage is clamped")
+    check(UpdateRules.progressText(received: 4_200_000, total: 6_100_000) == "4.2 of 6.1 MB, 68%", "progress text")
     check(UpdateRules.version("v0.4.1") == "0.4.1" && UpdateRules.version("nightly") == nil
           && UpdateRules.version("v1..2") == nil, "tags that are not versions are ignored")
     func release(_ extra: String, digest: String = "\"sha256:AB\"") -> Release? {

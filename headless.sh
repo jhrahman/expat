@@ -31,7 +31,7 @@ done
 
 swiftc -D DEV -swift-version 5 -target $(uname -m)-apple-macos13.0 -o $OUT/harness Tests/headless/*.swift \
   Sources/Expat/{Core,DesignSystem}/*.swift~*/Registry.swift \
-  Sources/Expat/App/Updates/{UpdateRules,UpdateInstaller,Updater}.swift \
+  Sources/Expat/App/Updates/{UpdateRules,UpdateInstaller,UpdateDownload,Updater}.swift \
   Sources/Expat/Utilities/{QuitOnClose,NetworkMonitor,SystemMonitor,Uninstaller,ColorPicker,KeepAwake,Cleaner,VolumeMixer,Displays}/*.swift
 $OUT/harness $OUT "$1"
 [[ -z $1 ]] || exit 0

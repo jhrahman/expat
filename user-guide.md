@@ -233,7 +233,7 @@ Switch between your windows, not just your apps.
 **What to expect**
 
 - Windows are listed with the one you used most recently first. Minimized windows come last, and bring the window back when you pick them.
-- It shows icons and titles, so it needs no Screen Recording permission.
+- Each tile shows a picture of the window with the app's icon on its corner. The pictures need Screen Recording; allow it from **Show window previews**. Without it, or with the setting off, tiles show icons and titles instead. Pictures are taken only while the switcher is open. With very many windows the tiles shrink to icons so the panel fits your screen.
 - ⌘ Tab stays macOS's own app switcher.
 
 **Settings**
@@ -461,7 +461,8 @@ Dragging an app to the Trash leaves its files behind. This removes them too.
 | Show Dock icon | Shows Expat in the Dock |
 | Show menu bar icon | Shows Expat in the menu bar |
 | Check now | Looks for a newer version |
-| Check for updates daily | Looks once a day. Installing is always up to you |
+| Check for updates automatically | Looks twice a day. Installing is always up to you |
+| Skip this version | Stops the pop-up for the version on offer. It stays available here |
 
 Hid both icons? Just open Expat from Applications again and the settings window comes back.
 
@@ -483,7 +484,7 @@ Your Mac sometimes forgets the permission when an app is updated. In the Accessi
 No. Expat is small and only does something when you move or click the mouse.
 
 **Does it collect anything about me?**
-No. Expat goes online only to ask GitHub whether there is a newer version, which you can switch off, and to run speed tests you start, which go to Cloudflare's test servers unless you chose Apple's test. Nothing about you is sent.
+No. Expat goes online only to ask GitHub whether there is a newer version (twice a day), which you can switch off, and to run speed tests you start, which go to Cloudflare's test servers unless you chose Apple's test. Nothing about you is sent.
 
 **A window came to the front when I didn't want it to.**
 Check that **Bring hovered window to front** is off. Some apps, like IntelliJ IDEA, may still move forward on their own.
@@ -496,7 +497,9 @@ That happens when another window was covering it. Click the icon once more and i
 
 ## Updating Expat
 
-When there is a new version, the panel says so. Click it, read what changed, and choose **Update now**. Expat downloads it, checks it, and restarts.
+When there is a new version, Expat tells you once with a small notice under the menu bar icon (at most twice a day), puts a blue dot on the icon, and turns the version next to its name blue. Choose **Update** in the notice or the panel, or **Update now** on the General page. A progress bar shows the download with a percentage, then Expat checks it, installs it and restarts. You can cancel the download. **Later** closes the notice, **Skip this version** stops it for good for that version.
+
+The version number sits next to Expat in the panel and the settings sidebar. Click it to see update details.
 
 **Coming from 0.4.0 or earlier?** Do it by hand this once:
 

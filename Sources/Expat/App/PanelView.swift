@@ -56,6 +56,7 @@ struct PanelView: View {
         HStack(spacing: 8) {
             Image(nsImage: Theme.image("expat-icon")).resizable().frame(width: 24, height: 24)
             Text("Expat").font(.headline)
+            VersionBadge()
             Spacer()
             PanelButton(symbol: appearanceSymbol, label: "Appearance: \(appSettings.appearance.label). Click for \(nextAppearance.label)") {
                 appSettings.appearance = nextAppearance

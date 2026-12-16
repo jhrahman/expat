@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import Combine
 
 private let files = FileManager.default
 
@@ -92,8 +93,26 @@ func updateSuite() {
 
     // Download and install, end to end.
     var relaunched = false
+    var seen: [String] = []
+    var lastPercent = -1
+    var rising = true
+    let watch = updater.$state.sink { state in
+        switch state {
+        case .downloading(let received, let total):
+            let p = UpdateRules.percent(received: received, total: total)
+            if p < lastPercent { rising = false }
+            lastPercent = p
+            if !seen.contains("downloading") { seen.append("downloading") }
+        case .verifying: if !seen.contains("verifying") { seen.append("verifying") }
+        case .installing: if !seen.contains("installing") { seen.append("installing") }
+        case .relaunching: if !seen.contains("relaunching") { seen.append("relaunching") }
+        default: break
+        }
+    }
     updater.install(good.installer()) { relaunched = true }
-    eventually(60) { relaunched || updater.state != .installing }
+    eventually(60) { relaunched || !updater.isBusy }
+    watch.cancel()
+    check(seen == ["downloading", "verifying", "installing", "relaunching"] && rising, "an update goes through its stages with a rising percentage: \(seen)")
     check(relaunched && version(of: good.installed) == "0.4.2" && good.isClean, "the new version replaces the old one")
 
     var wrong = Fixture("digest", new: "0.4.2")

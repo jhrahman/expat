@@ -89,6 +89,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         statusItem.button?.target = self
         statusItem.button?.action = #selector(statusClicked)
         statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        // A blue dot on the icon while there is an update to install.
+        let dot = NSView(frame: NSRect(x: 0, y: 0, width: 7, height: 7))
+        dot.wantsLayer = true
+        dot.layer?.cornerRadius = 3.5
+        dot.layer?.backgroundColor = NSColor(srgbRed: 0x2F / 255, green: 0x7F / 255, blue: 0xEE / 255, alpha: 1).cgColor
+        dot.isHidden = true
+        if let button = statusItem.button {
+            dot.frame.origin = NSPoint(x: button.bounds.maxX - 9, y: button.bounds.maxY - 9)
+            dot.autoresizingMask = [.minXMargin, .minYMargin]
+            button.addSubview(dot)
+        }
+        Updater.shared.$state.receive(on: DispatchQueue.main).sink { _ in dot.isHidden = Updater.shared.release == nil }.store(in: &bag)
+        Updater.shared.onNotice = { UpdateNotice.shared.show($0) }
+        UpdateNotice.shared.anchor = { [weak self] in
+            guard let button = self?.statusItem.button, self?.statusItem.isVisible == true, let window = button.window else { return nil }
+            return window.convertToScreen(button.convert(button.bounds, to: nil))
+        }
         SettingsRouter.shared.open = { [weak self] tab in
             self?.panel.close()
             if let tab { SettingsRouter.shared.selection = tab }

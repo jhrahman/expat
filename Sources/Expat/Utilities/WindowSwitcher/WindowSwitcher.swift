@@ -36,6 +36,10 @@ final class WindowSwitcher {
     private var items: [SwitcherRules.Entry] = []
     private var showTimer: DispatchWorkItem?
     private var releaseTimer: DispatchWorkItem?
+    /// Pictures taken this session and the ones from the last, so a tile is not empty while a new one is taken.
+    private var pictures: [CGWindowID: NSImage] = [:]
+    /// Tells a late picture from an earlier session apart from the current one.
+    private var sessionNumber = 0
 
     private static let tabKey = 48, escapeKey = 53, leftKey = 123, rightKey = 124, downKey = 125, upKey = 126
 
@@ -61,6 +65,7 @@ final class WindowSwitcher {
         session = SwitcherRules.Session()
         finish()
         panel.release()
+        pictures = [:]
         recent = []
         snapshot = WindowSnapshot()
     }
@@ -152,6 +157,7 @@ final class WindowSwitcher {
             gate.active = false
             return
         }
+        sessionNumber += 1
         session = SwitcherRules.Session()
         _ = session.handle(.start(count: items.count, backwards: backwards))
         releaseTimer?.cancel()
@@ -169,12 +175,27 @@ final class WindowSwitcher {
             panel.onHover = { [weak self] in self?.apply(.hover($0)) }
             panel.onClick = { [weak self] in self?.apply(.click($0)) }
             let badges = SwitcherRules.displayBadges(items.map(\.frame), displays: ScreenGeometry.displays().map(\.frame))
-            panel.show(items.enumerated().map { tile($0.element, display: badges[$0.offset]) }, selection: index, on: screen())
+            let wantPreviews = settings.previews && SwitcherCapture.isAllowed
+            panel.show(items.enumerated().map { tile($0.element, display: badges[$0.offset]) }, selection: index, on: screen(),
+                       previews: wantPreviews)
+            if wantPreviews && panel.showsPreviews { takePictures() }
         case .move(let index): panel.select(index)
         case .commit(let index): commit(index)
         case .cancel:
             gate.active = false
             finish()
+        }
+    }
+
+    /// Pictures of the windows that can give one, handed to the tiles as they arrive.
+    private func takePictures() {
+        let number = sessionNumber
+        let size = SwitcherPanel.previewSize
+        let wanted = items.enumerated().filter { !$0.element.minimized && !$0.element.appHidden }.map { (index: $0.offset, id: $0.element.id) }
+        SwitcherCapture.capture(wanted, width: size.width, height: size.height, scale: screen().backingScaleFactor) { [weak self] index, image in
+            guard let self, number == self.sessionNumber, self.items.indices.contains(index), self.panel.isVisible else { return }
+            self.pictures[self.items[index].id] = image
+            self.panel.setPreview(image, at: index)
         }
     }
 
@@ -200,6 +221,7 @@ final class WindowSwitcher {
         let release = DispatchWorkItem { [weak self] in
             guard let self, !self.gate.active else { return }
             self.panel.release()
+            self.pictures = [:]
         }
         releaseTimer = release
         DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: release)
@@ -212,6 +234,6 @@ final class WindowSwitcher {
 
     private func tile(_ entry: SwitcherRules.Entry, display: Int?) -> SwitcherTile {
         let icon = NSRunningApplication(processIdentifier: entry.pid)?.icon ?? NSImage()
-        return SwitcherTile(title: entry.title, appName: entry.appName, icon: icon, display: display)
+        return SwitcherTile(title: entry.title, appName: entry.appName, icon: icon, display: display, preview: pictures[entry.id])
     }
 }

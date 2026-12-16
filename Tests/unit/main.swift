@@ -178,6 +178,10 @@ check(run(CGVector(dx: 0, dy: 48), duration: 3.4).total == 48 && run(CGVector(dx
 check(run(CGVector(dx: 0, dy: 200), duration: 5).frames > run(CGVector(dx: 0, dy: 200), duration: 1).frames * 3, "duration lengthens the glide")
 check(run(CGVector(dx: 0, dy: 200), duration: 3.4, fps: 120).total == 200, "the same distance on a 120 Hz display")
 check(run(CGVector(dx: 0, dy: 3), duration: 5).total == 3, "tiny distances are not lost to rounding")
+check(!ScrollRules.shouldCancel(origin: CGPoint(x: 100, y: 100), pointer: CGPoint(x: 104, y: 103)), "a small drift keeps the glide")
+check(ScrollRules.shouldCancel(origin: CGPoint(x: 100, y: 100), pointer: CGPoint(x: 100, y: 130)), "moving the pointer away ends the glide")
+check(ScrollRules.shouldCancel(origin: CGPoint(x: 400, y: 300), pointer: CGPoint(x: 120, y: 300)), "sidebar next to the page: glide ends")
+
 var tail = ScrollRules.Glide()
 tail.add(CGVector(dx: 0, dy: 90))
 var empty = 0, count = 0

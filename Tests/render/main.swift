@@ -60,6 +60,28 @@ let badged = tileItems.prefix(4).enumerated().map { SwitcherTile(title: $1.title
 if let rep = SwitcherPanel.render(badged, selection: 1, maxWidth: 1600) {
     try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("switcher-badges.png"))
 }
+// Large tiles with window pictures, and the fallback when they would not fit.
+let picture = NSImage(size: NSSize(width: 400, height: 240), flipped: false) { rect in
+    NSColor(calibratedRed: 0.2, green: 0.45, blue: 0.85, alpha: 1).setFill()
+    rect.fill()
+    NSColor.white.withAlphaComponent(0.8).setFill()
+    NSRect(x: 20, y: 190, width: 360, height: 30).fill()
+    return true
+}
+let pictured = tileItems.prefix(5).enumerated().map {
+    SwitcherTile(title: $1.title, appName: $1.appName, icon: $1.icon, display: nil, preview: $0 == 3 ? nil : picture)
+}
+if let rep = SwitcherPanel.render(pictured, selection: 1, maxWidth: 1600, large: true) {
+    try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("switcher-previews.png"))
+    let compact = SwitcherPanel.render(pictured, selection: 1, maxWidth: 1600)!
+    check(rep.pixelsHigh > compact.pixelsHigh, "tiles with previews are larger than the icon tiles")
+} else {
+    check(false, "the switcher draws previews")
+}
+// Many windows: the render allows any height, so large tiles stay, but a short screen turns them compact in the panel.
+let panelLarge = SwitcherPanel.render(Array(forty.prefix(12)), selection: 0, maxWidth: 1500, large: true)
+check(panelLarge != nil, "twelve large tiles draw")
+
 let narrow = SwitcherPanel.render(Array(tileItems), selection: 0, maxWidth: 700)!
 let wideOne = SwitcherPanel.render(Array(tileItems), selection: 0, maxWidth: 1600)!
 check(narrow.pixelsWide < wideOne.pixelsWide && narrow.pixelsHigh > wideOne.pixelsHigh, "a narrow screen wraps the tiles into rows")

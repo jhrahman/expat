@@ -13,6 +13,28 @@ struct Release: Equatable {
 
 enum UpdateRules {
     static let assetName = "Expat.dmg"
+    /// Checks run about every 12 hours and a notice may follow each one, so two a day at most. The gap is a
+    /// little under 12 hours because the system schedules checks with some give.
+    static let checkInterval: TimeInterval = 12 * 3600
+    static let noticeGap: TimeInterval = 11 * 3600
+
+    /// Whether to put up the notice for a release the scheduled check has just found.
+    static func shouldNotify(now: Date, lastNotice: Date?, skipped: String?, version: String) -> Bool {
+        if skipped == version { return false }
+        guard let lastNotice else { return true }
+        return now.timeIntervalSince(lastNotice) >= noticeGap
+    }
+
+    /// "4.2 of 6.1 MB, 68%" while a download runs.
+    static func progressText(received: Int64, total: Int64) -> String {
+        let percent = percent(received: received, total: total)
+        let mb = { (n: Int64) in String(format: "%.1f", Double(n) / 1_000_000) }
+        return total > 0 ? "\(mb(received)) of \(mb(total)) MB, \(percent)%" : "\(mb(received)) MB"
+    }
+
+    static func percent(received: Int64, total: Int64) -> Int {
+        total > 0 ? max(0, min(100, Int((Double(received) / Double(total) * 100).rounded(.down)))) : 0
+    }
 
     /// The answer of GitHub's "latest release" call. nil unless it has a DMG that can be verified.
     static func release(from data: Data) -> Release? {

@@ -2,6 +2,23 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-16
+
+Window previews in the Switcher, update notices with a progress bar, the version in plain sight, and smoother scrolling in Expat's own windows.
+
+### Added
+
+- Switcher: tiles show a picture of each window, with the app icon on its corner. It needs Screen Recording, which Expat asks for from the new **Show window previews** setting; without it you get icons, as before. Pictures are taken only while the switcher is open and forgotten soon after.
+- Updates: Expat checks twice a day and, when there is a new version, tells you once from under the menu bar icon, with **Update** and **Later**. A blue dot sits on the icon until you update. **Skip this version** on the General page stops the pop-up for it.
+- Updates: a progress bar with a percentage while the new version downloads, then steps for checking and installing. You can cancel the download.
+- The version shows next to Expat in the panel and in the settings sidebar. It turns blue when an update is waiting, shows the percentage while one installs, and a click opens the update details.
+
+### Fixed
+
+- Scrolling: with the wheel glide on, the rest of a glide could carry on in another part of the same window. Scroll a page to the bottom, move onto the sidebar, and the sidebar scrolled by itself. A glide now stops when the pointer moves away.
+- Scrolling: the glide no longer asks the window server which window is under the pointer on every notch and every frame, which made it stutter.
+- Settings: the Network and System pages redrew all their controls every second to update the preview, which made scrolling feel choppy. Only the preview updates now.
+
 ## [0.4.3] - 2026-12-16
 
 Full Window Snap, a window switcher, Windows-style keys, settings export and import, and a new settings window.

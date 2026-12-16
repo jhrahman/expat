@@ -2,7 +2,8 @@ import SwiftUI
 
 struct SystemView: View {
     @ObservedObject var settings = SystemSettings.shared
-    @ObservedObject var model = SystemModel.shared
+    /// Not observed: the figures change every tick and the page must not be redone each time. The preview watches.
+    let model = SystemModel.shared
     @EnvironmentObject var toast: Toast
 
     var body: some View {
@@ -32,7 +33,7 @@ struct SystemView: View {
                     SwitchControl("Show in the menu bar", isOn: $settings.config.barShown)
                 }
                 Divider()
-                preview
+                SystemPreview(settings: settings, model: model)
                 Divider()
                 picker("Style", $settings.config.bar.layout, SystemBarStyle.Layout.allCases) { $0.label }
                 Divider()
@@ -100,22 +101,6 @@ struct SystemView: View {
             .accessibilityLabel(label)
     }
 
-    private var preview: some View {
-        let image = SystemBarImage.make(settings.config.bar, readings: settings.config.bar.metrics.map {
-            .init(metric: $0, text: model.now.text($0, fahrenheit: settings.config.fahrenheit), fraction: model.now.fraction($0),
-                  history: model.history[$0] ?? [])
-        })
-        return HStack {
-            Spacer()
-            Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
-                .padding(.horizontal, 10).padding(.vertical, 3)
-                .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
-            Spacer()
-        }
-        .padding(.vertical, 10)
-        .accessibilityLabel("Preview of the menu bar item")
-    }
-
     private func picker<T: Hashable & Identifiable>(_ title: String, _ value: Binding<T>, _ all: [T],
                                                     label: @escaping (T) -> String) -> some View {
         SettingRow(title, "") {
@@ -124,5 +109,27 @@ struct SystemView: View {
             }
             .labelsHidden().controlSize(.small).fixedSize()
         }
+    }
+}
+
+/// The item as it will look, on a strip like the menu bar. The only part of the page that follows the figures.
+private struct SystemPreview: View {
+    @ObservedObject var settings: SystemSettings
+    @ObservedObject var model: SystemModel
+
+    var body: some View {
+        let image = SystemBarImage.make(settings.config.bar, readings: settings.config.bar.metrics.map {
+            .init(metric: $0, text: model.now.text($0, fahrenheit: settings.config.fahrenheit), fraction: model.now.fraction($0),
+                  history: model.history[$0] ?? [])
+        })
+        HStack {
+            Spacer()
+            Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
+                .padding(.horizontal, 10).padding(.vertical, 3)
+                .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+            Spacer()
+        }
+        .padding(.vertical, 10)
+        .accessibilityLabel("Preview of the menu bar item")
     }
 }

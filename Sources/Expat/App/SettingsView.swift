@@ -96,12 +96,21 @@ struct SettingsView: View {
                 .padding(20)
             }
             .onChange(of: selection) { _ in reader.scrollTo("page-top", anchor: .top) }
+            .onChange(of: router.scrollTo) { _ in takeRouterAnchor() }
+            .onAppear { takeRouterAnchor() }
             .onChange(of: scrollTarget) { target in
                 guard let target else { return }
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { reader.scrollTo(target, anchor: .center) }
                 scrollTarget = nil
             }
         }
+    }
+
+    /// Something outside asked for a place on the page (the version badge). The page builds first.
+    private func takeRouterAnchor() {
+        guard let anchor = router.scrollTo else { return }
+        router.scrollTo = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { scrollTarget = anchor }
     }
 
     private func openCurrent() {

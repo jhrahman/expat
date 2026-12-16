@@ -13,7 +13,6 @@ final class Scroller {
     private var glide = ScrollRules.Glide()
     private var flags = CGEventFlags()
     private var origin = CGPoint.zero
-    private var originWindow: CGWindowID?
     private var lastFrame: UInt64 = 0
     private var animating = false
     /// When the display link last called, or was last asked to start.
@@ -93,7 +92,6 @@ final class Scroller {
                                 dy: ScrollRules.distance(points.dy, step: config.step, speed: config.speed, fast: fast))
         guard distance != .zero else { return event }
         let location = event.location
-        let window = WindowDetector.window(at: location)?.id
         // Our keys have done their job; passed on, apps would act on them a second time.
         var rest = held
         if turn { rest.remove(config.horizontalKey.flag) }
@@ -103,7 +101,6 @@ final class Scroller {
         glide.add(distance)
         flags = rest
         origin = location
-        originWindow = window
         let now = ProcessInfo.processInfo.systemUptime
         // A link that has gone quiet mid-glide (displays changed or slept) would otherwise swallow every notch.
         let stalled = animating && now - lastTick > 0.5
@@ -176,11 +173,9 @@ final class Scroller {
     private func frame(at hostTime: UInt64) {
         let pointer = CGEvent(source: nil)?.location
         lock.lock()
-        // Moving on to another window ends the glide, so it never spills into something else.
-        if let pointer, !glide.isFinished, hypot(pointer.x - origin.x, pointer.y - origin.y) > 20 {
-            if WindowDetector.window(at: pointer)?.id != originWindow { glide.cancel() }
-            origin = pointer
-        }
+        // Moving the pointer ends the glide, so it never spills into another view, not even one of the same
+        // window. No window lookup: that call is slow and made every frame the pointer moved.
+        if let pointer, !glide.isFinished, ScrollRules.shouldCancel(origin: origin, pointer: pointer) { glide.cancel() }
         let elapsed = lastFrame == 0 ? 1.0 / 60 : min(Double(hostTime &- lastFrame) / CVGetHostClockFrequency(), 1.0 / 30)
         lastFrame = hostTime
         lastTick = ProcessInfo.processInfo.systemUptime

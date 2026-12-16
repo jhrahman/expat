@@ -29,6 +29,9 @@ enum SearchExtras {
         "general|Launch at Login": "startup boot autostart",
         "general|Show Dock icon": "hide dock icon",
         "snap|Show preview overlay": "outline highlight",
+        "switcher|Show window previews": "thumbnails screenshot screen recording permission images",
+        "general|Check for updates automatically": "new version upgrade download release",
+        "general|Skip this version": "ignore notice popup update",
     ]
 
     /// Rows that exist on a page but are not written out as a string there.

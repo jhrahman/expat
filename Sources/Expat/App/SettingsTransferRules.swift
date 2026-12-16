@@ -8,7 +8,7 @@ enum SettingsTransferRules {
     static let appKeys: Set<String> = ["startHidden", "showMenuIcon", "showDockIcon", "appearance", "updates.automatic",
                                        "enabled", "delayMs", "raiseOnFocus"]
     /// Memory of what happened on this Mac, not choices: a new Mac starts without it.
-    static let state: Set<String> = ["updates.lastCheck", "cleaner.lastRun", "cleaner.lastResult", "keepAwake.until",
+    static let state: Set<String> = ["updates.lastCheck", "updates.lastNotice", "updates.skipped", "cleaner.lastRun", "cleaner.lastResult", "keepAwake.until",
                                      "displays.seen", "displays.dimmed", "colorPicker.history", "network.usage"]
 
     /// `utilityIDs` are the ids of every utility: each owns the keys that start with its id and a dot.

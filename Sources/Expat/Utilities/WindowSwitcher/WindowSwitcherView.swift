@@ -3,6 +3,13 @@ import SwiftUI
 struct WindowSwitcherView: View {
     @ObservedObject var settings = SwitcherSettings.shared
     @EnvironmentObject var toast: Toast
+    @State private var allowed = SwitcherCapture.isAllowed
+
+    private var previewDetail: String {
+        if !settings.previews { return "Each tile shows the app's icon" }
+        return allowed ? "Each tile shows the window, taken only while the switcher is open"
+                       : "Needs Screen Recording, so Expat can see the windows. Until then tiles show icons"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -22,6 +29,13 @@ struct WindowSwitcherView: View {
                     .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
                 }
                 Divider()
+                SettingRow("Show window previews", previewDetail) {
+                    if settings.previews && !allowed {
+                        Button("Allow") { SwitcherCapture.request() }
+                    }
+                    SwitchControl("Show window previews", isOn: $settings.previews)
+                }
+                Divider()
                 SettingRow("Include minimized windows", "They come last, and bring the window back") {
                     SwitchControl("Include minimized windows", isOn: $settings.includeMinimized)
                 }
@@ -29,6 +43,10 @@ struct WindowSwitcherView: View {
             ExcludedApps(ids: $settings.excluded, detail: "Their windows are not listed")
         }
         .onChange(of: settings.trigger) { toast.show("Shortcut: \($0.label)") }
+        .onChange(of: settings.previews) { toast.show($0 ? "Window previews on" : "Window previews off") }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            allowed = SwitcherCapture.isAllowed
+        }
         .onChange(of: settings.scope) { toast.show("Windows from: \($0.label.lowercased())") }
         .onChange(of: settings.includeMinimized) { toast.show($0 ? "Minimized windows are listed" : "Minimized windows are left out") }
     }

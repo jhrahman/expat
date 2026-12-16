@@ -58,6 +58,16 @@ enum ScrollRules {
     /// The glide's time constant in seconds. 95% of the distance is covered after three of these.
     static func timeConstant(duration: Double) -> Double { duration * 0.045 }
 
+    /// How far the pointer may drift from where the last notch arrived before the rest of the glide is dropped.
+    static let driftLimit: CGFloat = 12
+
+    /// A glide belongs to the spot where the wheel was turned. Once the pointer has left it, the rest would
+    /// scroll whatever is under the pointer now (the sidebar of the same window, say), so it ends. The next
+    /// notch starts a new glide where the pointer is.
+    static func shouldCancel(origin: CGPoint, pointer: CGPoint) -> Bool {
+        hypot(pointer.x - origin.x, pointer.y - origin.y) > driftLimit
+    }
+
     /// The distance still to travel, handed out a frame at a time in whole points.
     struct Glide {
         private(set) var remaining = CGVector.zero

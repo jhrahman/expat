@@ -8,7 +8,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.4.3 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.4.4 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -195,6 +195,16 @@ The 0.4.3 headed run (every suite except the matrix): 167 passed, 12 skipped (ca
 - `./headless.sh` idle: about 0 s of processor time in 20 s, 14 MB (15 MB with both menu bar items). The settings window costs about 4 MB more than in 0.4.2 on its first layout (`ExpatDev --measure`; the page by page totals there are inflated in both). The release arm64 binary grew by about 317 KB, and `build.sh` now compiles with `-wmo`, which makes it smaller than 0.4.2's.
 
 Not checked: Finder cut and paste, Return, F2 and Delete in a real Finder; ⌃ Tab; the Switcher with windows on two displays or minimized; press twice for ⌘Q; ⌘ Tab is not offered because whether a session tap can take it from macOS has not been tried. The settings window memory with the installed release was not measured.
+
+## Behaviours verified for 0.4.4
+
+The 0.4.4 headed run (every suite except the matrix): 169 passed, 12 skipped (same cases as 0.4.3).
+
+- A wheel glide must end when the pointer moves, not only when it reaches another window: the settings sidebar and page are one window. `ScrollRules.shouldCancel` (12 pt drift). Asking the window server for the window under the pointer on every notch and frame made the glide stutter.
+- A settings page must not observe a model that changes every tick: it redraws every control. Network and System pages keep the model unobserved and only their preview and interface list watch it.
+- Switcher previews need Screen Recording (`CGPreflightScreenCaptureAccess`). macOS 14+ uses ScreenCaptureKit one window at a time; macOS 13 looks up `CGWindowListCreateImage` with `dlsym`. Not verified with real permission: the dev build inherits it from the terminal.
+- Updates: checks every 12 h, a notice at most every 11 h (`UpdateRules.noticeGap`), progress from `URLSessionDownloadDelegate`, the file is moved out of the delegate before the installer runs.
+- Not measured: how the wheel feels in the settings window (no hitch measurement was built).
 
 ## Conventions
 

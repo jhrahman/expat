@@ -27,9 +27,14 @@ struct UpdateInstaller {
     /// What the new app's signature has to satisfy; nil when this copy carries no certificate to compare.
     let requirement: SecRequirement?
     var move: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }
+    /// Told where the work has got to, from whatever thread install runs on.
+    var stage: (Stage) -> Void = { _ in }
+
+    enum Stage { case verifying, installing }
 
     func install(dmg: URL, release: Release) throws {
         let files = FileManager.default
+        stage(.verifying)
         guard let data = try? Data(contentsOf: dmg, options: .mappedIfSafe), data.count == release.size,
               SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == release.sha256
         else { throw Failure.download }
@@ -48,6 +53,7 @@ struct UpdateInstaller {
         guard let found = info?["CFBundleShortVersionString"] as? String, found == release.version,
               UpdateRules.isNewer(found, than: version) else { throw Failure.version }
 
+        stage(.installing)
         // Copied next to the old one, so the swap is two renames on the same volume.
         let folder = app.deletingLastPathComponent()
         let staged = folder.appendingPathComponent(".Expat-new-\(UUID().uuidString).app")

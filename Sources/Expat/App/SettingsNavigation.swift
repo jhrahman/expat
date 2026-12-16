@@ -23,7 +23,10 @@ struct SettingsNavigation: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Image(nsImage: Theme.image("expat-icon")).resizable().frame(width: 30, height: 30)
-                Text("Expat").font(.headline)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Expat").font(.headline)
+                    VersionBadge()
+                }
             }
             .padding(.horizontal, 6)
             SearchField(model: search, focus: searchFocused, open: open).padding(.vertical, 8)
@@ -49,7 +52,8 @@ struct SettingsNavigation: View {
 
     private var rail: some View {
         VStack(spacing: 4) {
-            Image(nsImage: Theme.image("expat-icon")).resizable().frame(width: 30, height: 30).padding(.bottom, 8)
+            Image(nsImage: Theme.image("expat-icon")).resizable().frame(width: 30, height: 30)
+                .help("Expat \(Updater.shared.version)").padding(.bottom, 8)
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 4) {
                     RailItem(name: "General", icon: "utility-general", selected: selection == SettingsView.general,

@@ -31,7 +31,7 @@ Expat 0.1.0 was called HoverFocus.
 | **Dock Click** | Click the active app's Dock icon to minimize it. Click again to bring it back. With several screens, only the windows on the Dock's screen. | Off |
 | **Scrolling** | Smooth mouse wheel scrolling, and your choice of direction for mouse and trackpad. | Off |
 | **Taskbar** | A Dock-style bar of open windows on each screen without the Dock. Click one to focus, minimize or restore just that window. | Off |
-| **Switcher** | ⌥ Tab switches between windows, in the order you used them, not just between apps. | Off |
+| **Switcher** | ⌥ Tab switches between windows, in the order you used them, not just between apps, with a preview of each window. | Off |
 | **Quit on Close** | Closing an app's last window quits it, for the apps you choose. | Off |
 | **Keyboard** | ⌘X and ⌘V cut and move files in Finder, and ⌘Q has to be held or pressed twice before an app quits. | Off |
 | **Keep Awake** | Keeps your Mac from sleeping: until you say, for a time, or while apps, power or a display are present. | Off |
@@ -70,7 +70,7 @@ Coming from HoverFocus? See [upgrading](user-guide.md#upgrading-from-hoverfocus)
 ## Privacy and footprint
 
 - Accessibility is the only permission Expat asks for up front. It uses it to focus, move, resize and minimize windows, and to adjust scrolling. It never reads what you type. The Volume Mixer asks for System Audio Recording when you first change a volume; the sound is passed through and never recorded. Keep Awake asks for an administrator only if you turn on the closed lid option.
-- It goes online for two things: a daily check of GitHub for a new version, which you can switch off, and speed tests you start (against Cloudflare's test servers, or Apple's). Nothing about you is sent or collected.
+- It goes online for two things: a check of GitHub for a new version twice a day, which you can switch off, and speed tests you start (against Cloudflare's test servers, or Apple's). Nothing about you is sent or collected.
 - It uses no processor time while you are not doing anything. The Network and System figures are only read while you can see them, unless you put them in the menu bar.
 - Small: a download of under 4 MB.
 - No third-party dependencies.

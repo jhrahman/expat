@@ -178,6 +178,20 @@ func scrollSuite() {
         try expect(!got.isEmpty && abs(y(got)) < 500 * 0.7, "kept going: \(y(got)) of 1200")
     }
 
+    test("scroll: moving the pointer away ends the glide, even inside the same window") {
+        launch(["scroll.duration": "-float 5", "scroll.speed": "-float 10"])
+        let w = try probe()
+        move(inW)
+        wait(0.2)
+        w.forget()
+        scroll(inW, dy: 5)
+        wait(0.12)
+        // Another part of the same window, as the sidebar is next to the page in Expat's own settings.
+        move(point(main, 450, 400))
+        let got = scrolled(w)
+        try expect(!got.isEmpty && abs(y(got)) < 1200 * 0.7, "kept scrolling under the pointer: \(y(got)) of 1200")
+    }
+
     test("scroll: turning the other way answers at once") {
         let base = try plain(dy: 1)
         launch(["scroll.duration": "-float 5"])

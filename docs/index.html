@@ -495,7 +495,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
       <svg class="icon"><use href="#i-download"/></svg>Download for Mac
     </a>
     <p class="fine">Free and open source. macOS 13 or newer, Apple silicon and Intel.</p>
-    <p class="fine">New in 0.4.3: <a href="#tools">snap to edges and corners, a switcher for windows, cut and paste in Finder, and a search for every setting</a>.</p>
+    <p class="fine">New in 0.4.4: <a href="#switcher">window previews in the switcher</a>, update notices with a progress bar, and smoother scrolling in settings.</p>
 
   </div>
 
@@ -559,8 +559,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
           <article class="chapter" id="switcher" data-scene="switcher" data-name="Switcher">
             <h2><svg class="icon"><use href="#i-switcher"/></svg>Switcher</h2>
             <p class="habit-line">Alt Tab between windows, not just apps.</p>
-              <p>Hold ⌥ and press Tab. A quick tap goes back to the window you used last; hold it and every window appears, newest first. Let go to switch. It shows icons and titles, so it needs no Screen Recording.</p>
-              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Shortcut, which displays, minimized windows, left-out apps</dd></div></dl>
+              <p>Hold ⌥ and press Tab. A quick tap goes back to the window you used last; hold it and every window appears, newest first. Let go to switch. Each window shows as a small picture, if you allow Screen Recording; without it you get icons and titles.</p>
+              <dl><div><dt>Starts</dt><dd>Off</dd></div><div><dt>You can set</dt><dd>Shortcut, previews, which displays, minimized windows, left-out apps</dd></div></dl>
             <div class="links"><button class="try" type="button"><svg class="icon"><use href="#i-play"/></svg>Try it</button><a href="https://github.com/jhrahman/expat/blob/main/user-guide.md#switcher">Read how it works</a></div>
             <figure class="fallback"><img class="only-light" src="assets/shots/switcher-light.png" alt="Switcher settings" width="1000" height="901" loading="lazy"><img class="only-dark" src="assets/shots/switcher-dark.png" alt="Switcher settings" width="1000" height="901" loading="lazy"></figure>
           </article>
@@ -1233,7 +1233,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         row('Launch at Login', 'Start Expat when you log in', sw('local', true, 'Launch at Login')) + row('Start hidden at login', 'Don\'t open this window', sw('local', true, 'Start hidden at login')) +
         row('Show Dock icon', 'Show Expat in the Dock', sw('local', false, 'Show Dock icon')) + row('Show menu bar icon', 'Quick switches for each feature', sw('local', true, 'Show menu bar icon'))) +
       card(row('Accessibility access', 'Granted. Needed to focus and move windows.', '<button class="btn" data-act="pretend">Open Settings</button>')) +
-      card(row('Version 0.4.3', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates daily', 'Asks GitHub for the latest version. Nothing about you is sent.', sw('local', true, 'Check for updates daily')));
+      card(row('Version 0.4.4', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates automatically', 'Looks twice a day and tells you here. Nothing about you is sent.', sw('local', true, 'Check for updates automatically')));
   };
   function habit(id, summary, rows) { return head(id, TOOL[id].name, summary) + card(rows); }
   PAGES.hover = function () { return habit('hover', 'Focus follows the mouse, without changing the stacking order', row('Delay', 'How long to rest on a window first', seg('local', ['None', '150 ms', '300 ms'], '150 ms', 'Delay')) + row('Raise the window too', 'Off keeps the stacking order as it is', sw('local', false, 'Raise the window too')) + row('Skip some apps', 'Apps that raise themselves', sw('local', true, 'Skip some apps'))); };
@@ -1535,7 +1535,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   ACT.lookset = function (el) { setLook(el.dataset.v.toLowerCase()); };
   ACT.quitdemo = function () { toast('Quit Expat', 'Disabled in this demo, so you cannot lose it.'); };
   ACT.pretend = function () { toast('Open System Settings', 'Not in this demo. Expat needs Accessibility to move windows.'); };
-  ACT.update = function () { toast('Expat 0.4.3', 'You have the latest version.'); };
+  ACT.update = function () { toast('Expat 0.4.4', 'You have the latest version.'); };
   ACT.local = function (el) {
     if (el.classList.contains('sw')) el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true');
     else { $$('button', el.parentNode).forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); }
