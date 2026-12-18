@@ -8,7 +8,7 @@ Expat (called HoverFocus in 0.1.0) is a macOS menu bar utility that adds Windows
 
 - Repo: https://github.com/jhrahman/expat (branch `main`)
 - Bundle ID: `com.hoverfocus.app` (kept from HoverFocus so settings survive; never change it or the existing preference keys)
-- Version: 0.4.4 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
+- Version: 0.4.5 (see `CHANGELOG.md`). Never touch the folders of earlier versions in `App Versions/`.
 - Minimum macOS: 13 (needed for `SMAppService`). Universal binary: arm64 and x86_64.
 - License: MIT
 
@@ -205,6 +205,14 @@ The 0.4.4 headed run (every suite except the matrix): 169 passed, 12 skipped (sa
 - Switcher previews need Screen Recording (`CGPreflightScreenCaptureAccess`). macOS 14+ uses ScreenCaptureKit one window at a time; macOS 13 looks up `CGWindowListCreateImage` with `dlsym`. Not verified with real permission: the dev build inherits it from the terminal.
 - Updates: checks every 12 h, a notice at most every 11 h (`UpdateRules.noticeGap`), progress from `URLSessionDownloadDelegate`, the file is moved out of the delegate before the installer runs.
 - Not measured: how the wheel feels in the settings window (no hitch measurement was built).
+
+## Behaviours verified for 0.4.5
+
+The 0.4.5 headed run (every suite except the matrix): 172 passed, 12 skipped (same cases as 0.4.3).
+
+- A window flush with the menu bar is taken as dragged on an upward push (`SnapRules.pinnedDrag`), but that is only a guess until it moves: nothing is resized before then, and a pointer more than 64 pt sideways or down with the window still in place gets no outline and no snap. Without this, pulling a browser tab to another display snapped the window it came from.
+- macOS holds a window at a screen edge until the pointer has gone about 33 to 40 pt, sideways or down (a half-width window flush left). Never read a small drag with no movement as "not a window drag".
+- A real browser tab drag has not been run: the e2e probe (`tabs` kind) stands in for the tab strip.
 
 ## Conventions
 

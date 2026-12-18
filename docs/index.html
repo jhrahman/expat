@@ -495,7 +495,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
       <svg class="icon"><use href="#i-download"/></svg>Download for Mac
     </a>
     <p class="fine">Free and open source. macOS 13 or newer, Apple silicon and Intel.</p>
-    <p class="fine">New in 0.4.4: <a href="#switcher">window previews in the switcher</a>, update notices with a progress bar, and smoother scrolling in settings.</p>
+    <p class="fine">New in 0.4.5: dragging a tab out of a browser no longer moves the window it came from. <a href="#switcher">Window previews in the switcher</a> arrived in 0.4.4.</p>
 
   </div>
 
@@ -1233,7 +1233,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
         row('Launch at Login', 'Start Expat when you log in', sw('local', true, 'Launch at Login')) + row('Start hidden at login', 'Don\'t open this window', sw('local', true, 'Start hidden at login')) +
         row('Show Dock icon', 'Show Expat in the Dock', sw('local', false, 'Show Dock icon')) + row('Show menu bar icon', 'Quick switches for each feature', sw('local', true, 'Show menu bar icon'))) +
       card(row('Accessibility access', 'Granted. Needed to focus and move windows.', '<button class="btn" data-act="pretend">Open Settings</button>')) +
-      card(row('Version 0.4.4', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates automatically', 'Looks twice a day and tells you here. Nothing about you is sent.', sw('local', true, 'Check for updates automatically')));
+      card(row('Version 0.4.5', 'Updates are only installed when you say so', '<button class="btn" data-act="update">Check now</button>') + row('Check for updates automatically', 'Looks twice a day and tells you here. Nothing about you is sent.', sw('local', true, 'Check for updates automatically')));
   };
   function habit(id, summary, rows) { return head(id, TOOL[id].name, summary) + card(rows); }
   PAGES.hover = function () { return habit('hover', 'Focus follows the mouse, without changing the stacking order', row('Delay', 'How long to rest on a window first', seg('local', ['None', '150 ms', '300 ms'], '150 ms', 'Delay')) + row('Raise the window too', 'Off keeps the stacking order as it is', sw('local', false, 'Raise the window too')) + row('Skip some apps', 'Apps that raise themselves', sw('local', true, 'Skip some apps'))); };
@@ -1535,7 +1535,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
   ACT.lookset = function (el) { setLook(el.dataset.v.toLowerCase()); };
   ACT.quitdemo = function () { toast('Quit Expat', 'Disabled in this demo, so you cannot lose it.'); };
   ACT.pretend = function () { toast('Open System Settings', 'Not in this demo. Expat needs Accessibility to move windows.'); };
-  ACT.update = function () { toast('Expat 0.4.4', 'You have the latest version.'); };
+  ACT.update = function () { toast('Expat 0.4.5', 'You have the latest version.'); };
   ACT.local = function (el) {
     if (el.classList.contains('sw')) el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true');
     else { $$('button', el.parentNode).forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); }

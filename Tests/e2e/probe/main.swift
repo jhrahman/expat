@@ -1,5 +1,5 @@
 // Test probe: opens windows at the given positions and logs what reaches them.
-// Usage: probe <log file> <name:x,y,w,h[:fixed|dialog]>...   (CG coordinates, top-left origin)
+// Usage: probe <log file> <name:x,y,w,h[:fixed|dialog|tabs]>...   (CG coordinates, top-left origin)
 import Cocoa
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -19,6 +19,12 @@ final class ProbeView: NSView {
     }
 }
 
+/// Stands in for a browser's tab strip: a drag that starts at the top of the window does not move it.
+final class TabStripView: NSView {
+    override var mouseDownCanMoveWindow: Bool { false }
+    override func mouseDown(with event: NSEvent) { log("mouseDown \(window!.title)") }
+}
+
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 // With "Prefer tabs: Always" in System Settings, macOS would merge a probe's windows into one.
@@ -34,7 +40,13 @@ for spec in args.dropFirst() {
     let w = NSWindow(contentRect: .zero, styleMask: style, backing: .buffered, defer: false)
     w.title = String(parts[0])
     w.isReleasedWhenClosed = false
-    w.contentView = ProbeView()
+    w.contentView = kind == "tabs" ? TabStripView() : ProbeView()
+    if kind == "tabs" {
+        w.styleMask.insert(.fullSizeContentView)
+        w.titlebarAppearsTransparent = true
+        w.titleVisibility = .hidden
+        w.isMovable = false
+    }
     if kind == "dialog" { w.setAccessibilitySubrole(.dialog) }
     w.setFrame(NSRect(x: n[0], y: primaryHeight - n[1] - n[3], width: n[2], height: n[3]), display: true)
     w.orderFrontRegardless()

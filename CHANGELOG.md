@@ -2,6 +2,14 @@
 
 All notable changes to Expat are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.5] - 2026-12-18
+
+A Window Snap fix for browser tabs.
+
+### Fixed
+
+- Window Snap: dragging a tab out of a window that sits against the top of the screen could move and fill that window instead. With a maximized browser on one display, taking a tab to the top of the other display dragged the whole original window along. Only the window you drag by its title bar is snapped now.
+
 ## [0.4.4] - 2026-12-16
 
 Window previews in the Switcher, update notices with a progress bar, the version in plain sight, and smoother scrolling in Expat's own windows.

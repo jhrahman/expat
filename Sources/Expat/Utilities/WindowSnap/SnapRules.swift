@@ -25,6 +25,24 @@ enum SnapRules {
         return abs(frame.minY - display.visible.minY) <= tolerance
     }
 
+    /// How far sideways or down the pointer may go while a pinned window stays put. macOS holds a window at a
+    /// screen edge until the pointer has gone about 40 pt, so this is well past that.
+    static let pinnedSlack: CGFloat = 64
+
+    enum PinnedDrag: Equatable { case notYet, drag, notOurs }
+
+    /// What a drag means when the window under it has not moved. A pinned window cannot go up, so a push
+    /// upwards is taken as a drag of it. Once the pointer is far enough sideways or down that the window
+    /// would have followed, it is something inside the window, such as a browser tab being pulled out.
+    static func pinnedDrag(start: CGRect, grab: CGPoint, pointer: CGPoint, displays: [Display]) -> PinnedDrag {
+        guard grab.y < titleBarHeight, isPinnedToTop(start, displays: displays) else { return .notOurs }
+        let dx = pointer.x - (start.minX + grab.x)
+        let dy = pointer.y - (start.minY + grab.y)
+        if hypot(dx, dy) <= pinnedDragDistance { return .notYet }
+        if abs(dx) > pinnedSlack || dy > pinnedSlack { return .notOurs }
+        return dy < 0 ? .drag : .notYet
+    }
+
     static let zoneHeight: CGFloat = 6
     /// Taller where another display sits above, because the pointer does not stop at that edge.
     static let stackedZoneHeight: CGFloat = 30

@@ -78,10 +78,6 @@ if let rep = SwitcherPanel.render(pictured, selection: 1, maxWidth: 1600, large:
 } else {
     check(false, "the switcher draws previews")
 }
-// Many windows: the render allows any height, so large tiles stay, but a short screen turns them compact in the panel.
-let panelLarge = SwitcherPanel.render(Array(forty.prefix(12)), selection: 0, maxWidth: 1500, large: true)
-check(panelLarge != nil, "twelve large tiles draw")
-
 let narrow = SwitcherPanel.render(Array(tileItems), selection: 0, maxWidth: 700)!
 let wideOne = SwitcherPanel.render(Array(tileItems), selection: 0, maxWidth: 1600)!
 check(narrow.pixelsWide < wideOne.pixelsWide && narrow.pixelsHigh > wideOne.pixelsHigh, "a narrow screen wraps the tiles into rows")
@@ -92,6 +88,10 @@ let began = Date()
 _ = SwitcherPanel.render(forty, selection: 1, maxWidth: 1500)
 let took = Date().timeIntervalSince(began) * 1000
 check(took < 50, String(format: "the switcher draws 40 windows the first time in %.0f ms", took))
+
+// Many windows: the render allows any height, so large tiles stay, but a short screen turns them compact in the panel.
+let panelLarge = SwitcherPanel.render(Array(forty.prefix(12)), selection: 0, maxWidth: 1500, large: true)
+check(panelLarge != nil, "twelve large tiles draw")
 
 // Magnification, drawn with the pointer over the second icon.
 func drawn(_ view: NSView) -> NSBitmapImageRep {

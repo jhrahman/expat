@@ -19,6 +19,9 @@ final class WindowSnapper {
         let grab: CGPoint
         let displays: [Display]
         var moving = false
+        /// Taken for a move although the window had not moved, because it cannot go up. Checked again as
+        /// the drag goes on.
+        var pinned = false
         var zone: Zone?
         /// The pointer has rested in the zone long enough, so releasing snaps.
         var armed = false
@@ -126,11 +129,13 @@ final class WindowSnapper {
         pointer = point
         guard var current = drag else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if !current.moving, now - lastCheck >= 0.016 {
+        if !current.moving || current.pinned, now - lastCheck >= 0.016 {
             lastCheck = now
+            let wasSettled = current.moving && !current.pinned
             if !confirmMoving(&current) { return }
-            if current.moving { showFeedback(current) }
+            if current.moving, !wasSettled { showFeedback(current) }
         }
+        if stray(current) { hideFeedback() }
 
         let zone = zone(at: point, current.displays)
         guard zone != current.zone else {
@@ -162,15 +167,20 @@ final class WindowSnapper {
     private func confirmMoving(_ current: inout Drag) -> Bool {
         guard let frame = WindowDetector.bounds(of: current.target.id) else { return true }
         let change = SnapRules.change(from: current.start, to: frame)
+        if current.moving {
+            checkPinned(&current, frame)
+            return true
+        }
         if change == .resized {
             drag = nil
             leaveZone()
             return false
         }
         // A window that sits against the top of its display cannot follow the pointer up, so it never reports a
-        // move. A drag that began in its title bar and has gone a little way is still a drag of it.
-        let pinned = change == .none && current.grab.y < SnapRules.titleBarHeight && SnapRules.isPinnedToTop(current.start, displays: current.displays)
-            && hypot(pointer.x - (current.start.minX + current.grab.x), pointer.y - (current.start.minY + current.grab.y)) > SnapRules.pinnedDragDistance
+        // move. A drag that began in its title bar and has gone a little way up is still a drag of it. One that
+        // goes elsewhere is not taken yet: the window may still start to move.
+        let pinned = change == .none && SnapRules.pinnedDrag(start: current.start, grab: current.grab, pointer: pointer,
+                                                            displays: current.displays) == .drag
         guard change == .moved || pinned else { return true }
         guard let window = AXWindow.standard(id: current.target.id, pid: current.target.pid),
               !window.isFullScreen, window.canMoveAndResize else {
@@ -180,12 +190,32 @@ final class WindowSnapper {
         }
         current.window = window
         current.moving = true
-        if settings.restoreSize, let memory = snapped[window.id], SnapRules.matches(current.start, memory.filled) {
-            current.restoreSize = memory.previous.size
-            window.setSize(memory.previous.size)
-            snapped[window.id] = nil
-        }
+        current.pinned = pinned
+        // Nothing is done to a window taken on trust until it is seen to move.
+        if !pinned { giveBackSize(&current) }
         return true
+    }
+
+    private func giveBackSize(_ current: inout Drag) {
+        guard settings.restoreSize, let window = current.window, let memory = snapped[window.id],
+              SnapRules.matches(current.start, memory.filled) else { return }
+        current.restoreSize = memory.previous.size
+        window.setSize(memory.previous.size)
+        snapped[window.id] = nil
+    }
+
+    /// A drag taken on trust is settled once the window moves, which some apps report a little late.
+    private func checkPinned(_ current: inout Drag, _ frame: CGRect) {
+        guard current.pinned, abs(frame.minX - current.start.minX) > 1 || abs(frame.minY - current.start.minY) > 1 else { return }
+        current.pinned = false
+        giveBackSize(&current)
+    }
+
+    /// The window has stayed put while the pointer left the one direction it could not follow, so this is
+    /// something inside it, such as a browser tab being pulled out. It gets no outline and no snap.
+    private func stray(_ current: Drag) -> Bool {
+        current.pinned && SnapRules.pinnedDrag(start: current.start, grab: current.grab, pointer: pointer,
+                                               displays: current.displays) == .notOurs
     }
 
     private func enterZone() {
@@ -201,7 +231,7 @@ final class WindowSnapper {
     private func arm() {
         guard var current = drag, current.zone != nil else { return }
         // The pointer may have reached the edge before the window reported that it moved.
-        if !current.moving, !confirmMoving(&current) { return }
+        if !current.moving || current.pinned, !confirmMoving(&current) { return }
         current.armed = true
         drag = current
         // If nothing has moved yet, the next drag event or the release looks again.
@@ -210,7 +240,7 @@ final class WindowSnapper {
 
     /// The glow says a snap is near; once the pointer has rested, the outline says where the window will land.
     private func showFeedback(_ current: Drag) {
-        guard settings.showPreview, current.moving, let zone = current.zone else { return }
+        guard settings.showPreview, current.moving, !stray(current), let zone = current.zone else { return }
         let target = zone.layout.frame(in: zone.display.visible)
         let from = WindowDetector.bounds(of: current.target.id) ?? target
         DispatchQueue.main.async {
@@ -226,6 +256,10 @@ final class WindowSnapper {
     private func leaveZone() {
         dwell?.cancel()
         dwell = nil
+        hideFeedback()
+    }
+
+    private func hideFeedback() {
         DispatchQueue.main.async {
             self.preview.hide()
             self.glow.hide()
@@ -239,10 +273,10 @@ final class WindowSnapper {
             leaveZone()
         }
         guard var current = drag else { return }
-        if !current.moving, !confirmMoving(&current) { return }
+        if !current.moving || current.pinned, !confirmMoving(&current) { return }
         guard current.moving, let window = current.window else { return }
 
-        if current.armed, let zone = zone(at: point, current.displays), zone == current.zone {
+        if current.armed, !stray(current), let zone = zone(at: point, current.displays), zone == current.zone {
             let before = window.frame ?? current.start
             // Snapping a window that is already filled must not forget its original size.
             let previous = current.restoreSize.map { CGRect(origin: before.origin, size: $0) }

@@ -180,6 +180,54 @@ func snapSuite() {
         try expect(close(p.frame("S1"), start), "the window changed: \(p.frame("S1")!)")
     }
 
+    // A window against the menu bar cannot follow the pointer up, so these drags are judged on the pointer alone.
+    let seenMain = visibleFrame(main)
+    let pinnedFrame = CGRect(x: main.minX + 200, y: seenMain.minY, width: 900, height: 500)
+    let pinnedTop = CGPoint(x: pinnedFrame.minX + 300, y: pinnedFrame.minY + 20)
+    func freshPinned(tabs: Bool) throws -> Probe {
+        closeProbes()
+        let probe = launchProbe("ProbeA", ["S1:\(Int(pinnedFrame.minX)),\(Int(pinnedFrame.minY)),900,500" + (tabs ? ":tabs" : "")])
+        wait(0.5)
+        try require(close(probe.frame("S1"), pinnedFrame), "the probe window did not open where asked")
+        click(CGPoint(x: pinnedFrame.midX, y: pinnedFrame.midY))
+        return probe
+    }
+
+    test("snap: a window against the menu bar, pushed up by its title bar, fills") {
+        launch()
+        let p = try freshPinned(tabs: false)
+        dragTitle(to: CGPoint(x: pinnedTop.x, y: main.minY), from: pinnedTop)
+        try expect(close(p.frame("S1"), seenMain), "frame is \(p.frame("S1")!), wanted \(seenMain)")
+    }
+
+    if let second {
+        let there = CGPoint(x: second.midX, y: second.minY)
+
+        test("snap: a tab dragged out of a window against the menu bar leaves it alone") {
+            launch()
+            let p = try freshPinned(tabs: true)
+            dragTitle(to: there, from: pinnedTop)
+            try expect(close(p.frame("S1"), pinnedFrame), "the window changed: \(p.frame("S1")!)")
+        }
+
+        test("snap: a tab pulled up and then away leaves its window alone") {
+            launch()
+            let p = try freshPinned(tabs: true)
+            let up = CGPoint(x: pinnedTop.x, y: pinnedTop.y - 14)
+            move(pinnedTop)
+            press(pinnedTop)
+            dragPath(from: pinnedTop, to: up)
+            wait(0.3)
+            dragPath(from: up, to: there)
+            wait(0.5)
+            release(there)
+            wait(0.6)
+            try expect(close(p.frame("S1"), pinnedFrame), "the window changed: \(p.frame("S1")!)")
+        }
+    } else {
+        untested("snap: a tab dragged to the other display (only one connected)")
+    }
+
     test("snap: fixed-size windows are left alone") {
         launch()
         let p = try fresh(fixed: true)

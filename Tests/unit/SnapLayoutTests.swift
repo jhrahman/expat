@@ -54,6 +54,21 @@ func snapLayoutTests() {
     check(!SnapRules.isPinnedToTop(CGRect(x: 300, y: 300, width: 600, height: 400), displays: [main, book]), "a window in the middle is not")
     check(SnapRules.isPinnedToTop(CGRect(x: -1512, y: 145, width: 700, height: 500), displays: [main, book]), "pinned is judged on the display the window is on")
 
+    // A pinned window that has not moved is being dragged only while the pointer stays near where it pushed up
+    let full = CGRect(x: 0, y: 25, width: 1920, height: 1055)
+    func pinned(_ x: CGFloat, _ y: CGFloat, grab: CGPoint = CGPoint(x: 300, y: 20), of frame: CGRect = full) -> SnapRules.PinnedDrag {
+        SnapRules.pinnedDrag(start: frame, grab: grab, pointer: CGPoint(x: x, y: y), displays: [main, book])
+    }
+    check(pinned(300, 10) == .drag && pinned(304, 0) == .drag, "straight up is a drag of the window")
+    check(pinned(340, 10) == .drag, "so is up and a little aside, where macOS still holds the window at the edge")
+    check(pinned(320, 70) == .notYet, "a little way down is not decided yet")
+    check(pinned(302, 40) == .notYet, "a few points are not a drag yet")
+    check(pinned(500, 45) == .notOurs && pinned(100, 30) == .notOurs, "sideways is something inside the window")
+    check(pinned(300, 300) == .notOurs, "downwards too, where the window could have followed")
+    check(pinned(-700, 121) == .notOurs, "a tab taken to the top of the other display leaves its window")
+    check(pinned(300, 10, grab: CGPoint(x: 300, y: 200)) == .notOurs, "a drag from below the title bar is not the window's")
+    check(pinned(300, 10, of: CGRect(x: 0, y: 300, width: 600, height: 400)) == .notOurs, "a window that can move up is never taken on trust")
+
     // Win+Arrow
     func step(_ from: SnapLayout?, _ arrow: SnapLayout.Arrow, left: Bool = false, right: Bool = false) -> SnapLayout.Step {
         SnapLayout.next(from: from, arrow) { ($0 == .left && left) || ($0 == .right && right) }

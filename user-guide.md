@@ -81,6 +81,8 @@ Put a window where you want it by dragging it to an edge or a corner, or with th
 2. Drag it to the top of a screen to fill it, to the left or right edge for a half, or into a corner for a quarter.
 3. A soft glow shows the zone you have reached. Hold still for a moment and an outline shows where the window will go. Let go to snap.
 
+A drag that starts on a tab or a toolbar item and leaves the window where it is does nothing, so pulling a tab out of a browser never snaps the window it came from. The new window the tab becomes is not snapped either: drag it by its title bar afterwards.
+
 To get the old size back, drag the window away again.
 
 **Keyboard**
